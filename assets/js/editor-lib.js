@@ -1018,6 +1018,8 @@
     var nav = h.nav || {}, func = h.func || {}, msg = h.msg || {};
     var contact = (func.email || '') + (func.phone ? '+' + func.phone : '');
     var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
+    var deleted = h.deleted || {};
+    function keep(n) { return !deleted[n.key]; }
 
     var comps = {
       nav: {
@@ -1044,10 +1046,20 @@
       }
     };
 
+    /* 组件不可删除；组件下的子元素可隐藏 + 删除 */
+    var children = order.map(function (k) { return comps[k]; }).filter(Boolean).map(function (c) {
+      c.canDelete = false;
+      c.children = (c.children || []).filter(keep).map(function (n) {
+        n.canDelete = true;
+        return n;
+      });
+      return c;
+    }).filter(keep);
+
     return {
       label: '页头', type: 'group', key: 'header', children: [{
         label: '头部导航', type: 'module', key: 'module',
-        children: order.map(function (k) { return comps[k]; }).filter(Boolean)
+        children: children
       }]
     };
   }
@@ -1056,16 +1068,18 @@
   function m7LayerTree(st) {
     var h = st.header || {};
     var order = (h.order && h.order.length) ? h.order : ['col1', 'col2', 'col3', 'col4', 'copyright'];
+    var deleted = h.deleted || {};
     var names = { col1: '单元格1', col2: '单元格2', col3: '单元格3', col4: '单元格4', copyright: '版权' };
     return {
       label: '页脚', type: 'group', key: 'footer', children: [{
         label: '底部页脚', type: 'module', key: 'module',
-        children: order.map(function (k) {
+        children: order.filter(function (k) { return !deleted[k]; }).map(function (k) {
           return {
             label: names[k] || (/^cell\\d+$/.test(k) ? '单元格' + k.slice(4) : k),
             type: 'comp',
             key: k,
-            summary: k === 'copyright' ? ((h.copyright && h.copyright.text) || '') : ''
+            canDelete: k !== 'copyright',
+            hideOnly: k === 'copyright'
           };
         })
       }]
@@ -1080,6 +1094,22 @@
     text: 'text'
   };
 
+  /* 图层行的悬停操作：隐藏（眼睛）/ 删除（垃圾桶，仅可删节点） */
+  function actsHTML(node) {
+    var h = (ED.state.header) || {};
+    var hidden = !!(h.hidden || {})[node.key];
+    var acts = '<span class="ed-layer__acts">' +
+      '<button type="button" class="ed-layer__act" data-layer-hide="' + node.key + '"' +
+        ' title="' + (hidden ? '显示' : '隐藏') + '" aria-label="隐藏">' +
+        icon(hidden ? 'eyeOff' : 'eye') +
+      '</button>';
+    if (node.canDelete) {
+      acts += '<button type="button" class="ed-layer__act ed-layer__act--del" data-layer-del="' + node.key + '"' +
+        ' title="删除" aria-label="删除">' + icon('trash') + '</button>';
+    }
+    return acts + '</span>';
+  }
+
   /* 递归渲染图层行 */
   function layerRows(node, depth, selKey, owner) {
     var fold = !!layerFold[node.key];
@@ -1088,6 +1118,8 @@
     var isOn = node.key === selKey;
     var cls = 'ed-layer__row' + (isOn ? ' is-on' : '') + (depth > 0 ? ' is-child' : '');
     var attrKey = node.type === 'comp' || node.type === 'module' ? node.key : (owner || node.key);
+    var hiddenNow = !!(((ED.state.header || {}).hidden) || {})[node.key];
+    if (hiddenNow) cls += ' is-hidden';
     var html = '<div class="' + cls + '" data-layer="' + attrKey + '" data-node="' + node.key + '" style="--d:' + depth + '">' +
       '<button type="button" class="ed-layer__fold' + (hasKids ? '' : ' is-empty') + (fold ? ' is-folded' : '') + '"' +
         (hasKids ? ' data-fold="' + node.key + '"' : '') + ' aria-label="展开/收起">' +
@@ -1096,6 +1128,7 @@
       '<span class="ed-layer__ic">' + icon(LAYER_ICONS[node.type] || 'cell') + '</span>' +
       '<span class="ed-layer__label">' + node.label + '</span>' +
       (node.summary ? '<span class="ed-layer__summary">- ' + esc(node.summary) + '</span>' : '') +
+      actsHTML(node) +
     '</div>';
     if (hasKids && !fold) {
       html += node.children.map(function (c) {
@@ -1159,6 +1192,43 @@
     if (foldBtn) {
       var k = foldBtn.dataset.fold;
       layerFold[k] = !layerFold[k];
+      renderLayers();
+      return;
+    }
+    /* 隐藏 / 删除按钮 */
+    var hideBtn = e.target.closest('[data-layer-hide]');
+    if (hideBtn) {
+      var hk = hideBtn.dataset.layerHide;
+      var hd = ED.state.header || (ED.state.header = {});
+      if (!hd.hidden) hd.hidden = {};
+      hd.hidden[hk] = !hd.hidden[hk];
+      ED.renderAll();
+      renderLayers();
+      return;
+    }
+    var delBtn = e.target.closest('[data-layer-del]');
+    if (delBtn) {
+      var dk = delBtn.dataset.layerDel;
+      var st2 = ED.state;
+      var hd2 = st2.header || (st2.header = {});
+      if (!hd2.deleted) hd2.deleted = {};
+      if (dk === 'copyright') return;
+      if (st2.structure === 'm7') {
+        /* 页脚单元格：从 cells / order 中移除 */
+        var o = (hd2.order || []).slice();
+        var idx = o.indexOf(dk);
+        if (idx >= 0) {
+          o.splice(idx, 1);
+          var cs = (hd2.cells || []).slice();
+          cs.splice(idx, 1);
+          hd2.order = o;
+          hd2.cells = cs;
+        }
+      } else {
+        hd2.deleted[dk] = true;
+      }
+      ED.ui.layerSel = null;
+      ED.renderAll();
       renderLayers();
       return;
     }

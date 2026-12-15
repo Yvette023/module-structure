@@ -3953,3 +3953,34 @@ select::-ms-expand {
 .ft-logo__mark { display: grid; place-items: center; }
 .ft-logo__mark .ic { width: 22px; height: 22px; }
 .ft-logo__text { font-size: 17px; font-weight: 500; letter-spacing: .01em; color: #8d939c; }
+
+/* =========================================================
+   图层行 · 悬停操作（隐藏 / 删除）
+   ========================================================= */
+.ed-layer__acts {
+  display: none;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.ed-layer__row:hover .ed-layer__acts,
+.ed-layer__row.is-on .ed-layer__acts { display: inline-flex; }
+.ed-layer__act {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--ui-text-2);
+  transition: background .16s, color .16s;
+}
+.ed-layer__act:hover { background: #e9eef7; color: var(--ui-blue); }
+.ed-layer__act .ic { width: 15px; height: 15px; }
+.ed-layer__act--del:hover { background: #fdecec; color: #e5484d; }
+
+/* 隐藏态：整行变浅 + 标签删除线 */
+.ed-layer__row.is-hidden .ed-layer__label,
+.ed-layer__row.is-hidden .ed-layer__summary,
+.ed-layer__row.is-hidden .ed-layer__ic { opacity: .45; }
+.ed-layer__row.is-hidden .ed-layer__label { text-decoration: line-through; }

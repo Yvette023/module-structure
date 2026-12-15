@@ -881,8 +881,14 @@
     var msg = h.msg || {};
     var active = h.active;
 
+    var hiddenMap = h.hidden || {};
+    var deletedMap = h.deleted || {};
+    function isHidden(k) { return !!hiddenMap[k]; }
+    function isDeleted(k) { return !!deletedMap[k]; }
+
     /* 单个组件外壳：hover / 选中时显示蓝框 + 左上角组件名 */
     function comp(key, name, inner, extra, styleCss) {
+      if (isHidden(key) || isDeleted(key)) return '';
       /* 选中叶子组件时，父组件不再显示选中框 */
       var on = (active === key && !h.leaf) ? ' is-on' : '';
       return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
@@ -919,7 +925,7 @@
 
     /* 叶子组件：hover / 选中时显示蓝框 + 左上角名称标签 */
     function leaf(key, name, ic, inner, cls, hidden, styleCss) {
-      if (hidden) return '';
+      if (hidden || isHidden(key) || isDeleted(key)) return '';
       var on = h.leaf === key ? ' is-on' : '';
       return '<span class="m6-leaf' + on + (cls ? ' ' + cls : '') + '" data-leaf="' + key + '"' +
         (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
@@ -979,13 +985,16 @@
       }
     });
 
+    /* 图层隐藏 / 删除「主菜单」时，导航链接不渲染 */
+    var menuHidden = isHidden('nav-menu') || isDeleted('nav-menu');
     var navInner = '<div class="m6-nav' + logoColorCls + '">' +
       '<div class="m6-nav__brand">' + logoHTML + '</div>' +
+      (menuHidden ? '' :
       '<nav class="m6-nav__links"' + linksStyle + '>' +
         (nav.links || []).map(function (t) {
           return '<a class="m6-nav__link" href="javascript:void(0)">' + esc(t) + '</a>';
         }).join('') +
-      '</nav>' +
+      '</nav>') +
       '<div class="m6-nav__icons">' + iconsHTML + '</div>' +
     '</div>';
 
@@ -1077,7 +1086,8 @@
     var cellsHTML = order.map(function (key, i) {
       var def = COMP_MAP[key];
       if (!def) return cellWrap(i, '<div class="m6__cell-empty">单元' + (i + 1) + '</div>');
-      return cellWrap(i, comp(key, def[0], def[1], def[2], def[3]));
+      var inner = comp(key, def[0], def[1], def[2], def[3]);
+      return inner ? cellWrap(i, inner) : '';
     }).join('');
 
     /* 超出 3 个的多余单元格：占位 */
@@ -1102,9 +1112,14 @@
     var cp = h.copyright || {};
     var active = h.active;
     var leafSel = h.leaf || '';
+    var hiddenMap = h.hidden || {};
+    var deletedMap = h.deleted || {};
+    function isHidden(k) { return !!hiddenMap[k]; }
+    function isDeleted(k) { return !!deletedMap[k]; }
 
     /* 单元格外壳：hover / 选中时蓝框 + 左上角名称 */
     function cell(key, name, inner, styleCss, extra) {
+      if (isHidden(key) || isDeleted(key)) return '';
       var on = (active === key && !leafSel) ? ' is-on' : '';
       return '<div class="m6__comp m7__cell' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
         (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
@@ -1203,11 +1218,13 @@
           (cp.showLifisher
             ? '<span class="m7-copy__lifisher">' + icon('sparkle') + '<b>Lifisher</b></span>' : '') +
           (cp.lifisherText ? '<span class="m7-copy__extra">' + esc(cp.lifisherText) + '</span>' : '');
-        return cellWrap(i, cell(key, NAMES[key], '<div class="m7-copy" style="' + align + '">' + inner + '</div>',
-          stCss, 'm7__cell--copy'), 'm7__cellwrap--copy');
+        var cpCell = cell(key, NAMES[key], '<div class="m7-copy" style="' + align + '">' + inner + '</div>',
+          stCss, 'm7__cell--copy');
+        return cpCell ? cellWrap(i, cpCell, 'm7__cellwrap--copy') : '';
       }
-      return cellWrap(i, cell(key, NAMES[key],
-        '<div class="m7-col" style="' + align + '">' + colInner(key) + '</div>', stCss));
+      var colCell = cell(key, NAMES[key],
+        '<div class="m7-col" style="' + align + '">' + colInner(key) + '</div>', stCss);
+      return colCell ? cellWrap(i, colCell) : '';
     }).join('');
 
     /* 多于 5 个单元格：占位 */

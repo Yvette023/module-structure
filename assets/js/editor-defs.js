@@ -200,6 +200,9 @@
         active: 'module',
         /* 叶子组件选中（文本 / 社媒 / 搜索 / 语言 / 用户） */
         leaf: '',
+        /* 图层隐藏 / 删除（key → true） */
+        hidden: {},
+        deleted: {},
         /* 模块层设置 */
         scheme: '',
         cells: [
@@ -323,6 +326,8 @@
       base.header = {
         active: 'module',
         leaf: '',
+        hidden: {},
+        deleted: {},
         scheme: 'creamDark',
         widthMode: 'contain',
         cells: [ftCell(3), ftCell(3), ftCell(3), ftCell(3), ftCell(12)],

@@ -1881,12 +1881,11 @@
       ui.hdrPop = null;
       ui.layerSel = null;
       if (state.header) state.header.leaf = '';
-      ui.layerSel = null;
       pendingScrollReset = true;
       renderAll();
-      /* 头部导航：自动展开图层；其他结构先不展开 */
+      /* 头部导航 / 底部页脚：自动展开图层；其他结构收起 */
       if (typeof window.setLayerPanelOpen === 'function') {
-        window.setLayerPanelOpen(id === 'm6');
+        window.setLayerPanelOpen(id === 'm6' || id === 'm7');
       }
       toast('已切换到「' + Canvas.LABELS[id] + '」');
     });

@@ -38,6 +38,9 @@
   var seedItems = function (st, keep) { return ED.seedItems(st, keep); };
 
   var STRUCTURES = ED.STRUCTURES;
+  /* 复用 panels 的通用片段 */
+  var fpropBgStrokeSection = function () { return ED.fpropBgStrokeSection.apply(null, arguments); };
+  var alignDualField = function () { return ED.alignDualField.apply(null, arguments); };
   var MODES = ED.MODES;
   var PRESETS = ED.PRESETS;
   var VALUES = ED.VALUES;
@@ -232,6 +235,11 @@
             sec('more', '更多内容设置', moreSection());
         }
         body = m3TabHTML() + m3Content;
+      } else if (state.structure === 'm6') {
+        /* 头部导航：模块层设置（配色方案 / 布局单元格 / 模块背景） */
+        body =
+          sec('hdr-comp', '组件', headerCompSection()) +
+          hdrModulePanel();
       } else {
         var itemsTitle = state.structure === 'm4' ? '图文列表'
           : state.structure === 'm5' ? '轮播列表' : '列表项';
@@ -276,6 +284,116 @@
   }
 
 
+  /* 头部导航：组件切换（顶部导航 / 功能 / 消息） */
+  function headerCompSection() {
+    var h = state.header || {};
+    var active = h.active || 'nav';
+    var opts = [
+      { v: 'module', l: '模块', ic: 'browser' },
+      { v: 'nav', l: '顶部导航', ic: 'navLayout' },
+      { v: 'func', l: '功能', ic: 'sliders' },
+      { v: 'msg', l: '消息', ic: 'chat' }
+    ];
+    return '<div class="hdr-comps">' + opts.map(function (o) {
+      var on = active === o.v ? ' is-on' : '';
+      return '<button type="button" class="hdr-comp' + on + '" data-act="hdr-comp" data-value="' + o.v + '">' +
+        '<span class="hdr-comp__ic">' + icon(o.ic) + '</span>' +
+        '<span class="hdr-comp__name">' + o.l + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+
+
+  /* 头部导航 · 模块层设置：配色方案 / 布局（单元格）/ 模块背景 */
+  function hdrModulePanel() {
+    var h = state.header || {};
+    var cells = h.cells || [];
+
+    /* 配色方案：下拉 */
+    var schemeOpts = [
+      { v: '', l: '请选择配色方案' },
+      { v: 'light', l: '浅色 · 白底深字' },
+      { v: 'cream', l: '米色 · 暖调' },
+      { v: 'dark', l: '深色 · 黑底白字' },
+      { v: 'brand', l: '品牌色 · 主色强调' }
+    ];
+    var schemeHtml =
+      '<div class="hdr-sec__title">配色方案</div>' +
+      '<div class="hdr-scheme">' +
+        '<select class="hdr-scheme__sel" data-bind="header.scheme">' +
+          schemeOpts.map(function (o) {
+            return '<option value="' + o.v + '"' + (String(h.scheme || '') === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+          }).join('') +
+        '</select>' +
+        '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
+      '</div>';
+
+    /* 布局（单元格） */
+    var cellW = ['25%', '33.33%', '50%', '66.66%', '75%', '100%'];
+    var cellsHtml =
+      '<div class="hdr-sec__head">' +
+        '<span class="hdr-sec__title" style="margin:0">布局（单元格）</span>' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-id="cells" aria-expanded="' + (ui.open.hdrCells !== false) + '">' +
+          '<span data-icon="chevronDown"></span>' +
+        '</button>' +
+      '</div>' +
+      (ui.open.hdrCells === false ? '' :
+        '<div class="hdr-cells">' +
+          cells.map(function (c, i) {
+            return '<div class="hdr-cell">' +
+              '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
+              '<span class="hdr-cell__name">单元' + (i + 1) + '</span>' +
+              '<span class="hdr-cell__w">' +
+                '<select data-bind="header.cells.' + i + '.w">' +
+                  cellW.map(function (w) {
+                    return '<option value="' + parseInt(w, 10) + '"' + (Number(c.w) === parseInt(w, 10) ? ' selected' : '') + '>' + w + '</option>';
+                  }).join('') +
+                '</select>' +
+                '<span class="hdr-cell__chev" data-icon="chevronDown"></span>' +
+              '</span>' +
+            '</div>';
+          }).join('') +
+          '<button type="button" class="hdr-celladd" data-act="hdr-celladd">' +
+            '<span class="hdr-celladd__ic" data-icon="plus"></span><span>添加单元格</span>' +
+          '</button>' +
+        '</div>');
+
+    /* 模块背景（可折叠） */
+    var bgOpen = ui.open.hdrBg !== false;
+    var bgHtml =
+      '<div class="hdr-sec__head hdr-sec__head--bg">' +
+        '<span class="hdr-sec__title" style="margin:0">' +
+          '<span class="hdr-sec__ic" data-icon="gear"></span>模块背景' +
+        '</span>' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-id="bg" aria-expanded="' + bgOpen + '">' +
+          '<span data-icon="chevronDown"></span>' +
+        '</button>' +
+      '</div>' +
+      (bgOpen
+        ? fpropBgStrokeSection('模块背景', 'container', {
+            marginTop: 4,
+            hasCorner: true,
+            hasPad: true,
+            hasShadow: true,
+            cornerLabel: '圆角',
+            padLabel: '内边距',
+            maxRadius: 64, maxPad: 200
+          }) +
+          /* 容器布局：水平 / 垂直 */
+          alignDualField('容器布局',
+            'header.containerAlignH', h.containerAlignH,
+            [{ v: 'start', icon: 'alignBoxLeft' }, { v: 'center', icon: 'alignBoxCenter' }, { v: 'end', icon: 'alignBoxRight' }],
+            'header.containerAlignV', h.containerAlignV,
+            [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
+          )
+        : '');
+
+    return '<div class="hdr-sec">' + schemeHtml + '</div>' +
+      '<div class="hdr-sec">' + cellsHtml + '</div>' +
+      '<div class="hdr-sec hdr-sec--last">' + bgHtml + '</div>';
+  }
+
+
   function bindPanel() {
     panelEl.addEventListener('click', function (e) {
       var el = e.target.closest('[data-act]');
@@ -291,6 +409,23 @@
         var id = el.dataset.sec;
         ui.open[id] = !ui.open[id];
         renderPanel();
+        return;
+      }
+      if (act === 'hdr-fold') {
+        var key = el.dataset.id === 'bg' ? 'hdrBg' : 'hdrCells';
+        ui.open[key] = !(ui.open[key] !== false);
+        renderPanel();
+        return;
+      }
+      if (act === 'hdr-celladd') {
+        if (!state.header.cells) state.header.cells = [];
+        state.header.cells.push({ w: 100 });
+        renderAll();
+        return;
+      }
+      if (act === 'hdr-comp') {
+        setPath('header.active', el.dataset.value);
+        renderAll();
         return;
       }
       if (act === 'more') { ui.more = el.dataset.id; renderPanel(); return; }
@@ -613,6 +748,19 @@
 
   function bindCanvas() {
     canvasEl.addEventListener('click', function (e) {
+      /* 头部导航：点击组件选中（左上角显示名称 + 蓝框）；点空白/内边距选中外层模块 */
+      var comp = e.target.closest('.m6__comp');
+      if (comp && comp.dataset.comp) {
+        setPath('header.active', comp.dataset.comp);
+        renderAll();
+        return;
+      }
+      var m6mod = e.target.closest('.m6__module');
+      if (m6mod) {
+        setPath('header.active', 'module');
+        renderAll();
+        return;
+      }
       /* 结构5：轮播箭头 / 分页点 / 轮播页 / 页内列表项 */
       var ctl = e.target.closest('[data-m5]');
       if (ctl && ctl.closest('.m5')) {

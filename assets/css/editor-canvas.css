@@ -314,3 +314,232 @@
 .ed-mod .m3__card figure,
 .ed-mod .m3__row figure,
 .ed-mod .m3__media { position: relative; }
+
+/* =========================================================
+   m6 头部导航（顶部导航 / 功能 / 消息）
+   每个组件 hover 或选中时：蓝色线框 + 左上角组件名称
+   ========================================================= */
+.ed-select--comps { outline: none; }
+.ed-mod .m6 {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Arial, sans-serif;
+  color: #2b2f36;
+}
+
+/* ---- 外层模块：默认选中，hover 同样高亮 ---- */
+.ed-mod.m6__module {
+  position: relative;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color .16s ease;
+}
+.ed-mod.m6__module:hover,
+.ed-mod.m6__module.is-on { outline-color: var(--ui-blue, #1677ff); }
+.ed-mod.m6__module > .m6__name { opacity: 0; visibility: hidden; }
+.ed-mod.m6__module:hover > .m6__name,
+.ed-mod.m6__module.is-on > .m6__name { opacity: 1; visibility: visible; }
+
+/* ---- 组件外壳：hover / 选中 ---- */
+.ed-mod .m6__comp {
+  position: relative;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color .16s ease;
+}
+.ed-mod .m6__comp:hover,
+.ed-mod .m6__comp.is-on { outline-color: var(--ui-blue, #1677ff); }
+
+/* 左上角组件名（悬停/选中显示） */
+.ed-mod .m6__name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 0 0 4px 0;
+  background: var(--ui-blue, #1677ff);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .16s ease, visibility .16s ease;
+}
+.ed-mod .m6__comp:hover > .m6__name,
+.ed-mod .m6__comp.is-on > .m6__name { opacity: 1; visibility: visible; }
+
+/* ---------------- ① 顶部导航 ---------------- */
+.ed-mod .m6__comp--nav { border-bottom: 1px solid #eef0f3; }
+.ed-mod .m6-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 0;
+}
+.ed-mod .m6-nav__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+  padding-right: 10px;
+}
+.ed-mod .m6-nav__mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #c9ccd2;
+  border-radius: 50%;
+}
+.ed-mod .m6-nav__mark i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid #9aa0a8;
+}
+.ed-mod .m6-nav__logo {
+  font-size: 13px;
+  letter-spacing: .18em;
+  font-weight: 500;
+  color: #4b5058;
+  white-space: nowrap;
+}
+.ed-mod .m6-nav__links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 30px);
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.ed-mod .m6-nav__link {
+  font-size: 15px;
+  line-height: 1.2;
+  color: #2b2f36;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .16s ease;
+}
+.ed-mod .m6-nav__link:hover { color: #1677ff; }
+.ed-mod .m6-nav__icons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: 0 0 auto;
+}
+.ed-mod .m6-nav__icon {
+  display: grid;
+  place-items: center;
+  color: #3f434a;
+}
+.ed-mod .m6-nav__icon .ic { width: 18px; height: 18px; }
+
+/* ---------------- ② 功能 ③ 消息 共用 ---------------- */
+.ed-mod .m6__comp--func { border-bottom: 1px solid #eef0f3; }
+.ed-mod .m6-func,
+.ed-mod .m6-msg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+}
+.ed-mod .m6-func__left,
+.ed-mod .m6-msg__contact {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.ed-mod .m6-func__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #6b7079;
+  font-size: 12.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ed-mod .m6-func__item .ic { width: 15px; height: 15px; color: #8d939c; }
+.ed-mod .m6-func__item b { font-weight: 400; color: #6b7079; }
+
+.ed-mod .m6-func__right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.ed-mod .m6-func__share {
+  font-size: 12px;
+  color: #8d939c;
+  white-space: nowrap;
+}
+.ed-mod .m6-func__socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-mod .m6-func__social {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f0f1f3;
+  color: #4b5058;
+}
+.ed-mod .m6-func__social .ic { width: 12px; height: 12px; }
+.ed-mod .m6-func__icon {
+  display: grid;
+  place-items: center;
+  color: #3f434a;
+}
+.ed-mod .m6-func__icon .ic { width: 15px; height: 15px; }
+.ed-mod .m6-func__lang {
+  font-size: 12.5px;
+  color: #2b2f36;
+  white-space: nowrap;
+}
+
+/* ---------------- ③ 消息 ---------------- */
+.ed-mod .m6-msg__text {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #6b7079;
+  min-width: 0;
+}
+
+/* 窄屏：组件内部换行 */
+@media (max-width: 1080px) {
+  .ed-mod .m6-nav { flex-wrap: wrap; gap: 14px 18px; padding: 14px 0; }
+  .ed-mod .m6-nav__links { order: 3; flex-basis: 100%; }
+  .ed-mod .m6-func,
+  .ed-mod .m6-msg { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 0; }
+  .ed-mod .m6-func__right { justify-content: flex-start; }
+}
+
+/* 头部导航 · 单元格容器 */
+.ed-mod .m6__cell { min-width: 0; }
+.ed-mod .m6__cell > .m6__comp { width: 100%; }
+.ed-mod .m6__cell-empty {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px dashed #d5d9e0;
+  border-radius: 6px;
+  color: #98a0ab;
+  font-size: 12px;
+}

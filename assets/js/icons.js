@@ -347,7 +347,35 @@
     marginAll:
       '<rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="currentColor" stroke-dasharray="2.5 2" stroke-width="1.4"/><rect x="6.5" y="6.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>',
     marginInd:
-      '<rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="#1677ff" stroke-dasharray="2.5 2" stroke-width="1.6"/><rect x="6.5" y="6.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>'
+      '<rect x="2.5" y="2.5" width="19" height="19" rx="3" stroke="#1677ff" stroke-dasharray="2.5 2" stroke-width="1.6"/><rect x="6.5" y="6.5" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/>',
+
+    /* ---- 头部导航（m6）用 ---- */
+    mail:
+      '<rect x="2.8" y="5.2" width="18.4" height="13.6" rx="2.2"/><path d="m3.4 6.6 8.6 6.3 8.6-6.3"/>',
+    globe:
+      '<circle cx="12" cy="12" r="8.6"/><path d="M3.6 12h16.8"/>' +
+      '<path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6S14.4 18.2 12 20.6c-2.4-2.4-3.6-5.3-3.6-8.6S9.6 5.8 12 3.4Z"/>',
+    headset:
+      '<path d="M4.4 15.4v-3a7.6 7.6 0 0 1 15.2 0v3"/>' +
+      '<path d="M4.4 14.2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.6a1.4 1.4 0 0 1-1.4 1.4H6a1.6 1.6 0 0 1-1.6-1.6v-3.8Z"/>' +
+      '<path d="M19.6 14.2h-2.2a1.4 1.4 0 0 0-1.4 1.4v2.6a1.4 1.4 0 0 0 1.4 1.4H18a1.6 1.6 0 0 0 1.6-1.6v-3.8Z"/>',
+    user:
+      '<circle cx="12" cy="8.2" r="3.8"/><path d="M4.6 20.4c0-3.7 3.3-6.2 7.4-6.2s7.4 2.5 7.4 6.2"/>',
+    facebook:
+      '<path d="M14.6 8.4h2.2V5.4h-2.2c-2.1 0-3.6 1.5-3.6 3.6v1.8H9v3h2v6.2h3v-6.2h2.2l.4-3h-2.6V9.2c0-.5.2-.8.6-.8Z" fill="currentColor" stroke="none"/>',
+    whatsapp:
+      '<path d="M12 3.6a8.4 8.4 0 0 0-7.2 12.7L3.6 20.6l4.5-1.2A8.4 8.4 0 1 0 12 3.6Z"/>' +
+      '<path d="M9.2 8.6c.3-.6.6-.6.9-.6h.6c.2 0 .4 0 .6.5l.7 1.5c.1.3 0 .5-.1.7l-.5.6c-.1.2-.2.3 0 .6.4.6.9 1.1 1.5 1.5.3.2.4.1.6 0l.6-.6c.2-.2.4-.2.6-.1l1.5.7c.4.2.4.4.4.6v.6c0 .3 0 .6-.6.9-.5.3-1.2.4-1.8.2-1.2-.3-2.4-.9-3.4-1.9s-1.6-2.1-1.9-3.4c-.2-.7-.1-1.3.2-1.8Z" fill="currentColor" stroke="none"/>',
+    xSocial:
+      '<path d="M5.2 4.6h3.9l4 5.4 4.5-5.4h1.9l-5.6 6.7 6 8.1h-3.9l-4.3-5.8-4.8 5.8H5l5.9-7.1L5.2 4.6Z" fill="currentColor" stroke="none"/>',
+    more:
+      '<circle cx="5.4" cy="12" r="1.5" fill="currentColor" stroke="none"/>' +
+      '<circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>' +
+      '<circle cx="18.6" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+    navLayout:
+      '<rect x="3" y="5" width="18" height="4.2" rx="1.4"/><rect x="3" y="11.4" width="18" height="3.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.6" rx="1.2"/>',
+    cell:
+      '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M3.4 10.2h17.2"/>'
   };
 
   window.icon = function (name, cls) {

@@ -3076,3 +3076,179 @@ select::-ms-expand {
 /* ---- 预设 Tab：banner 轮播三套主题卡片 ---- */
 .presets--banner { gap: 10px; }
 .presets--banner .ed-tpl { cursor: pointer; }
+
+/* ============ 头部导航：组件切换卡片 ============ */
+.hdr-comps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hdr-comp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 3px 8px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ui-text-2);
+  transition: border-color .16s, background .16s, color .16s;
+  overflow: hidden;
+}
+.hdr-comp:hover { border-color: #b9c9e6; background: #f7faff; }
+.hdr-comp.is-on {
+  border-color: var(--ui-blue);
+  background: var(--ui-blue-soft, #eaf1ff);
+  color: var(--ui-blue);
+}
+.hdr-comp__ic { display: grid; place-items: center; }
+.hdr-comp__ic .ic { width: 18px; height: 18px; }
+.hdr-comp__name { font-size: 11px; line-height: 1; white-space: nowrap; }
+
+/* ============ 头部导航 · 模块层设置 ============ */
+.hdr-sec {
+  padding: 14px 14px 16px;
+  border-bottom: 1px solid var(--ui-line-2);
+}
+.hdr-sec--last { border-bottom: 0; }
+.hdr-sec__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.hdr-sec__head--bg { margin-top: 4px; margin-bottom: 10px; }
+.hdr-sec__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ui-text);
+}
+.hdr-sec__head .hdr-sec__title { margin-bottom: 0; }
+.hdr-sec__ic { display: grid; place-items: center; color: var(--ui-text-2); }
+.hdr-sec__ic .ic { width: 15px; height: 15px; }
+.hdr-sec__fold {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--ui-text-3);
+  transition: background .16s, color .16s, transform .2s;
+}
+.hdr-sec__fold:hover { background: var(--ui-line-2); color: var(--ui-text); }
+.hdr-sec__fold .ic { width: 15px; height: 15px; }
+.hdr-sec__fold[aria-expanded="false"] .ic { transform: rotate(-90deg); }
+
+/* 配色方案下拉 */
+.hdr-scheme { position: relative; }
+.hdr-scheme__sel {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 36px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ui-text-2);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  outline: none;
+}
+.hdr-scheme__sel:hover { border-color: #c9d2e0; }
+.hdr-scheme__chev {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  color: var(--ui-text-3);
+  pointer-events: none;
+}
+.hdr-scheme__chev .ic { width: 14px; height: 14px; }
+
+/* 布局（单元格） */
+.hdr-cells { display: flex; flex-direction: column; gap: 8px; }
+.hdr-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--ui-field, #f6f7f9);
+}
+.hdr-cell__ic {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--ui-text-2);
+}
+.hdr-cell__ic .ic { width: 17px; height: 17px; }
+.hdr-cell__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--ui-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hdr-cell__w {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+}
+.hdr-cell__w select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 76px;
+  height: 28px;
+  padding: 0 24px 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: #e9ebef;
+  color: var(--ui-text-2);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+  cursor: pointer;
+  outline: none;
+}
+.hdr-cell__chev {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  color: var(--ui-text-3);
+  pointer-events: none;
+}
+.hdr-cell__chev .ic { width: 12px; height: 12px; }
+
+/* 添加单元格 */
+.hdr-celladd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: var(--ui-field, #f6f7f9);
+  color: var(--ui-blue);
+  font-size: 12.5px;
+  transition: background .16s;
+}
+.hdr-celladd:hover { background: #eef3fd; }
+.hdr-celladd__ic { display: grid; place-items: center; }
+.hdr-celladd__ic .ic { width: 16px; height: 16px; }

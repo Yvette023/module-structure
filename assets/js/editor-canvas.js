@@ -871,14 +871,121 @@
     '</div>';
   }
 
+  /* ---------- 结构6：头部导航（顶部导航 / 功能 / 消息 三个可选中组件） ---------- */
+  function renderM6(s) {
+    var h = s.header || {};
+    var nav = h.nav || {};
+    var func = h.func || {};
+    var msg = h.msg || {};
+    var active = h.active;
+
+    /* 单个组件外壳：hover / 选中时显示蓝框 + 左上角组件名 */
+    function comp(key, name, inner, extra) {
+      var on = active === key ? ' is-on' : '';
+      return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '">' +
+        '<span class="m6__name">' + esc(name) + '</span>' +
+        inner +
+      '</div>';
+    }
+
+    /* 外层模块：默认选中，40px 左右内边距由 containerStyle 提供 */
+    var modOn = active === 'module' || !active ? ' is-on' : '';
+
+    /* ① 顶部导航 */
+    var navInner = '<div class="m6-nav">' +
+      '<div class="m6-nav__brand">' +
+        '<span class="m6-nav__mark"><i></i></span>' +
+        '<span class="m6-nav__logo">' + esc(nav.logoText || 'AURELIA') + '</span>' +
+      '</div>' +
+      '<nav class="m6-nav__links">' +
+        (nav.links || []).map(function (t) {
+          return '<a class="m6-nav__link" href="javascript:void(0)">' + esc(t) + '</a>';
+        }).join('') +
+      '</nav>' +
+      '<div class="m6-nav__icons">' +
+        (nav.icons && nav.icons.search ? '<span class="m6-nav__icon">' + icon('search') + '</span>' : '') +
+        (nav.icons && nav.icons.globe ? '<span class="m6-nav__icon">' + icon('globe') + '</span>' : '') +
+        (nav.icons && nav.icons.headset ? '<span class="m6-nav__icon">' + icon('headset') + '</span>' : '') +
+      '</div>' +
+    '</div>';
+
+    /* ② 功能 */
+    var funcInner = '<div class="m6-func">' +
+      '<div class="m6-func__left">' +
+        '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(func.email || '') + '</b></span>' +
+        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(func.phone || '') + '</b></span>' +
+      '</div>' +
+      '<div class="m6-func__right">' +
+        '<span class="m6-func__share">' + esc(func.shareLabel || 'Share with:') + '</span>' +
+        '<span class="m6-func__socials">' +
+          (func.socials || []).map(function (n) {
+            return '<span class="m6-func__social">' + icon(n === 'xSocial' ? 'xSocial' : n) + '</span>';
+          }).join('') +
+        '</span>' +
+        (func.search ? '<span class="m6-func__icon">' + icon('search') + '</span>' : '') +
+        '<span class="m6-func__lang">' + esc(func.language || 'no more language') + '</span>' +
+        (func.user ? '<span class="m6-func__icon">' + icon('user') + '</span>' : '') +
+      '</div>' +
+    '</div>';
+
+    /* ③ 消息 */
+    var msgInner = '<div class="m6-msg">' +
+      '<p class="m6-msg__text">' + esc(msg.text || '') + '</p>' +
+      '<div class="m6-msg__contact">' +
+        '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(msg.email || '') + '</b></span>' +
+        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(msg.phone || '') + '</b></span>' +
+      '</div>' +
+    '</div>';
+
+    /* 模块层：配色方案 + 容器对齐 + 单元格宽度 */
+    var schemeMap = {
+      light: { bg: '#ffffff', color: '#2b2f36' },
+      cream: { bg: '#faf7f2', color: '#3a352e' },
+      dark: { bg: '#121417', color: '#f2f3f5' },
+      brand: { bg: '#f4f8ff', color: '#123a7a' }
+    };
+    var sch = schemeMap[h.scheme] || null;
+    var schemeStyle = sch
+      ? ';background:' + sch.bg + ';color:' + sch.color + ';'
+      : '';
+    var alignH = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignH] || 'flex-start';
+    var alignV = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignV] || 'flex-start';
+
+    /* 单元格：每个组件按对应单元格宽度渲染 */
+    var cellList = (h.cells && h.cells.length) ? h.cells : [{ w: 100 }, { w: 100 }, { w: 100 }];
+    function cellWrap(i, inner) {
+      var c = cellList[i] || { w: 100 };
+      var w = Math.max(5, Math.min(100, Number(c.w) || 100));
+      return '<div class="m6__cell" style="width:' + w + '%;">' + inner + '</div>';
+    }
+
+    return '<div class="ed-mod m6__module' + modOn + '" data-comp="module" style="' + containerStyle(s) + schemeStyle + '">' +
+      '<span class="m6__name">' + esc('头部导航') + '</span>' +
+      '<div class="m6" style="align-items:' + alignH + ';justify-content:' + alignV + ';">' +
+        cellWrap(0, comp('nav', '顶部导航', navInner, 'm6__comp--nav')) +
+        cellWrap(1, comp('func', '功能', funcInner, 'm6__comp--func')) +
+        cellWrap(2, comp('msg', '消息', msgInner, 'm6__comp--msg')) +
+        cellList.slice(3).map(function (c, k) {
+          return cellWrap(3 + k, '<div class="m6__cell-empty">单元' + (4 + k) + '</div>');
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }
+
   /* ---------- 对外 ---------- */
-  var LABELS = { m4: '复合列表', m1: '双排列表', m2: '单排列表', m3: '多排列表', m5: '轮播列表' };
-  var ICONS = { m4: 'grid', m1: 'layers', m2: 'image', m3: 'list', m5: 'carousel' };
+  var LABELS = { m4: '复合列表', m1: '双排列表', m2: '单排列表', m3: '多排列表', m5: '轮播列表', m6: '头部导航' };
+  var ICONS = { m4: 'grid', m1: 'layers', m2: 'image', m3: 'list', m5: 'carousel', m6: 'navLayout' };
 
   window.EdCanvas = {
     LABELS: LABELS,
     render: function (s) {
       var inner;
+      if (s.structure === 'm6') {
+        /* 头部导航：每个组件自带选中框与名称，不套模块级标签 */
+        return '<div class="ed-select ed-select--comps" style="width:' + s.layout.width + '%">' +
+          renderM6(s) +
+        '</div>';
+      }
       if (s.structure === 'm1') inner = renderM1(s);
       else if (s.structure === 'm2') inner = renderM2(s);
       else if (s.structure === 'm3') inner = renderM3(s);

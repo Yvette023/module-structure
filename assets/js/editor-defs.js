@@ -8,6 +8,7 @@
   var D = window.DATA;
 
   var STRUCTURES = [
+    { id: 'm6', name: '头部导航' },
     { id: 'm5', name: '轮播列表' },
     { id: 'm4', name: '复合列表' },
     { id: 'm1', name: '双排列表' },
@@ -16,6 +17,11 @@
   ];
 
   var MODES = {
+    m6: { label: '组件', options: [
+      { v: 'nav', l: '顶部导航' },
+      { v: 'func', l: '功能' },
+      { v: 'msg', l: '消息' }
+    ], def: 'nav' },
     m5: { label: '列表样式', options: [
       { v: 'icon', l: '图标列表' },
       { v: 'num', l: '编号列表' },
@@ -179,6 +185,42 @@
       base.text.intro = D.m3.para || base.text.intro;
       base.text.button = { on: true, text: D.m3.cta || 'See all rooms', icon: 'right', iconStyle: 'arrow', theme: 'solid', scheme: 'red-solid', type: 'primary', link: '#m3' };
     }
+    if (structure === 'm6') {
+      /* 头部导航：3 个可单独选中的组件 */
+      base.header = {
+        active: 'module',
+        /* 模块层设置 */
+        scheme: '',
+        cells: [{ w: 100 }, { w: 100 }, { w: 100 }],
+        containerAlignH: 'start',
+        containerAlignV: 'start',
+        nav: {
+          logoText: 'AURELIA',
+          logoSub: '',
+          links: ['Home', 'Products', 'Solution', 'Cases', 'About Us', 'Contact Us', 'News', 'Be A Dealer', 'OEM/ODM'],
+          icons: { search: true, globe: true, headset: true }
+        },
+        func: {
+          email: 'Service@lifisher.com',
+          phone: '+86-020-22139325',
+          shareLabel: 'Share with:',
+          socials: ['facebook', 'whatsapp', 'xSocial', 'more'],
+          search: true,
+          language: 'no more language',
+          user: true
+        },
+        msg: {
+          text: 'It is a condensed emotional expression of the corporate policy.',
+          email: 'service@lifisher.com',
+          phone: '+86-020-22139325'
+        }
+      };
+      base.container.bg = '#ffffff';
+      /* 外层模块：左右各 40px 内边距，上下不需要 */
+      base.container.pad = 40;
+      base.container.padMode = 'ind';
+      base.container.padT = 0; base.container.padR = 40; base.container.padB = 0; base.container.padL = 40;
+    }
     if (structure === 'm5') {
       base.carousel.on = true;
       base.carousel.arrows = true;
@@ -240,6 +282,7 @@
 
   function seedItems(structure, keep) {
     var imgs = D.m4.gallery.map(function (g) { return g.img; });
+    if (structure === 'm6') return [];
     if (structure === 'm4') {
       var t = 'Successful Cases';
       return [

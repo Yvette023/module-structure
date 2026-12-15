@@ -950,4 +950,6 @@
   ED.showPanel = showPanel;
   ED.motionPanel = motionPanel;
   ED.presetPanel = presetPanel;
+  ED.fpropBgStrokeSection = fpropBgStrokeSection;
+  ED.alignDualField = alignDualField;
 })();

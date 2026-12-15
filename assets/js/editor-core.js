@@ -9,7 +9,7 @@
   var D = window.DATA;
   var Canvas = window.EdCanvas;
 
-  var STORAGE_KEY = 'module-editor-v2'; /* 升级存档键：丢弃之前调试留下的 1列/右图左文/宽度100 等设置，恢复默认外观 */
+  var STORAGE_KEY = 'module-editor-v3'; /* 升级存档键：丢弃旧存档中已移除的 简介 与 rgba 描边，恢复默认（简介空、描边白） */
 
   var itemsSection = function () { return ED.itemsSection(); };
   var videoSection = function () { return ED.videoSection(); };
@@ -87,6 +87,17 @@
           merged.container.padB = 0;
           merged.container.padL = 0;
         }
+      }
+      /* 兼容旧存档：清空内部列表简介默认值、旧 rgba 描边改为白色 */
+      if (merged && merged.structure === 'm5' && Array.isArray(merged.items)) {
+        merged.items.forEach(function (it) {
+          if (it && Array.isArray(it.list1)) {
+            it.list1.forEach(function (li) { if (li) delete li.subtitle; });
+          }
+        });
+      }
+      if (merged && merged.layout && merged.layout.listTextBg && merged.layout.listTextBg.border === 'rgba(0,0,0,0.08)') {
+        merged.layout.listTextBg.border = '#ffffff';
       }
       /* 已移除「独立设置」：清掉旧存档里每页的独立排版快照，统一走全局 layout */
       if (merged && merged.structure === 'm5' && Array.isArray(merged.items)) {

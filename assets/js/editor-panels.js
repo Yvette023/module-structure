@@ -239,13 +239,18 @@
 
   function moreSection() {
     var state = ED.state, ui = ED.ui;
-    /* 轮播列表·内部列表：去掉 视频设置 / 轮播设置 */
-    var hideMedia = state.structure === 'm5' && ui.m5tab === 'list';
-    var stripIds = hideMedia
-      ? STRIP.filter(function (t) { return t.id !== 'video' && t.id !== 'carousel'; })
-      : STRIP;
+    var isM5 = state.structure === 'm5';
+    var isInner = isM5 && ui.m5tab === 'list';
+    /* 轮播列表：去掉「背景设置」（背景由整幅海报图控制）
+       内部列表：去掉「视频设置」「轮播设置」，保留背景设置 */
+    var stripIds = STRIP.filter(function (t) {
+      if (!isM5) return true;
+      if (isInner) return t.id !== 'video' && t.id !== 'carousel';
+      return t.id !== 'bg';
+    });
     var active = ui.more;
-    if (hideMedia && (active === 'video' || active === 'carousel')) active = 'layout';
+    var hidden = stripIds.every(function (t) { return t.id !== active; });
+    if (hidden) active = 'layout';
     var strip = '<div class="strip">' + stripIds.map(function (t) {
       return '<button data-act="more" data-id="' + t.id + '"' + (active === t.id ? ' class="is-on"' : '') +
         ' title="' + t.title + '">' + icon(t.icon) + '</button>';
@@ -552,7 +557,7 @@
             { v: 'center', icon: 'alignBoxMiddle' },
             { v: 'end', icon: 'alignBoxBottom' }
           ],
-          true /* 上中下对齐禁用 */
+          false /* 上中下对齐开放 */
         );
         body += row(label('图文对齐')) + seg(lPrefix + '.listItemAlign', curLayout.listItemAlign || 'left', [
           { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }

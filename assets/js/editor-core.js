@@ -480,8 +480,11 @@
       }
       if (act === 'm5-tab') {
         ui.m5tab = el.dataset.value;
-        /* 内部列表 tab 不提供 视频设置/轮播设置，回到布局排版 */
+        /* 内部列表不提供 视频/轮播设置；轮播列表不提供 背景设置 → 回到布局排版 */
         if (ui.m5tab === 'list' && (ui.more === 'video' || ui.more === 'carousel')) {
+          ui.more = 'layout';
+        }
+        if (ui.m5tab === 'slides' && ui.more === 'bg') {
           ui.more = 'layout';
         }
         renderPanel();

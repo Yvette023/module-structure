@@ -80,7 +80,7 @@
       var s = JSON.parse(raw);
       if (!s || !s.structure) return null;
       /* 头部导航没有列表项，不强制要求 items */
-      if (s.structure !== 'm6' && (!s.items || !s.items.length)) return null;
+      if (s.structure !== 'm6' && s.structure !== 'm7' && (!s.items || !s.items.length)) return null;
       /* 首次进入默认「轮播列表」；有存档则恢复上次的结构（刷新保持当前模块） */
       var base = defaults(s.structure);
       var merged = deepMerge(base, s);
@@ -193,10 +193,12 @@
     pendingScrollReset = false;
     lastTab = ui.tab;
 
-    var hdrLeaf = state.structure === 'm6' && state.header && HDR_LEAF_TITLES[state.header.leaf || ''] ? state.header.leaf : '';
+    /* 叶子组件 / 页脚版权：只保留「设计 / 预设」两个 tab */
+    var hdrLeaf = isCompMod() && state.header && HDR_LEAF_TITLES[state.header.leaf || ''] ? state.header.leaf
+      : (state.structure === 'm7' && (state.header || {}).active === 'copyright' ? 'copyright' : '');
     var tabs = hdrLeaf ? ['design', 'preset'] : ['design', 'motion', 'preset'];
     var names = { design: '设计', motion: '动画', preset: '预设' };
-    var subMode = state.structure === 'm6' && !!ui.hdrSub && ui.tab === 'design';
+    var subMode = isCompMod() && !!ui.hdrSub && ui.tab === 'design';
     setPanelTitle();
     var body;
     if (ui.tab === 'motion') body = '<div class="ed-pane">' + motionPanel() + '</div>';
@@ -261,8 +263,8 @@
             sec('more', '更多内容设置', moreSection());
         }
         body = m3TabHTML() + m3Content;
-      } else if (state.structure === 'm6') {
-        /* 头部导航：按选中对象展示（模块 / 顶部导航 / 功能 / 消息） */
+      } else if (state.structure === 'm6' || state.structure === 'm7') {
+        /* 头部导航 / 底部页脚：按选中对象展示 */
         body = hdrPanel();
       } else {
         var itemsTitle = state.structure === 'm4' ? '图文列表'
@@ -293,11 +295,15 @@
     var titleEl = document.querySelector('.ed-panel__title');
     if (titleEl) {
       var tName = '';
-      if (state.structure === 'm6') {
+      if (state.structure === 'm6' || state.structure === 'm7') {
         var hh = state.header || {};
         var a = hh.active || 'module';
         var leafName = HDR_LEAF_TITLES[hh.leaf] || '';
-        if (a === 'module') tName = '头部导航';
+        if (state.structure === 'm7') {
+          if (a === 'module') tName = '底部页脚';
+          else if (a === 'copyright') tName = leafName || '版权';
+          else tName = '单元格';
+        } else if (a === 'module') tName = '头部导航';
         else if (a === 'nav') tName = leafName || '顶部导航';
         else tName = leafName || (a === 'func' ? '功能' : '消息');
       } else {
@@ -331,6 +337,25 @@
     { key: 'func', label: '功能' },
     { key: 'msg', label: '消息' }
   ];
+  var FT_CELLS = [
+    { key: 'col1', label: '单元格1' },
+    { key: 'col2', label: '单元格2' },
+    { key: 'col3', label: '单元格3' },
+    { key: 'col4', label: '单元格4' },
+    { key: 'copyright', label: '版权' }
+  ];
+  /* m6 头部导航 / m7 底部页脚共用「组件化模块」逻辑 */
+  function isCompMod() {
+    return state.structure === 'm6' || state.structure === 'm7';
+  }
+  function compDefs() {
+    return state.structure === 'm7' ? FT_CELLS : HDR_COMPS;
+  }
+  function compOrder(h) {
+    h = h || state.header || {};
+    var defs = compDefs();
+    return (h.order && h.order.length) ? h.order : defs.map(function (c) { return c.key; });
+  }
 
   function hdrModulePanel() {
     var h = state.header || {};
@@ -447,6 +472,11 @@
   function hdrPanel() {
     var h = state.header || {};
     var active = h.active || 'module';
+    if (state.structure === 'm7') {
+      if (active === 'module') return ftModulePanel();
+      if (active === 'copyright') return ftCopyrightTextPanel();
+      return ftCellPanel(active);
+    }
     if (active === 'nav') {
       if (ui.hdrSub === 'btn') return hdrNavBtnPanel();
       if (ui.hdrSub === 'menu') return hdrNavMenuPanel();
@@ -859,6 +889,214 @@
     return layoutHtml + '<div class="hdr-sec hdr-sec--last">' + styleHtml + '</div>';
   }
 
+  /* ============ 底部页脚 · 模块层设置 ============ */
+  function ftModulePanel() {
+    var h = state.header || {};
+    var cells = h.cells || [];
+    var order = compOrder(h);
+
+    /* 宽度模式（模块级） */
+    var widthHtml =
+      '<div class="hdr-sec__title">宽度模式</div>' +
+      select('header.widthMode', h.widthMode || 'contain', [
+        { v: 'contain', l: '版心宽度' },
+        { v: 'full', l: '全屏宽度' }
+      ]);
+
+    /* 配色方案 */
+    var schemeOpts = [
+      { v: '', l: '请选择配色方案' },
+      { v: 'creamDark', l: '米白衣韵-黑底白字' },
+      { v: 'light', l: '浅色-白底黑字' },
+      { v: 'brand', l: '品牌色-主色强调' }
+    ];
+    var schemeHtml =
+      '<div class="hdr-sec__title">配色方案</div>' +
+      '<div class="hdr-scheme">' +
+        '<span class="hdr-swatch is-' + (h.scheme || 'creamDark') + '"></span>' +
+        '<select class="hdr-scheme__sel hdr-scheme__sel--swatch" data-bind="header.scheme">' +
+          schemeOpts.map(function (o) {
+            return '<option value="' + o.v + '"' + (String(h.scheme || '') === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+          }).join('') +
+        '</select>' +
+        '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
+      '</div>';
+
+    /* 布局（单元格）：与头部导航一致的行样式，下拉只有 2 个 tab */
+    function labelOf(key) {
+      var hit = compDefs().filter(function (c) { return c.key === key; })[0];
+      if (hit) return hit.label;
+      var m = /^cell(\d+)$/.exec(key);
+      return m ? '单元格' + m[1] : key;
+    }
+    function cellOf(c) {
+      c = c || {};
+      var mode = c.colMode || 'custom';
+      var cols = Number(c.cols) || 1;
+      var custom = Number(c.customCols) || 12;
+      var w = mode === 'custom' ? Math.round(custom / 12 * 100) : Math.round(100 / cols);
+      return { mode: mode, cols: cols, customCols: custom, w: Math.max(8, Math.min(100, w)) };
+    }
+    var popKey = ui.hdrPop ? ui.hdrPop.key : null;
+    var popTab = (ui.hdrPop && ui.hdrPop.tab) || 'cols';
+
+    var itemsHtml = order.map(function (key, i) {
+      var c = cellOf(cells[i]);
+      var open = popKey === key ? ' is-open' : '';
+      var pop = '';
+      if (open) {
+        var colsOpts = [1, 2, 3, 4].map(function (n) {
+          return '<button type="button" class="hdr-colbtn' + (c.mode === 'cols' && c.cols === n ? ' is-on' : '') +
+            '" data-act="hdr-col" data-key="' + key + '" data-n="' + n + '">' + n + ' 列</button>';
+        }).join('');
+        pop = '<div class="hdr-pop">' +
+          '<div class="hdr-pop__tabs hdr-pop__tabs--2">' +
+            '<button type="button" class="' + (popTab === 'cols' ? 'is-on' : '') + '" data-act="hdr-ptab" data-tab="cols">列数选择</button>' +
+            '<button type="button" class="' + (popTab === 'custom' ? 'is-on' : '') + '" data-act="hdr-ptab" data-tab="custom">自定义列</button>' +
+          '</div>' +
+          '<div class="hdr-pop__body">' +
+            (popTab === 'cols'
+              ? '<div class="hdr-pop__grid">' + colsOpts + '</div>'
+              : '<div class="hdr-pop__range">' +
+                  '<input type="range" min="1" max="12" step="1" value="' + c.customCols + '" data-hdr-custom="' + key + '">' +
+                  '<span class="hdr-pop__val">' + c.customCols + '</span>' +
+                '</div>') +
+          '</div>' +
+        '</div>';
+      }
+      return '<div class="hdr-cell' + open + '" draggable="true" data-hdr-cell="' + key + '" data-idx="' + i + '">' +
+        '<span class="hdr-cell__btn">' +
+          '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
+          '<span class="hdr-cell__drag" title="拖动排序">' + icon('drag') + '</span>' +
+        '</span>' +
+        '<span class="hdr-cell__name" data-act="hdr-open" data-key="' + key + '" title="点击设置列数">' + labelOf(key) + '</span>' +
+        '<span class="hdr-cell__w">' + c.w + '%<span class="hdr-cell__chev" data-icon="chevronDown"></span></span>' +
+        pop +
+      '</div>';
+    }).join('');
+
+    var cellsHtml =
+      '<div class="hdr-sec__title">布局（单元格）</div>' +
+      '<div class="hdr-cells">' + itemsHtml +
+        '<button type="button" class="hdr-celladd" data-act="hdr-celladd">' +
+          '<span class="hdr-celladd__ic" data-icon="plus"></span><span>添加单元格</span>' +
+        '</button>' +
+      '</div>';
+
+    /* 模块背景 */
+    var layoutField = alignDualField('容器布局',
+      'header.containerAlignH', h.containerAlignH,
+      [{ v: 'start', icon: 'alignBoxLeft' }, { v: 'center', icon: 'alignBoxCenter' }, { v: 'end', icon: 'alignBoxRight' }],
+      'header.containerAlignV', h.containerAlignV,
+      [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
+    );
+    var bgHtml = fpropBgStrokeSection('模块背景', 'container', {
+      marginTop: 0,
+      hasCorner: true,
+      hasPad: true,
+      hasShadow: true,
+      cornerLabel: '圆角',
+      padLabel: '内边距',
+      maxRadius: 64, maxPad: 200,
+      beforePad: layoutField
+    });
+
+    return '<div class="hdr-sec">' + widthHtml + '</div>' +
+      '<div class="hdr-sec">' + schemeHtml + '</div>' +
+      '<div class="hdr-sec">' + cellsHtml + '</div>' +
+      '<div class="hdr-sec hdr-sec--last">' + bgHtml + '</div>';
+  }
+
+  /* ============ 底部页脚 · 单元格面板 ============ */
+  function ftCellPanel(key) {
+    var h = state.header || {};
+    var order = compOrder(h);
+    var idx = order.indexOf(key);
+    if (idx < 0) idx = 0;
+    var cells = h.cells || [];
+    var c = cells[idx] || {};
+    var mode = c.colMode || 'custom';
+    var curCols = mode === 'custom' ? (Number(c.customCols) || 12) : Math.round(12 / (Number(c.cols) || 1));
+    var widthOpts = [
+      { v: 12, l: '100%' }, { v: 9, l: '75%' }, { v: 8, l: '66.66%' },
+      { v: 6, l: '50%' }, { v: 4, l: '33.33%' }, { v: 3, l: '25%' }
+    ];
+
+    var layoutHtml =
+      '<div class="hdr-sec">' +
+        '<div class="hdr-sec__title">单元格属性</div>' +
+        '<div class="hdr-cell hdr-cell--static">' +
+          '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
+          '<span class="hdr-cell__name">单元格</span>' +
+          '<span class="hdr-cell__w">' +
+            '<select data-bind="header.cells.' + idx + '.customCols" data-hdr-wmode="' + idx + '">' +
+              widthOpts.map(function (o) {
+                return '<option value="' + o.v + '"' + (curCols === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+              }).join('') +
+            '</select>' +
+            '<span class="hdr-cell__chev">' + icon('chevronDown') + '</span>' +
+          '</span>' +
+        '</div>' +
+      '</div>';
+
+    var styleHtml =
+      fpropBgStrokeSection('单元格样式', 'header.cells.' + idx + '.style', {
+        marginTop: 0,
+        hasCorner: true,
+        hasPad: true,
+        hasShadow: true,
+        cornerLabel: '圆角',
+        padLabel: '内边距',
+        maxRadius: 64, maxPad: 200,
+        beforePad: alignDualField('对齐',
+          'header.cells.' + idx + '.alignH', c.alignH,
+          [{ v: 'start', icon: 'alignBoxLeft' }, { v: 'center', icon: 'alignBoxCenter' }, { v: 'end', icon: 'alignBoxRight' }],
+          'header.cells.' + idx + '.alignV', c.alignV,
+          [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
+        )
+      });
+
+    return layoutHtml + '<div class="hdr-sec hdr-sec--last">' + styleHtml + '</div>';
+  }
+
+  /* ============ 底部页脚 · 版权文本面板 ============ */
+  function ftCopyrightTextPanel() {
+    var h = state.header || {};
+    var cp = h.copyright || {};
+    var open = ui.open.ftCopyright !== false;
+    return '<div class="hdr-sec">' +
+        '<div class="hdr-texthead">' +
+          '<span>文本</span>' +
+          '<button type="button" class="hdr-eye" data-act="toggle" data-bind="header.copyright.textHidden" title="显示/隐藏">' +
+            icon(cp.textHidden ? 'eyeOff' : 'eye') +
+          '</button>' +
+        '</div>' +
+        '<input class="finput" data-bind="header.copyright.text" value="' + ED.esc(cp.text || '') + '" placeholder="输入文本">' +
+        '<div class="hdr-linklabel">链接 <span class="hdr-label-ic">' + icon('info') + '</span></div>' +
+        '<button type="button" class="hdr-pillbtn" data-act="hdr-noop"><span>链接设置</span>' + icon('link') + '</button>' +
+      '</div>' +
+      '<div class="hdr-sec hdr-sec--last">' +
+        '<button type="button" class="hdr-foldrow" data-act="ft-copy-fold">' +
+          '<span>版权设置</span>' + icon('chevronDown', 'hdr-foldrow__chev' + (open ? ' is-open' : '')) +
+        '</button>' +
+        (open
+          ? '<div class="ft-copybody">' +
+              '<div class="frow ft-version">' +
+                '<span class="flabel">版本标识</span>' +
+                sw('header.copyright.showLifisher', cp.showLifisher) +
+              '</div>' +
+              '<div class="frow"><span class="flabel">显示小渔夫标识</span></div>' +
+              '<div class="ft-logo">' +
+                '<span class="ft-logo__mark">' + icon('sparkle') + '</span>' +
+                '<span class="ft-logo__text">Lifisher</span>' +
+              '</div>' +
+              '<div class="frow"><span class="flabel">文字（为空则隐藏）</span></div>' +
+              '<input class="finput" data-bind="header.copyright.lifisherText" value="' + ED.esc(cp.lifisherText || '') + '" placeholder="">' +
+            '</div>'
+          : '') +
+      '</div>';
+  }
+
   /* 头部导航：拖动排序（HTML5 drag） */
   /* 组件布局下拉：点击别处关闭 */
   function bindHdrPopClose() {
@@ -1004,6 +1242,41 @@
       }
       if (act === 'hdr-noop') {
         toast('该设置稍后补充');
+        return;
+      }
+      if (act === 'hdr-celladd') {
+        var hAdd = state.header;
+        if (!hAdd) return;
+        if (!hAdd.cells) hAdd.cells = [];
+        var defs = compDefs();
+        var next = hAdd.cells.length + 1;
+        hAdd.cells.push({
+          colMode: 'custom', cols: 4, customCols: 3,
+          style: {
+            bgOn: false, bg: '#ffffff',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0,
+            shadow: { on: false, x: 0, y: 12, blur: 30, spread: -14 }
+          },
+          alignH: '', alignV: ''
+        });
+        /* 插入到「版权」之前，保证版权始终在最后 */
+        if (!hAdd.order) hAdd.order = defs.map(function (c) { return c.key; });
+        var newKey = 'cell' + next;
+        var cpIdx = hAdd.order.indexOf('copyright');
+        if (cpIdx >= 0) hAdd.order.splice(cpIdx, 0, newKey);
+        else hAdd.order.push(newKey);
+        /* cells 与 order 对齐：把新单元格配置插到同一位置 */
+        var cellIdx = hAdd.order.indexOf(newKey);
+        var newCell = hAdd.cells.pop();
+        hAdd.cells.splice(cellIdx, 0, newCell);
+        renderAll();
+        return;
+      }
+      if (act === 'ft-copy-fold') {
+        ui.open.ftCopyright = !(ui.open.ftCopyright !== false);
+        renderPanel();
         return;
       }
       /* 组件布局弹窗 */
@@ -1417,7 +1690,7 @@
       if (mod) mod.classList.toggle('m6--hovering', !!hovered);
     }
     canvasEl.addEventListener('mousemove', function (e) {
-      if (state.structure !== 'm6') return;
+      if (!isCompMod()) return;
       if (raf) return;
       raf = requestAnimationFrame(function () {
         raf = 0;
@@ -1425,7 +1698,7 @@
       });
     });
     canvasEl.addEventListener('mouseleave', function () {
-      if (state.structure !== 'm6') return;
+      if (!isCompMod()) return;
       apply(null);
     });
   }
@@ -1608,6 +1881,7 @@
       ui.hdrPop = null;
       ui.layerSel = null;
       if (state.header) state.header.leaf = '';
+      ui.layerSel = null;
       pendingScrollReset = true;
       renderAll();
       /* 头部导航：自动展开图层；其他结构先不展开 */
@@ -1684,7 +1958,7 @@
     renderAll();
     /* 进入即恢复上次结构；若为头部导航，自动展开图层 */
     if (typeof window.setLayerPanelOpen === 'function') {
-      window.setLayerPanelOpen(state.structure === 'm6');
+      window.setLayerPanelOpen(state.structure === 'm6' || state.structure === 'm7');
     }
   }
 

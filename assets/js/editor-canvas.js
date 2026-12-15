@@ -1095,9 +1095,144 @@
     '</div>';
   }
 
+  /* ---------- 结构7：底部页脚（4 个内容单元格 + 版权单元格） ---------- */
+  function renderM7(s) {
+    var h = s.header || {};
+    var colsCfg = h.cols || {};
+    var cp = h.copyright || {};
+    var active = h.active;
+    var leafSel = h.leaf || '';
+
+    /* 单元格外壳：hover / 选中时蓝框 + 左上角名称 */
+    function cell(key, name, inner, styleCss, extra) {
+      var on = (active === key && !leafSel) ? ' is-on' : '';
+      return '<div class="m6__comp m7__cell' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
+        (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
+        '<span class="m6__name">' + esc(name) + '</span>' +
+        inner +
+      '</div>';
+    }
+    /* 叶子（版权文本） */
+    function leaf(key, name, ic, inner, cls, styleCss) {
+      var on = leafSel === key ? ' is-on' : '';
+      return '<span class="m6-leaf' + on + (cls ? ' ' + cls : '') + '" data-leaf="' + key + '"' +
+        (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
+        '<span class="m6__name">' + (ic ? icon(ic) : '') + esc(name) + '</span>' +
+        inner +
+      '</span>';
+    }
+    function cellStyleCss(st) {
+      if (!st) return '';
+      var padVals = (st.padMode || 'uni') === 'ind'
+        ? [st.padT, st.padR, st.padB, st.padL]
+        : [st.pad, st.pad, st.pad, st.pad];
+      var hasPad = padVals.some(function (v) { return Number(v) > 0; });
+      return style({
+        background: st.bgOn ? st.bg : '',
+        'border-radius': (st.bgOn || st.borderOn) ? radiusCSS(s, st, 'radius') : '',
+        padding: hasPad ? padCSS(s, st, 'pad') : '',
+        border: st.borderOn ? dimVal(s, st.borderWidth != null ? st.borderWidth : 1) + ' ' + (st.borderStyle || 'solid') + ' ' + (st.border || '#d0d5dd') : '',
+        'box-shadow': st.shadow && st.shadow.on ? shadowCss(st.shadow) : ''
+      });
+    }
+    function alignCss(hh, vv) {
+      var css = '';
+      var map = { start: 'flex-start', center: 'center', end: 'flex-end' };
+      if (hh) css += 'align-items:' + (map[hh] || 'flex-start') + ';';
+      if (vv) css += 'justify-content:' + (map[vv] || 'flex-start') + ';';
+      return css;
+    }
+
+    /* 列内容 */
+    function colInner(key) {
+      var c = colsCfg[key] || {};
+      var title = '<div class="m7-col__title">' + esc(c.title || '') + '</div>';
+      if (key === 'col1') {
+        return title + '<div class="m7-col__lines">' + (c.lines || []).map(function (t) {
+          return '<div class="m7-col__line">' + esc(t) + '</div>';
+        }).join('') + '</div>';
+      }
+      if (key === 'col2' || key === 'col3') {
+        return title + '<div class="m7-col__links">' + (c.items || []).map(function (t) {
+          return '<div class="m7-col__link">' + esc(t) + '</div>';
+        }).join('') + '</div>';
+      }
+      /* col4 联系我们 */
+      return title +
+        '<div class="m7-col__phone">' + esc(c.phone || '') + '</div>' +
+        '<div class="m7-col__email">' + esc(c.email || '') + '</div>' +
+        '<div class="m7-col__mailicon">' +
+          '<span class="m7-col__mailbox">' + icon('mail') + '</span>' +
+          '<span class="m7-col__mailtext">' + esc(c.iconLabel || 'Email') + '</span>' +
+        '</div>' +
+        '<div class="m7-col__hours">' + esc(c.hours || '') + '</div>';
+    }
+
+    /* 配色方案（页脚配色） */
+    var schemeMap = {
+      creamDark: { bg: '#2f2f2f', title: '#ffffff', text: '#9d9d9d', line: 'rgba(255,255,255,.16)' },
+      light: { bg: '#ffffff', title: '#1f2328', text: '#6b7079', line: 'rgba(0,0,0,.12)' },
+      brand: { bg: '#12325c', title: '#ffffff', text: '#a8c0e0', line: 'rgba(255,255,255,.2)' }
+    };
+    var sch = schemeMap[h.scheme] || schemeMap.creamDark;
+    var schemeStyle = ';background:' + sch.bg +
+      ';--ft-title:' + sch.title + ';--ft-text:' + sch.text + ';--ft-line:' + sch.line + ';';
+
+    var cells = (h.cells && h.cells.length) ? h.cells : [];
+    var order = (h.order && h.order.length) ? h.order : ['col1', 'col2', 'col3', 'col4', 'copyright'];
+    var NAMES = { col1: '单元格1', col2: '单元格2', col3: '单元格3', col4: '单元格4', copyright: '版权' };
+
+    function cellWrap(i, inner, extraCls) {
+      var c = cells[i] || {};
+      var mode = c.colMode || 'custom';
+      var wPct = mode === 'custom'
+        ? (Math.max(1, Math.min(12, Number(c.customCols) || 12)) / 12) * 100
+        : 100 / (Math.max(1, Math.min(12, Number(c.cols) || 4)));
+      wPct = Math.max(8, Math.min(100, wPct));
+      return '<div class="m7__cellwrap' + (extraCls ? ' ' + extraCls : '') + '" style="width:' +
+        (Math.round(wPct * 100) / 100) + '%;">' + inner + '</div>';
+    }
+
+    var cellsHTML = order.map(function (key, i) {
+      var c = cells[i] || {};
+      var stCss = cellStyleCss(c.style);
+      var align = alignCss(c.alignH, c.alignV);
+      if (key === 'copyright') {
+        var inner = (cp.textHidden ? '' :
+          '<span class="m7-copy__text">' + esc(cp.text || '') + '</span>') +
+          (cp.showLifisher
+            ? '<span class="m7-copy__lifisher">' + icon('sparkle') + '<b>Lifisher</b></span>' : '') +
+          (cp.lifisherText ? '<span class="m7-copy__extra">' + esc(cp.lifisherText) + '</span>' : '');
+        return cellWrap(i, cell(key, NAMES[key], '<div class="m7-copy" style="' + align + '">' + inner + '</div>',
+          stCss, 'm7__cell--copy'), 'm7__cellwrap--copy');
+      }
+      return cellWrap(i, cell(key, NAMES[key],
+        '<div class="m7-col" style="' + align + '">' + colInner(key) + '</div>', stCss));
+    }).join('');
+
+    /* 多于 5 个单元格：占位 */
+    if (cells.length > order.length) {
+      cellsHTML += cells.slice(order.length).map(function (c, k) {
+        return cellWrap(order.length + k, '<div class="m6__cell-empty">单元格' + (order.length + k + 1) + '</div>');
+      }).join('');
+    }
+
+    var modOn = (active === 'module' || !active) ? ' is-on' : '';
+    var wm = h.widthMode === 'full' ? ' is-full' : ' is-contain';
+    var alignH = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignH] || 'flex-start';
+    var alignV = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignV] || 'flex-start';
+
+    return '<div class="ed-mod m6__module m7__module' + modOn + '" data-comp="module" style="' + containerStyle(s) + schemeStyle + '">' +
+      '<span class="m6__name">' + esc('底部页脚') + '</span>' +
+      '<div class="m6 m7' + wm + '" style="align-items:' + alignH + ';justify-content:' + alignV + ';">' +
+        cellsHTML +
+      '</div>' +
+    '</div>';
+  }
+
   /* ---------- 对外 ---------- */
-  var LABELS = { m4: '复合列表', m1: '双排列表', m2: '单排列表', m3: '多排列表', m5: '轮播列表', m6: '头部导航' };
-  var ICONS = { m4: 'grid', m1: 'layers', m2: 'image', m3: 'list', m5: 'carousel', m6: 'navLayout' };
+  var LABELS = { m4: '复合列表', m1: '双排列表', m2: '单排列表', m3: '多排列表', m5: '轮播列表', m6: '头部导航', m7: '底部页脚' };
+  var ICONS = { m4: 'grid', m1: 'layers', m2: 'image', m3: 'list', m5: 'carousel', m6: 'navLayout', m7: 'footer' };
 
   window.EdCanvas = {
     LABELS: LABELS,
@@ -1107,6 +1242,12 @@
         /* 头部导航：每个组件自带选中框与名称，不套模块级标签 */
         return '<div class="ed-select ed-select--comps" style="width:' + s.layout.width + '%">' +
           renderM6(s) +
+        '</div>';
+      }
+      if (s.structure === 'm7') {
+        /* 底部页脚：单元格 / 版权文本各自带选中框与名称 */
+        return '<div class="ed-select ed-select--comps" style="width:' + s.layout.width + '%">' +
+          renderM7(s) +
         '</div>';
       }
       if (s.structure === 'm1') inner = renderM1(s);

@@ -1052,6 +1052,26 @@
     };
   }
 
+  /* 构建 m7 底部页脚的图层树（模块 → 单元格 → 文本） */
+  function m7LayerTree(st) {
+    var h = st.header || {};
+    var order = (h.order && h.order.length) ? h.order : ['col1', 'col2', 'col3', 'col4', 'copyright'];
+    var names = { col1: '单元格1', col2: '单元格2', col3: '单元格3', col4: '单元格4', copyright: '版权' };
+    return {
+      label: '页脚', type: 'group', key: 'footer', children: [{
+        label: '底部页脚', type: 'module', key: 'module',
+        children: order.map(function (k) {
+          return {
+            label: names[k] || (/^cell\\d+$/.test(k) ? '单元格' + k.slice(4) : k),
+            type: 'comp',
+            key: k,
+            summary: k === 'copyright' ? ((h.copyright && h.copyright.text) || '') : ''
+          };
+        })
+      }]
+    };
+  }
+
   var LAYER_ICONS = {
     group: 'layers',
     module: 'navLayout',
@@ -1096,8 +1116,8 @@
     var st = ED.state;
     var active = (st.header && st.header.active) || 'module';
     var selKey = ED.ui.layerSel || active;
-    if (st.structure === 'm6') {
-      var tree = m6LayerTree(st);
+    if (st.structure === 'm6' || st.structure === 'm7') {
+      var tree = st.structure === 'm7' ? m7LayerTree(st) : m6LayerTree(st);
       list.innerHTML = '<div class="ed-layer__group">' + tree.label + '</div>' +
         tree.children.map(function (n) { return layerRows(n, 0, selKey); }).join('');
     } else {
@@ -1147,6 +1167,21 @@
     var key = row.dataset.layer;       /* 所属模块/组件 */
     var nodeKey = row.dataset.node || key;
     ED.ui.layerSel = nodeKey;
+    if (ED.state.structure === 'm7') {
+      var fh = ED.state.header || (ED.state.header = {});
+      if (key === 'module') {
+        fh.active = 'module';
+        fh.leaf = '';
+      } else {
+        fh.active = key;
+        fh.leaf = '';
+      }
+      ED.ui.hdrSub = null;
+      ED.ui.hdrPop = null;
+      ED.renderAll();
+      renderLayers();
+      return;
+    }
     if (ED.state.structure === 'm6') {
       var h = ED.state.header || (ED.state.header = {});
       if (key === 'module') {
@@ -1170,7 +1205,7 @@
   });
 
   /* 初始化：若当前为头部导航，进入时自动展开图层（editor-lib 在 core 之后加载） */
-  if (window.ED && ED.state && ED.state.structure === 'm6') {
+  if (window.ED && ED.state && (ED.state.structure === 'm6' || ED.state.structure === 'm7')) {
     setLayerOpen(true);
   }
 

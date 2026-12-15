@@ -9,6 +9,7 @@
 
   var STRUCTURES = [
     { id: 'm6', name: '头部导航' },
+    { id: 'm7', name: '底部页脚' },
     { id: 'm5', name: '轮播列表' },
     { id: 'm4', name: '复合列表' },
     { id: 'm1', name: '双排列表' },
@@ -17,6 +18,13 @@
   ];
 
   var MODES = {
+    m7: { label: '组件', options: [
+      { v: 'col1', l: '单元格1' },
+      { v: 'col2', l: '单元格2' },
+      { v: 'col3', l: '单元格3' },
+      { v: 'col4', l: '单元格4' },
+      { v: 'copyright', l: '版权' }
+    ], def: 'col1' },
     m6: { label: '组件', options: [
       { v: 'nav', l: '顶部导航' },
       { v: 'func', l: '功能' },
@@ -297,6 +305,63 @@
       base.container.pad = 0;
       base.container.padMode = 'uni';
     }
+    if (structure === 'm7') {
+      /* 底部页脚：4 个内容单元格 + 1 个版权单元格 */
+      var ftCell = function (customCols) {
+        return {
+          colMode: 'custom', cols: 4, customCols: customCols,
+          style: {
+            bgOn: false, bg: '#ffffff',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0,
+            shadow: { on: false, x: 0, y: 12, blur: 30, spread: -14 }
+          },
+          alignH: '', alignV: ''
+        };
+      };
+      base.header = {
+        active: 'module',
+        leaf: '',
+        scheme: 'creamDark',
+        widthMode: 'contain',
+        cells: [ftCell(3), ftCell(3), ftCell(3), ftCell(3), ftCell(12)],
+        order: ['col1', 'col2', 'col3', 'col4', 'copyright'],
+        containerAlignH: 'start',
+        containerAlignV: 'start',
+        cols: {
+          col1: {
+            title: 'Our address',
+            lines: ['Add:', 'Contact person: Aurelia', 'Tel.: +86 138 0013 8000', 'master@weyes.cn']
+          },
+          col2: {
+            title: 'Shortcut links',
+            items: ['Home', 'Products', 'About Us', 'Cases', 'News', 'Contact Us']
+          },
+          col3: {
+            title: 'Products',
+            items: ['Chandelier', 'Wall Lamp', 'Table Lamp', 'Floor Lamp']
+          },
+          col4: {
+            title: 'Contact with us',
+            phone: '+86 138 0013 8000',
+            email: 'aurelahome@gmail.com',
+            iconLabel: 'Email',
+            hours: 'Monday - Friday: 8am - 5pm  Saturday: 9am - 4pm'
+          }
+        },
+        copyright: {
+          text: 'Copyright © 2026 | Sitemap',
+          link: '',
+          textHidden: false,
+          showLifisher: false,
+          lifisherText: ''
+        }
+      };
+      base.container.bg = '#2f2f2f';
+      base.container.pad = 0;
+      base.container.padMode = 'uni';
+    }
     if (structure === 'm5') {
       base.carousel.on = true;
       base.carousel.arrows = true;
@@ -358,7 +423,7 @@
 
   function seedItems(structure, keep) {
     var imgs = D.m4.gallery.map(function (g) { return g.img; });
-    if (structure === 'm6') return [];
+    if (structure === 'm6' || structure === 'm7') return [];
     if (structure === 'm4') {
       var t = 'Successful Cases';
       return [

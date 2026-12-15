@@ -3907,3 +3907,49 @@ select::-ms-expand {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* =========================================================
+   底部页脚 · 模块 / 版权面板补充
+   ========================================================= */
+/* 配色方案色块（下拉左侧） */
+.hdr-scheme__sel--swatch { padding-left: 52px; }
+.hdr-swatch {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, .12);
+  background: #2f2f2f;
+  pointer-events: none;
+  z-index: 1;
+}
+.hdr-swatch.is-light { background: #ffffff; }
+.hdr-swatch.is-brand { background: #12325c; }
+.hdr-swatch.is-creamDark { background: #2f2f2f; }
+.hdr-scheme { position: relative; }
+
+/* 下拉 2 个 tab 时等分 */
+.hdr-pop__tabs--2 { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* 版权设置 */
+.ft-copybody { margin-top: 6px; }
+.ft-copybody .frow { margin-top: 10px; }
+.ft-version { margin-top: 10px; }
+.ft-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 76px;
+  margin: 8px 0 14px;
+  border: 1px dashed #d5d9e0;
+  border-radius: 8px;
+  color: #6b7079;
+  background: #fff;
+}
+.ft-logo__mark { display: grid; place-items: center; }
+.ft-logo__mark .ic { width: 22px; height: 22px; }
+.ft-logo__text { font-size: 17px; font-weight: 500; letter-spacing: .01em; color: #8d939c; }

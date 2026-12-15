@@ -9,7 +9,7 @@
   var D = window.DATA;
   var Canvas = window.EdCanvas;
 
-  var STORAGE_KEY = 'module-editor-v1';
+  var STORAGE_KEY = 'module-editor-v2'; /* 升级存档键：丢弃之前调试留下的 1列/右图左文/宽度100 等设置，恢复默认外观 */
 
   var itemsSection = function () { return ED.itemsSection(); };
   var videoSection = function () { return ED.videoSection(); };

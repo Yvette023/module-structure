@@ -689,39 +689,55 @@
     if (!cfg) return Promise.reject(new Error('请先配置生图接口'));
     var references = imageReferences(snap, tpl);
     return Promise.all(references.products.concat(references.scenes).map(modelReference)).then(function (images) {
-      var body = {
-        model: snap.imageModel,
-        prompt: buildImagePrompt(prompt, snap, tpl, references),
-        size: sizeStr(snap.ratio, snap.resolution),
-        n: 1,
-        prompt_extend: false,
-        watermark: false,
-        negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，text, lettering, numerals, typographic logos, watermarks'
-      };
-      if (images.length === 1) body.image = images[0];
-      if (images.length > 1) body.images = images;
+      var products = images.slice(0, references.products.length);
       var scenes = images.slice(references.products.length);
       var centerProduct = snap.layout === 'top-img';
+      var rejectedReferences = new Map();
 
-      function generate() {
+      function generate(useSceneImages, issues, attemptsLeft) {
+        var activeScenes = useSceneImages ? scenes : [];
+        var inputImages = products.concat(activeScenes);
+        var imagePrompt = buildImagePrompt(prompt, snap, tpl, { products: products, scenes: activeScenes });
+        if (scenes.length && !useSceneImages) {
+          imagePrompt += '\n重新选址和布光，把原有风格用于全新的实拍场景。改变建筑轮廓、支撑道具和拍摄角度。保持用户指定的商品特征与本次布局。';
+        }
+        if (issues.length) {
+          imagePrompt += '\n本次重拍必须修正：' + issues.map(function (issue) { return issue.retry; }).join(' ');
+        }
+        var body = {
+          model: snap.imageModel,
+          prompt: imagePrompt,
+          size: sizeStr(snap.ratio, snap.resolution),
+          n: 1,
+          prompt_extend: false,
+          watermark: false,
+          negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，text, lettering, numerals, typographic logos, watermarks'
+        };
+        if (inputImages.length === 1) body.image = inputImages[0];
+        if (inputImages.length > 1) body.images = inputImages;
         return requestImage(cfg, body).then(function (url) {
-          return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution }).then(function (candidate) {
-            if (!candidate) throw new Error('无法读取生成的底图');
-            return reviewBannerImage(cfg, snap.textModel, candidate, scenes, centerProduct).then(function (issues) {
-              return { candidate: candidate, issues: issues };
-            });
+          return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution });
+        }).then(function (candidate) {
+          if (!candidate) throw new Error('无法读取生成的底图');
+          // 独立重拍没有接触模版图片，避免视觉模型把保留的风格误判为复用。
+          var knownReuse = rejectedReferences.get(candidate);
+          var review = knownReuse
+            ? Promise.resolve([knownReuse])
+            : reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct);
+          return review.then(function (found) {
+            if (!found.length) return candidate;
+            if (!attemptsLeft) {
+              throw new Error('多次重拍后仍未得到合格底图：' + found.map(function (issue) { return issue.message; }).join('、'));
+            }
+            var reuse = found.find(function (issue) { return issue.code === 'reference-reuse'; });
+            if (reuse) rejectedReferences.set(candidate, reuse);
+            return generate(useSceneImages && !reuse, found, attemptsLeft - 1);
           });
         });
       }
 
-      return generate().then(function (result) {
-        if (!result.issues.length) return result.candidate;
-        body.prompt += '\n本次重拍必须修正：' + result.issues.map(function (issue) { return issue.retry; }).join(' ');
-        return generate().then(function (retry) {
-          if (retry.issues.length) throw new Error('重试后仍未通过底图审核：' + retry.issues.map(function (issue) { return issue.message; }).join('、'));
-          return retry.candidate;
-        });
-      });
+      // 给检测到复用的请求留出独立重拍机会，即使第一次重试是因为文字或构图。
+      return generate(Boolean(scenes.length), [], scenes.length ? 2 : 1);
     });
   }
 
@@ -730,7 +746,7 @@
       '图1是本次生成的官网底图，只对图1判定文字和构图。',
       'hasText：有可辨认的文字、字母、数字、文字商标、水印或明显仿字笔画时为 true。检查商品、包装和背景。不要从设备有屏幕或铭牌推断有字，不把纹理、螺钉、接口或反光当作字。'
     ];
-    if (scenes.length) checks.push('copiesReference：图2及后续为模版参考图。若图1复用了任一参考图整图，或沿用同一组商品造型和场景，只做平移、裁切、翻转、扩图、换色或重新摆放，为 true。相同品类、配色、材质与光线本身不算复用。');
+    if (scenes.length) checks.push('copiesReference：图2及后续为模版参考图。只有能从相同画面结构、独特背景细节和具体商品造型确认图1复用了参考图场景（包括仅平移、裁切、翻转、扩图、换色或搬动商品）时才为 true。只要机位和空间结构已重新搭建，共享品类、产品身份、常见道具、配色或材质属于正常风格一致。');
     if (centerProduct) checks.push('offCenter：图文布局为上图下文。检查主要商品组整体，视觉中心应约在画面横向 42%–58%，主要主体在上半幅，下方为低细节文案区；明显偏左、偏右或主体占据下方文案区时为 true。忽略背景中的装饰物与长投影。');
     var required = ['hasText'];
     if (scenes.length) required.push('copiesReference');
@@ -746,7 +762,7 @@
       if (!result || required.some(function (key) { return typeof result[key] !== 'boolean'; })) throw new Error('无效审核结果');
       var issues = [];
       if (result.hasText) issues.push({ message: '检测到文字', retry: '关闭屏幕，清除铭牌、刻度、包装和环境中的字样。' });
-      if (scenes.length && (result.copiesReference || scenes.indexOf(candidate) >= 0)) issues.push({ message: '底图过于接近模版参考素材', retry: '重新选择机位、背景结构与道具组合；用户未上传商品时重新设计同类商品的具体款式。不要沿用原场景再调整位置。' });
+      if (scenes.length && (result.copiesReference || scenes.indexOf(candidate) >= 0)) issues.push({ code: 'reference-reuse', message: '未生成独立场景', retry: '重新选择机位、背景结构与道具组合；用户未上传商品时重新设计同类商品的具体款式。不要沿用原场景再调整位置。' });
       if (centerProduct && result.offCenter) issues.push({ message: '主体未在上半区水平居中', retry: '把整组主商品的视觉中心对准画面水平中轴，摆在上半区，为下方文案留空。' });
       return issues;
     }).catch(function () {

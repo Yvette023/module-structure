@@ -740,6 +740,10 @@ body.ed {
   padding: 10px 12px;
   background: #fff;
   border-bottom: 1px solid var(--ui-line);
+  /* 滚动时置顶 */
+  position: sticky;
+  top: 0;
+  z-index: 6;
 }
 .ed-tab {
   height: 30px;
@@ -795,6 +799,12 @@ body.ed {
   display: flex;
   gap: 4px;
   padding: 10px 14px 4px;
+  /* 滚动时在顶部 tab 下方置顶（顶部 tab 高 51px） */
+  position: sticky;
+  top: 51px;
+  z-index: 5;
+  background: #fff;
+  border-bottom: 1px solid var(--ui-line-2);
 }
 .ed-coltab button {
   flex: 1 1 0;
@@ -819,7 +829,6 @@ body.ed {
 
 /* ---- 结构5：轮播列表 / 列1 两个 Tab ---- */
 .m5-tabsec { border-bottom: 1px solid var(--ui-line-2); }
-.m5-tabsec .ed-coltab { padding-top: 10px; }
 .m5-tabsec__body { padding: 4px 14px 14px; }
 .m5-tabctx { font-size: 11.5px; color: var(--ui-text-3); margin: 4px 0 2px; }
 

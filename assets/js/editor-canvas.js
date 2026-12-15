@@ -772,7 +772,7 @@
       else ltbStyle += 'background-color:transparent;';
       if (ltb.borderOn) {
         ltbStyle += 'border:' + dimVal(s, ltb.borderWidth != null ? ltb.borderWidth : 1) + ' ' +
-          (ltb.borderStyle || 'solid') + ' ' + esc(ltb.border || 'rgba(0,0,0,0.08)') + ';';
+          (ltb.borderStyle || 'solid') + ' ' + esc(ltb.border || '#ffffff') + ';';
       } else {
         ltbStyle += 'border:none;';
       }

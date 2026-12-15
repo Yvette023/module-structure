@@ -200,7 +200,7 @@
   padding: 14px 10px;
   border-radius: 12px;
   background: #ffffff;
-  border: 1px solid rgba(0, 0, 0, .08);
+  border: 1px solid #ffffff;
   /* 文字背景默认无投影 */
   box-shadow: none;
   box-sizing: border-box;
@@ -270,7 +270,7 @@
   justify-content: center;
   gap: 8px;
   padding: 14px 10px;
-  border: 1px solid rgba(0, 0, 0, .08);
+  border: 1px solid #ffffff;
   border-radius: 10px;
   background: #ffffff;
   /* 文字背景默认无投影 */

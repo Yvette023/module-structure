@@ -214,7 +214,7 @@
         bgOn: true,
         bg: '#ffffff',
         borderOn: true,
-        border: 'rgba(0,0,0,0.08)',
+        border: '#ffffff',
         borderStyle: 'solid',
         borderWidth: 1,
         radius: 10,

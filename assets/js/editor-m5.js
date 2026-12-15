@@ -26,16 +26,19 @@
   }
 
 
-  function m5ItemsSection() {
+  function m5TabHTML() {
+    var ui = ED.ui;
+    return '<div class="ed-coltab ed-coltab--m5">' +
+      '<button type="button" data-act="m5-tab" data-value="slides"' + (ui.m5tab === 'slides' ? ' class="is-on"' : '') + '>轮播列表</button>' +
+      '<button type="button" data-act="m5-tab" data-value="list"' + (ui.m5tab === 'list' ? ' class="is-on"' : '') + '>内部列表</button>' +
+    '</div>';
+  }
+
+  function m5ItemsBody() {
     var state = ED.state, ui = ED.ui;
     var slides = state.items;
     var list = m5SlideItems();
     var sub = Math.max(0, Math.min(ui.sub, list.length - 1));
-
-    var tabs = '<div class="ed-coltab ed-coltab--m5">' +
-      '<button type="button" data-act="m5-tab" data-value="slides"' + (ui.m5tab === 'slides' ? ' class="is-on"' : '') + '>轮播列表</button>' +
-      '<button type="button" data-act="m5-tab" data-value="list"' + (ui.m5tab === 'list' ? ' class="is-on"' : '') + '>内部列表</button>' +
-    '</div>';
 
     var body;
     if (ui.m5tab === 'list') {
@@ -73,11 +76,16 @@
         '<div class="thumbs">' + slideThumbs + addSlideBtn + '</div>';
     }
 
-    return tabs + '<div class="m5-tabsec__body">' + body + '</div>';
+    return body;
   }
 
+  function m5ItemsSection() {
+    return m5TabHTML() + '<div class="m5-tabsec__body">' + m5ItemsBody() + '</div>';
+  }
 
   ED.m5Slide = m5Slide;
   ED.m5SlideItems = m5SlideItems;
+  ED.m5TabHTML = m5TabHTML;
+  ED.m5ItemsBody = m5ItemsBody;
   ED.m5ItemsSection = m5ItemsSection;
 })();

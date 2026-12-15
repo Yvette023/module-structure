@@ -28,6 +28,8 @@
   var colTabHTML = function () { return ED.colTabHTML.apply(null, arguments); };
   var colRange = function (s) { return ED.colRange(s); };
   var m5ItemsSection = function () { return ED.m5ItemsSection.apply(null, arguments); };
+  var m5TabHTML = function () { return ED.m5TabHTML.apply(null, arguments); };
+  var m5ItemsBody = function () { return ED.m5ItemsBody.apply(null, arguments); };
   var m5Slide = function () { return ED.m5Slide.apply(null, arguments); };
   var heroImgTarget = function (sub) { return ED.heroImgTarget(sub); };
   var fromDisplay = function () { return ED.fromDisplay.apply(null, arguments); };
@@ -242,7 +244,7 @@
         var isM5Inner = state.structure === 'm5' && ui.m5tab === 'list';
         body =
           (state.structure === 'm5'
-            ? '<div class="m5-tabsec">' + m5ItemsSection() + '</div>'
+            ? m5TabHTML() + '<div class="m5-tabsec__body">' + m5ItemsBody() + '</div>'
             : sec('items', itemsTitle, itemsSection())) +
           (isM5Inner ? '' : sec('video', '视频', videoSection())) +
           sec('text', '文本设置', textSection()) +

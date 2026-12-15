@@ -548,3 +548,37 @@
 .ed-mod .m6__cell { box-sizing: border-box; }
 .ed-mod .m6__cell.is-contain { padding-left: 40px; padding-right: 40px; }
 .ed-mod .m6__cell.is-full { padding-left: 0; padding-right: 0; }
+
+/* 顶部导航 · Logo 图片、配色、右侧按钮 */
+.ed-mod .m6-nav__logo-img { display: block; max-width: 100%; object-fit: contain; }
+.ed-mod .m6-nav__socials { display: inline-flex; align-items: center; gap: 8px; }
+.ed-mod .m6-nav__social {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f0f1f3;
+  color: #4b5058;
+}
+.ed-mod .m6-nav__social .ic { width: 12px; height: 12px; }
+.ed-mod .m6-nav__cta {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: #2b2f36;
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.ed-mod .m6-nav--light { background: #ffffff; }
+.ed-mod .m6-nav--dark { background: #121417; }
+.ed-mod .m6-nav--dark .m6-nav__logo,
+.ed-mod .m6-nav--dark .m6-nav__link,
+.ed-mod .m6-nav--dark .m6-nav__icon { color: #f2f3f5; }
+.ed-mod .m6-nav--brand { background: #f4f8ff; }
+.ed-mod .m6-nav--brand .m6-nav__logo,
+.ed-mod .m6-nav--brand .m6-nav__link,
+.ed-mod .m6-nav--brand .m6-nav__icon { color: #123a7a; }

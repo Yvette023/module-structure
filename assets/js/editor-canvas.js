@@ -882,37 +882,89 @@
     var active = h.active;
 
     /* 单个组件外壳：hover / 选中时显示蓝框 + 左上角组件名 */
-    function comp(key, name, inner, extra) {
+    function comp(key, name, inner, extra, styleCss) {
       var on = active === key ? ' is-on' : '';
-      return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '">' +
+      return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
+        (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
         '<span class="m6__name">' + esc(name) + '</span>' +
         inner +
       '</div>';
+    }
+
+    /* 单元格样式 → 内联 CSS */
+    function cellStyleCss(st) {
+      if (!st) return '';
+      return style({
+        background: st.bgOn ? st.bg : '',
+        'border-radius': (st.bgOn || st.borderOn) ? radiusCSS(s, st, 'radius') : '',
+        padding: padCSS(s, st, 'pad'),
+        border: st.borderOn ? dimVal(s, st.borderWidth != null ? st.borderWidth : 1) + ' ' + (st.borderStyle || 'solid') + ' ' + (st.border || '#d0d5dd') : '',
+        'box-shadow': st.shadow && st.shadow.on ? shadowCss(st.shadow) : ''
+      });
+    }
+    /* 单元格内容对齐 */
+    function alignCss(h, v) {
+      var css = '';
+      var map = { start: 'flex-start', center: 'center', end: 'flex-end' };
+      if (h) css += 'justify-content:' + (map[h] || 'flex-start') + ';';
+      if (v) css += 'align-items:' + (map[v] || 'flex-start') + ';';
+      return css;
     }
 
     /* 外层模块：默认选中，40px 左右内边距由 containerStyle 提供 */
     var modOn = active === 'module' || !active ? ' is-on' : '';
 
     /* ① 顶部导航 */
-    var navInner = '<div class="m6-nav">' +
-      '<div class="m6-nav__brand">' +
-        '<span class="m6-nav__mark"><i></i></span>' +
-        '<span class="m6-nav__logo">' + esc(nav.logoText || 'AURELIA') + '</span>' +
-      '</div>' +
-      '<nav class="m6-nav__links">' +
+    var navLogo = nav.logo || {};
+    var navBtn = nav.btn || {};
+    var logoColorCls = (navLogo.color && navLogo.color !== 'creamWhite') ? ' m6-nav--' + navLogo.color : '';
+    var logoHTML;
+    if (navLogo.img) {
+      var imgStyle = navLogo.effect === 'custom'
+        ? ' style="height:' + (Number(navLogo.height) || 65) + 'px"'
+        : '';
+      logoHTML = '<img class="m6-nav__logo-img" src="' + esc(navLogo.img) + '" alt="logo"' + imgStyle + '>';
+    } else {
+      logoHTML = '<span class="m6-nav__mark"><i></i></span>' +
+        '<span class="m6-nav__logo">' + esc(nav.logoText || 'AURELIA') + '</span>';
+    }
+    var linkJustify = { left: 'flex-start', center: 'center', right: 'flex-end' }[navLogo.menuAlign] || '';
+    var linksStyle = linkJustify ? ' style="justify-content:' + linkJustify + '"' : '';
+
+    /* 右侧按钮：社媒 + 按 btn.order 排列（自定义按钮/搜索/多语言/询盘） */
+    var iconsHTML = '';
+    if (navBtn.social && navBtn.social.on) {
+      iconsHTML += '<span class="m6-nav__socials">' + (navBtn.social.icons || []).map(function (n) {
+        return '<span class="m6-nav__social">' + icon(n) + '</span>';
+      }).join('') + '</span>';
+    }
+    var btnOrder = (navBtn.order && navBtn.order.length) ? navBtn.order : ['custom', 'search', 'lang', 'inquiry'];
+    btnOrder.forEach(function (k) {
+      if (k === 'custom') {
+        if (navBtn.custom && navBtn.custom.on) {
+          iconsHTML += '<span class="m6-nav__cta">' + esc(navBtn.custom.text || 'Custom Button') + '</span>';
+        }
+      } else if (k === 'search') {
+        if (navBtn.search && navBtn.search.on) iconsHTML += '<span class="m6-nav__icon">' + icon('search') + '</span>';
+      } else if (k === 'lang') {
+        if (navBtn.lang && navBtn.lang.on) iconsHTML += '<span class="m6-nav__icon">' + icon('globe') + '</span>';
+      } else if (k === 'inquiry') {
+        if (navBtn.inquiry && navBtn.inquiry.on) iconsHTML += '<span class="m6-nav__icon">' + icon('headset') + '</span>';
+      }
+    });
+
+    var navInner = '<div class="m6-nav' + logoColorCls + '">' +
+      '<div class="m6-nav__brand">' + logoHTML + '</div>' +
+      '<nav class="m6-nav__links"' + linksStyle + '>' +
         (nav.links || []).map(function (t) {
           return '<a class="m6-nav__link" href="javascript:void(0)">' + esc(t) + '</a>';
         }).join('') +
       '</nav>' +
-      '<div class="m6-nav__icons">' +
-        (nav.icons && nav.icons.search ? '<span class="m6-nav__icon">' + icon('search') + '</span>' : '') +
-        (nav.icons && nav.icons.globe ? '<span class="m6-nav__icon">' + icon('globe') + '</span>' : '') +
-        (nav.icons && nav.icons.headset ? '<span class="m6-nav__icon">' + icon('headset') + '</span>' : '') +
-      '</div>' +
+      '<div class="m6-nav__icons">' + iconsHTML + '</div>' +
     '</div>';
 
     /* ② 功能 */
-    var funcInner = '<div class="m6-func">' +
+    var funcInner = '<div class="m6-func" style="' + alignCss(func.alignH, func.alignV) + '">' +
       '<div class="m6-func__left">' +
         '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(func.email || '') + '</b></span>' +
         '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(func.phone || '') + '</b></span>' +
@@ -931,7 +983,7 @@
     '</div>';
 
     /* ③ 消息 */
-    var msgInner = '<div class="m6-msg">' +
+    var msgInner = '<div class="m6-msg" style="' + alignCss(msg.alignH, msg.alignV) + '">' +
       '<p class="m6-msg__text">' + esc(msg.text || '') + '</p>' +
       '<div class="m6-msg__contact">' +
         '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(msg.email || '') + '</b></span>' +
@@ -957,9 +1009,9 @@
     var cellList = (h.cells && h.cells.length) ? h.cells : [{ w: 100 }, { w: 100 }, { w: 100 }];
     var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
     var COMP_MAP = {
-      nav: ['顶部导航', navInner, 'm6__comp--nav'],
-      func: ['功能', funcInner, 'm6__comp--func'],
-      msg: ['消息', msgInner, 'm6__comp--msg']
+      nav: ['顶部导航', navInner, 'm6__comp--nav', ''],
+      func: ['功能', funcInner, 'm6__comp--func', cellStyleCss(func.style)],
+      msg: ['消息', msgInner, 'm6__comp--msg', cellStyleCss(msg.style)]
     };
     function cellWrap(i, inner) {
       var c = cellList[i] || {};
@@ -976,7 +1028,7 @@
     var cellsHTML = order.map(function (key, i) {
       var def = COMP_MAP[key];
       if (!def) return cellWrap(i, '<div class="m6__cell-empty">单元' + (i + 1) + '</div>');
-      return cellWrap(i, comp(key, def[0], def[1], def[2]));
+      return cellWrap(i, comp(key, def[0], def[1], def[2], def[3]));
     }).join('');
 
     /* 超出 3 个的多余单元格：占位 */

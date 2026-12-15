@@ -1002,3 +1002,68 @@
     });
   }
 })();
+
+  /* ============ 图层面板（顶栏 layers 图标） ============ */
+  var layerBtn = document.getElementById('layerBtn');
+  var layerPanel = document.getElementById('layerPanel');
+
+  function layerNameOf(k) {
+    return { nav: '顶部导航', func: '功能', msg: '消息' }[k] || k;
+  }
+
+  function renderLayers() {
+    var list = document.getElementById('layerList');
+    if (!list) return;
+    var st = ED.state;
+    var html = '';
+    var active = (st.header && st.header.active) || 'module';
+    var on = active === 'module';
+    if (st.structure === 'm6') {
+      html += '<button type="button" class="ed-layer__row' + (on ? ' is-on' : '') + '" data-layer="module">' +
+        '<span class="ed-layer__ic">' + icon('layers') + '</span>' +
+        '<span class="ed-layer__label">头部导航</span>' +
+        '<span class="ed-layer__type">模块</span></button>';
+      var order = (st.header.order && st.header.order.length) ? st.header.order : ['nav', 'func', 'msg'];
+      order.forEach(function (k) {
+        html += '<button type="button" class="ed-layer__row is-child' + (active === k ? ' is-on' : '') + '" data-layer="' + k + '">' +
+          '<span class="ed-layer__ic">' + icon('cell') + '</span>' +
+          '<span class="ed-layer__label">' + layerNameOf(k) + '</span>' +
+          '<span class="ed-layer__type">组件</span></button>';
+      });
+    } else {
+      var name = (window.EdCanvas && EdCanvas.LABELS[st.structure]) || st.structure || '模块';
+      html += '<button type="button" class="ed-layer__row is-on" data-layer="module">' +
+        '<span class="ed-layer__ic">' + icon('layers') + '</span>' +
+        '<span class="ed-layer__label">' + name + '</span>' +
+        '<span class="ed-layer__type">模块</span></button>';
+    }
+    list.innerHTML = html;
+  }
+
+  function setLayerOpen(open) {
+    layerPanel.hidden = !open;
+    layerBtn.classList.toggle('is-on', open);
+    layerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) renderLayers();
+  }
+
+  layerBtn.addEventListener('click', function () {
+    setLayerOpen(layerPanel.hidden);
+  });
+  document.addEventListener('click', function (e) {
+    if (!layerPanel || layerPanel.hidden) return;
+    if (e.target.closest('#layerPanel') || e.target.closest('#layerBtn')) return;
+    setLayerOpen(false);
+  });
+  layerPanel.addEventListener('click', function (e) {
+    var row = e.target.closest('[data-layer]');
+    if (!row) return;
+    var key = row.dataset.layer;
+    if (ED.state.structure === 'm6') {
+      if (!ED.state.header) ED.state.header = {};
+      ED.state.header.active = key;
+      ED.renderAll();
+    } else {
+      setLayerOpen(false);
+    }
+  });

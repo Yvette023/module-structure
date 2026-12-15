@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="assets/css/mod2.css">
 <link rel="stylesheet" href="assets/css/mod3.css">
 <link rel="stylesheet" href="assets/css/mod4.css">
-<link rel="stylesheet" href="assets/css/mod5.css?v=20251215z">
-<link rel="stylesheet" href="assets/css/editor-shell.css?v=20251215z">
-<link rel="stylesheet" href="assets/css/editor-canvas.css?v=20251215z">
+<link rel="stylesheet" href="assets/css/mod5.css?v=20251215aa">
+<link rel="stylesheet" href="assets/css/editor-shell.css?v=20251215aa">
+<link rel="stylesheet" href="assets/css/editor-canvas.css?v=20251215aa">
 </head>
 <body class="ed">
 
@@ -21,7 +21,7 @@
     <button class="ed-ibtn" id="siteMenuBtn" title="站点信息" aria-haspopup="true" aria-expanded="false" aria-controls="sitePop" data-icon="menu"></button>
     <span class="ed-top__sep"></span>
     <button class="ed-ibtn" id="libBtn" title="组件库" aria-controls="componentLib" aria-expanded="false" data-icon="components"></button>
-    <button class="ed-ibtn" title="页面" data-tool="页面" data-icon="layers"></button>
+    <button class="ed-ibtn" id="layerBtn" title="图层" aria-expanded="false" aria-controls="layerPanel" data-icon="layers"></button>
     <button class="ed-ibtn" title="模块" data-tool="模块" data-icon="browser"></button>
     <button class="ed-ibtn" title="站点结构" data-tool="站点结构" data-icon="sitemap"></button>
     <button class="ed-ibtn" title="设置" data-tool="设置" data-icon="gear"></button>
@@ -139,6 +139,15 @@
     </div>
   </div>
 </div>
+
+<!-- ================= 图层面板（左侧浮层） ================= -->
+<aside class="ed-layer" id="layerPanel" aria-label="图层" hidden>
+  <div class="ed-layer__head">
+    <span class="ed-layer__title">图层</span>
+    <span class="ed-layer__hint">点击条目选中对应组件</span>
+  </div>
+  <div class="ed-layer__body" id="layerList"></div>
+</aside>
 
 <!-- ================= 画布 + 设置面板 ================= -->
 <main class="ed-main">
@@ -371,16 +380,16 @@
   </div>
 </div>
 
-<script src="assets/js/icons.js?v=20251215z"></script>
-<script src="assets/js/data.js?v=20251215z"></script>
-<script src="assets/js/editor-defs.js?v=20251215z"></script>
-<script src="assets/js/editor-fields.js?v=20251215z"></script>
-<script src="assets/js/editor-panels.js?v=20251215z"></script>
-<script src="assets/js/editor-m1.js?v=20251215z"></script>
-<script src="assets/js/editor-m5.js?v=20251215z"></script>
-<script src="assets/js/editor-canvas.js?v=20251215z"></script>
-<script src="assets/js/editor-core.js?v=20251215z"></script>
-<script src="assets/js/editor-site.js?v=20251215z"></script>
-<script src="assets/js/editor-lib.js?v=20251215z"></script>
+<script src="assets/js/icons.js?v=20251215aa"></script>
+<script src="assets/js/data.js?v=20251215aa"></script>
+<script src="assets/js/editor-defs.js?v=20251215aa"></script>
+<script src="assets/js/editor-fields.js?v=20251215aa"></script>
+<script src="assets/js/editor-panels.js?v=20251215aa"></script>
+<script src="assets/js/editor-m1.js?v=20251215aa"></script>
+<script src="assets/js/editor-m5.js?v=20251215aa"></script>
+<script src="assets/js/editor-canvas.js?v=20251215aa"></script>
+<script src="assets/js/editor-core.js?v=20251215aa"></script>
+<script src="assets/js/editor-site.js?v=20251215aa"></script>
+<script src="assets/js/editor-lib.js?v=20251215aa"></script>
 </body>
 </html>

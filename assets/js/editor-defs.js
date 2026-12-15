@@ -192,6 +192,9 @@
       base.layout.listAlign = 'start'; /* 内部列表整体对齐（左/中/右，默认 start） */
       base.layout.listItemAlign = 'left'; /* 内部列表图文对齐（图标+文字一起对齐，默认 left） */
       base.layout.listGap = 12; /* 内部列表项之间网格间距（默认 12px） */
+      base.layout.listGapMode = 'uni'; /* 内部列表间距：统一 / 独立 */
+      base.layout.listGapX = 12; /* 独立模式：行间距 */
+      base.layout.listGapY = 12; /* 独立模式：列间距 */
       base.layout.textBg = {
         bgOn: false,
         bg: '#ffffffcc',

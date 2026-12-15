@@ -29,7 +29,7 @@
   };
 
 
-  var DEFAULT_PROMPTS = {
+  var PREVIOUS_HERO_PROMPTS = {
     role: [
       'Write polished English hero copy for a premium product website. Use the user request and supplied product image as the sources of product facts. Use the style prompt only to guide tone.',
       'Return all copy in natural English, even when the input is in another language. Keep official Latin-script brand and model names. Use sentence or title case instead of an all-caps headline.',
@@ -50,6 +50,26 @@
     ].join('\n')
   };
 
+  var DEFAULT_PROMPTS = {
+    role: [
+      'Write natural English homepage copy for the specific product and audience. Use the user request and any uploaded product photo as sources of product facts. Use the template style only for tone.',
+      'Lead with the product name or category. Let the subtitle describe one concrete use or observable detail, and let the description add distinct context. Avoid generic slogans and unverified claims about materials, performance, certifications or guarantees.',
+      'Use title or sentence case and natural spaces for wrapping. Keep official Latin-script names. Follow the current layout’s title limit. Subtitle up to 76 characters, description up to 120, and up to three English tags of 20 characters each.',
+      'Return only JSON: {"title":"","subtitle":"","desc":"","tags":[]}.'
+    ].join('\n'),
+    enhance: PREVIOUS_HERO_PROMPTS.enhance,
+    image6: [
+      '第一张用户图确定商品身份。保持其形状、比例、结构、原色与材质；其他用户图仅用于确认同一商品的细节。将印字还原为同材质的干净表面。',
+      '为该商品重新拍摄一张官网主视觉。参考素材提供色调、材质和光线方向。新建场景结构和道具关系，按本次图文布局安排机位、摆放和留白。禁止替换用户商品，禁止照搬模版商品、背景或整图平移。',
+      '真实接触影与反射，商品完整入镜。交付全幅无字摄影底图；商品、包装和环境均无字样、数字、文字商标或水印。'
+    ].join('\n'),
+    image8: [
+      '根据用户需求从零拍摄一张原创主视觉。若用户使用模版示例，只沿用商品类别；设计新的具体款式、配件和摆放关系。用户明确给出的商品特征按需求保留。',
+      '参考素材只提取配色、光线、材质与氛围。使用新的机位、背景结构和道具组合；禁止重绘参考图中的具体商品、像素、场景结构或图像。裁切、平移、镜像和换色都不构成新作品。',
+      '优先遵循本次图文布局设定的主体位置和文案留白。全幅写实摄影，商品完整入镜，商品、包装和环境均无字样、数字、文字商标或水印。'
+    ].join('\n')
+  };
+
   var PREVIOUS_CHINESE_ROLE = [
       '你为高端产品官网撰写首屏中文文案。依据用户输入和用户产品图识别本次产品。风格提示词只用来确定语气；模版场景和示例商品不构成产品事实。',
       '英文需求先理解并改写成自然简体中文。标题必须是单行中文且至少有一个汉字，最多 14 字；品牌或型号确有必要时可保留。副标题最多 20 字，补充具体特点或使用场景。简介最多 36 字，说明产品及适用场景。标签最多 3 个，每个不超过 6 字。',
@@ -58,10 +78,10 @@
   ].join('\n');
 
   var PREVIOUS_IMAGE_PROMPTS = {
-    image6: DEFAULT_PROMPTS.image6
+    image6: PREVIOUS_HERO_PROMPTS.image6
       .replace('完整保留可见的形状、结构、比例、原色和材质。原有印字改为同材质的无字表面。', '完整保留可见的形状、结构、比例、原色、材质和已有产品标识。')
       .replace('整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。', '画面不绘制标题、副标题、简介、按钮或装饰文字。'),
-    image8: DEFAULT_PROMPTS.image8.replace('整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。', '画面不绘制标题、副标题、简介、按钮或装饰文字。')
+    image8: PREVIOUS_HERO_PROMPTS.image8.replace('整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。', '画面不绘制标题、副标题、简介、按钮或装饰文字。')
   };
 
   var PREVIOUS_TEMPLATE_DATES = [
@@ -117,10 +137,10 @@
     var image6 = savedPrompt(current.image6, PREVIOUS_PROMPTS.image);
     var image8 = savedPrompt(current.image8, PREVIOUS_PROMPTS.image);
     var prompts = {
-      role: savedPrompt(savedPrompt(current.role, PREVIOUS_PROMPTS.role), PREVIOUS_CHINESE_ROLE) || DEFAULT_PROMPTS.role,
+      role: savedPrompt(savedPrompt(savedPrompt(current.role, PREVIOUS_PROMPTS.role), PREVIOUS_CHINESE_ROLE), PREVIOUS_HERO_PROMPTS.role) || DEFAULT_PROMPTS.role,
       enhance: current.enhance === '' ? '' : (savedPrompt(current.enhance, PREVIOUS_PROMPTS.enhance) || DEFAULT_PROMPTS.enhance),
-      image6: savedPrompt(image6, PREVIOUS_IMAGE_PROMPTS.image6) || sharedImage || DEFAULT_PROMPTS.image6,
-      image8: savedPrompt(image8, PREVIOUS_IMAGE_PROMPTS.image8) || sharedImage || DEFAULT_PROMPTS.image8
+      image6: savedPrompt(savedPrompt(image6, PREVIOUS_IMAGE_PROMPTS.image6), PREVIOUS_HERO_PROMPTS.image6) || sharedImage || DEFAULT_PROMPTS.image6,
+      image8: savedPrompt(savedPrompt(image8, PREVIOUS_IMAGE_PROMPTS.image8), PREVIOUS_HERO_PROMPTS.image8) || sharedImage || DEFAULT_PROMPTS.image8
     };
     if (JSON.stringify(current) === JSON.stringify(prompts)) return false;
     workflow.prompts = prompts;

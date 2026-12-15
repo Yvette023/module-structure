@@ -731,20 +731,26 @@
     ];
 
     var inner = slides.map(function (sl, i) {
-      /* 支持单页独立排版：若该页开启 customLayout 则使用其私有 layout，否则继承全局 layout */
-      var l = (sl.customLayout && sl.layout) ? sl.layout : s.layout;
+      /* 统一使用全局 layout（已移除「独立设置」，不再兼容每页独立排版快照，避免旧存档导致设置不生效） */
+      var l = s.layout;
 
       var hAlign = l.align || 'start';
       var vAlign = l.valign || 'center';
       var textAlign = l.textAlign || 'left';
       var widthPct = l.contentWidth || l.width || 54;
-      var gapVal = dimVal(s, l.gap != null ? l.gap : 14);
+      /* 文字间距（标题/副标题/简介/列表/按钮之间）：统一取 gap，独立取 gapX(行) gapY(列) */
+      var gapVal = ((l.gapMode || 'uni') === 'ind')
+        ? dimVal(s, l.gapX || 0) + ' ' + dimVal(s, l.gapY || 0)
+        : dimVal(s, l.gap != null ? l.gap : 14);
 
       var listCols = Number(l.listColumns) || 3;
       var listWidth = l.listWidth != null ? l.listWidth : 100;
       var listAlign = l.listAlign || 'start';
       var listItemAlign = l.listItemAlign || 'left';
-      var listGap = dimVal(s, l.listGap != null ? l.listGap : 12);
+      /* 内部列表项间距：统一取 listGap，独立取 listGapX(行) listGapY(列) */
+      var listGap = ((l.listGapMode || 'uni') === 'ind')
+        ? dimVal(s, l.listGapX || 0) + ' ' + dimVal(s, l.listGapY || 0)
+        : dimVal(s, l.listGap != null ? l.listGap : 12);
 
       /* 轮播列表主文案背景 */
       var tb = l.textBg || {};

@@ -562,7 +562,7 @@
         return body;
       }
 
-      /* 轮播列表 · 轮播主层：容器对齐 ➔ 文案对齐 ➔ 宽度 ➔ 列中间距 ➔ 文字背景 */
+      /* 轮播列表 · 轮播主层：容器对齐 ➔ 文案对齐 ➔ 宽度 ➔ 文字间距 ➔ 文字背景 */
       var m5HAlign = curLayout.align || 'start';
       var m5VAlign = curLayout.valign || 'center';
       body += alignDualField('容器对齐',
@@ -581,7 +581,7 @@
         { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
       ], 'fseg--wide');
       body += row(label('宽度')) + range(lPrefix + '.contentWidth', curLayout.contentWidth || curLayout.width || 54, 30, 100, 1, '%');
-      body += dimCtl({ label: '列中间距', field: lPrefix + '.gap', modeBind: lPrefix + '.gapMode', type: 'gap', min: 0, max: 48 });
+      body += dimCtl({ label: '文字间距', field: lPrefix + '.gap', modeBind: lPrefix + '.gapMode', type: 'gap', min: 0, max: 48 });
       body += fpropBgStrokeSection('文字背景', lPrefix + '.textBg', { hasFollowContent: true, streamlined: true });
       return body;
     }

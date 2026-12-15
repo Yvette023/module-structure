@@ -783,7 +783,7 @@
       function m5Item(it, j) {
         var title = '<div class="m5__text"><h4>' + esc(it.title) + '</h4>' +
           (it.subtitle ? '<p class="m5__sub">' + esc(it.subtitle) + '</p>' : '') + '</div>';
-        return '<li class="m5__item is-dir-' + (l.listItemDir || 'tb') + '" data-sub="' + j + '" style="' + ltbStyle + '">' +
+        return '<li class="m5__item is-dir-' + (l.listItemDir || 'lr') + ' is-v' + (l.listItemVAlign || 'center') + '" data-sub="' + j + '" style="' + ltbStyle + '">' +
           '<span class="m5__icon" style="' + icStyle + '">' + icon(it.icon || 'sparkle') + '</span>' + title + '</li>';
       }
 

@@ -557,10 +557,15 @@
             { v: 'center', icon: 'alignBoxMiddle' },
             { v: 'end', icon: 'alignBoxBottom' }
           ],
-          false /* 上中下对齐开放 */
+          true /* 上中下对齐禁用（内部列表用「图文垂直对齐」） */
         );
         body += row(label('图文对齐')) + seg(lPrefix + '.listItemAlign', curLayout.listItemAlign || 'left', [
           { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
+        ], 'fseg--wide');
+        body += row(label('图文垂直对齐')) + seg(lPrefix + '.listItemVAlign', curLayout.listItemVAlign || 'center', [
+          { v: 'top', icon: 'alignBoxTop' },
+          { v: 'center', icon: 'alignBoxMiddle' },
+          { v: 'bottom', icon: 'alignBoxBottom' }
         ], 'fseg--wide');
         body += row(label('宽度')) + range(lPrefix + '.listWidth', curLayout.listWidth != null ? curLayout.listWidth : 100, 30, 100, 1, '%');
         body += dimCtl({ label: '列中间距', field: lPrefix + '.listGap', modeBind: lPrefix + '.listGapMode', type: 'gap', min: 0, max: 48 });

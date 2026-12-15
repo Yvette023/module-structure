@@ -189,7 +189,8 @@
       base.layout.contentWidth = 54;
       base.layout.gap = 14; /* 轮播列表外层垂直间距（大标题/简介/列表整体/按钮） */
       base.layout.listColumns = 3; /* 内部列表网格布局列数（默认 3 列） */
-      base.layout.listItemDir = 'tb'; /* 内部列表图文布局（上图下文/下图上文/左图右文/右图左文，默认 上图下文） */
+      base.layout.listItemDir = 'lr'; /* 内部列表图文布局（默认 左图右文） */
+      base.layout.listItemVAlign = 'center'; /* 内部列表图文垂直对齐（上/中/下，默认 中） */
       base.layout.listWidth = 100; /* 内部列表整体宽度（默认 100%） */
       base.layout.listAlign = 'start'; /* 内部列表整体对齐（左/中/右，默认 start） */
       base.layout.listItemAlign = 'left'; /* 内部列表图文对齐（图标+文字一起对齐，默认 left） */

@@ -427,3 +427,17 @@
 @media (max-width: 768px) {
   .m5 .hide-mobile { display: none !important; }
 }
+
+/* ---------- 内部列表：图文垂直对齐（上/中/下） ---------- */
+/* 横向图文（左图右文 / 右图左文）：交叉轴垂直对齐
+   注意：需高于 .m5--icon .m5__list.is-item-* .m5__item 的优先级 */
+.m5 .m5__list .m5__item.is-vtop { align-items: flex-start; }
+.m5 .m5__list .m5__item.is-vcenter { align-items: center; }
+.m5 .m5__list .m5__item.is-vbottom { align-items: flex-end; }
+/* 纵向图文（上图下文 / 下图上文）：主轴垂直对齐 */
+.m5 .m5__list .m5__item.is-dir-tb.is-vtop,
+.m5 .m5__list .m5__item.is-dir-bt.is-vtop { justify-content: flex-start; }
+.m5 .m5__list .m5__item.is-dir-tb.is-vcenter,
+.m5 .m5__list .m5__item.is-dir-bt.is-vcenter { justify-content: center; }
+.m5 .m5__list .m5__item.is-dir-tb.is-vbottom,
+.m5 .m5__list .m5__item.is-dir-bt.is-vbottom { justify-content: flex-end; }

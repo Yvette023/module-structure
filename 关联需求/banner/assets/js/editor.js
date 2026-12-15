@@ -795,11 +795,12 @@
   }
 
   /* ================= 文案生成：真实调用文本模型（id:2 提示词驱动） ================= */
-  function buildCopyInput(prompt, snap, tpl, meta) {
+  function buildCopyInput(prompt, snap, tpl, meta, titleLimit) {
     var text = [
       '【用户输入】' + prompt,
       '【风格提示词】' + (tpl && tpl.stylePrompt || '通用高端产品官网风格'),
       '【图文布局】' + meta.name,
+      '【标题字符上限】' + titleLimit,
       'Write every field in natural English. Do not include non-Latin brand names or untranslated copy. Return only JSON.'
     ].join('\n');
     return snap.refImage ? [
@@ -855,7 +856,7 @@
       ' words. Use natural English phrases that wrap at spaces and avoid hard line breaks.';
     var messages = [
       { role: 'system', content: role },
-      { role: 'user', content: buildCopyInput(prompt, snap, tpl, meta) }
+      { role: 'user', content: buildCopyInput(prompt, snap, tpl, meta, titleLimit) }
     ];
     return requestCopy(cfg, snap.textModel, messages).then(function (raw) {
       if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null;

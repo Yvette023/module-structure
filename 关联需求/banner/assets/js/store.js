@@ -52,21 +52,25 @@
 
   var DEFAULT_PROMPTS = {
     role: [
-      'Write natural English homepage copy for the specific product and audience. Use the user request and any uploaded product photo as sources of product facts. Use the template style only for tone.',
-      'Lead with the product name or category. Let the subtitle describe one concrete use or observable detail, and let the description add distinct context. Avoid generic slogans and unverified claims about materials, performance, certifications or guarantees.',
-      'Use title or sentence case and natural spaces for wrapping. Keep official Latin-script names. Follow the current layout’s title limit. Subtitle up to 76 characters, description up to 120, and up to three English tags of 20 characters each.',
-      'Return only JSON: {"title":"","subtitle":"","desc":"","tags":[]}.'
+      '【任务】为本次产品撰写英文官网 Banner 文案。',
+      '【输入用途】以用户需求和上传的产品图为事实来源。模版风格只影响语气。按当次布局与标题上限写作。',
+      '【写作规则】标题写清具体产品或品类，按自然短语组织，让文字在空格处自动换行。副标题补充一个使用场景或可确认的特点，最多 76 字符。简介补充一条不同的信息，最多 120 字符。最多 3 个标签，每个最多 20 字符。所有字段使用自然英文。',
+      '【事实限制】规格、材质、认证和性能只写用户明确提供或可从其产品图直接确认的内容。',
+      '【输出】只返回 JSON 对象：{"title":"","subtitle":"","desc":"","tags":[]}。'
     ].join('\n'),
     enhance: PREVIOUS_HERO_PROMPTS.enhance,
     image6: [
-      '第一张用户图确定商品身份。保持其形状、比例、结构、原色与材质；其他用户图仅用于确认同一商品的细节。将印字还原为同材质的干净表面。',
-      '为该商品重新拍摄一张官网主视觉。参考素材提供色调、材质和光线方向。新建场景结构和道具关系，按本次图文布局安排机位、摆放和留白。禁止替换用户商品，禁止照搬模版商品、背景或整图平移。',
-      '真实接触影与反射，商品完整入镜。交付全幅无字摄影底图；商品、包装和环境均无字样、数字、文字商标或水印。'
+      '【任务】为用户上传的商品重新搭景，生成一张写实的官网首屏底图。',
+      '【图片角色】第一张用户图确定主商品。保留外形、结构、比例、原色和可见材质。其他用户图只确认同一商品的细节。模版参考素材只提供配色、光线、背景材质和氛围。',
+      '【画面与构图】以用户需求选择场景，按当次生成配置安排机位、商品位置和留白。重新搭建场景，让商品与新场景的透视、接触阴影和反射一致。商品完整入镜，文案区是同一场景的低对比背景。',
+      '【输出】输出一张无字底图。商品表面的印字用同材质的干净表面替换。画面禁止字母、数字、铭牌文字、按钮、水印和文字标识。'
     ].join('\n'),
     image8: [
-      '根据用户需求从零拍摄一张原创主视觉。若用户使用模版示例，只沿用商品类别；设计新的具体款式、配件和摆放关系。用户明确给出的商品特征按需求保留。',
-      '参考素材只提取配色、光线、材质与氛围。使用新的机位、背景结构和道具组合；禁止重绘参考图中的具体商品、像素、场景结构或图像。裁切、平移、镜像和换色都不构成新作品。',
-      '优先遵循本次图文布局设定的主体位置和文案留白。全幅写实摄影，商品完整入镜，商品、包装和环境均无字样、数字、文字商标或水印。'
+      '【任务】按用户需求创作一张全新、写实的官网首屏底图。',
+      '【主体】保留用户明确要求的商品特征。若用户采用模版示例，沿用商品品类，重新设计具体款式和摆放关系。',
+      '【场景】模版参考素材只提供配色、光线、材质和氛围。重新选择机位、背景结构和道具组合。禁止复用参考图整景，禁止仅平移、裁切、镜像或换色。',
+      '【构图】执行本次生成配置。主体完整入镜，文案区保留低对比的连续背景。',
+      '【输出】输出一张无字商业摄影底图。画面禁止文字、数字、按钮、水印和文字标识。'
     ].join('\n')
   };
 
@@ -150,7 +154,8 @@
   function migrate(v) {
     var data = window.BANNER_DATA;
     var needsUpgrade = v.templateRevision !== 2;
-    var changed = needsUpgrade;
+    var needsPromptUpdate = v.promptRevision !== 1;
+    var changed = needsUpgrade || needsPromptUpdate;
     ['draft', 'published'].forEach(function (key) {
       var config = v[key];
       var wf = config.workflow;
@@ -160,6 +165,11 @@
       }
       // Prompt fields may come from a stale page even after the templates have migrated.
       if (wf && migratePrompts(wf)) changed = true;
+      if (wf && needsPromptUpdate) {
+        ['role', 'image6', 'image8'].forEach(function (node) {
+          wf.prompts[node] = DEFAULT_PROMPTS[node];
+        });
+      }
       if (!needsUpgrade) return;
       var templates = (config.templates || []).filter(function (template) {
         var match = /^tpl-([1-6])$/.exec(template.id);
@@ -178,6 +188,7 @@
     });
     if (changed) {
       v.templateRevision = 2;
+      v.promptRevision = 1;
       write(v);
     }
     return v;
@@ -187,7 +198,7 @@
     var v = readRaw();
     if (v) return migrate(v);
     var d = defaults();
-    v = { templateRevision: 2, draft: deep(d), published: deep(d) };
+    v = { templateRevision: 2, promptRevision: 1, draft: deep(d), published: deep(d) };
     write(v);
     return v;
   }

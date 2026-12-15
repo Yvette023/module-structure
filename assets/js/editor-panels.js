@@ -820,6 +820,22 @@
   }
 
 
+  /* 可拖动排序的组件行：左侧把手 + 名称，右侧显隐开关（可选） */
+  var SORT_LABELS = {
+    subtitle: '副标题', title: '标题', intro: '简介', list: '内部列表', button: '按钮',
+    icon: '图片'
+  };
+  function sortRow(listKey, key, withSwitch, prefix, s) {
+    var on = s[key] !== false;
+    return '<div class="frow sortable-row" draggable="true" data-sort-list="' + listKey + '" data-sort-key="' + key + '">' +
+      '<span class="sortable-main">' +
+        '<span class="sortable-handle" title="拖动排序">' + icon('list') + '</span>' +
+        '<span class="flabel">' + (SORT_LABELS[key] || key) + '</span>' +
+      '</span>' +
+      (withSwitch ? sw(prefix + '.' + key, on) : '') +
+    '</div>';
+  }
+
   function showPanel() {
     var state = ED.state, ui = ED.ui;
     var device = ui.device || 'pc';
@@ -828,21 +844,29 @@
 
     /* 三端设备切换（PC / 平板 / 移动），分别配置各端显隐 */
     var devs = [['pc', 'monitor', 'PC'], ['tablet', 'tablet', '平板'], ['mobile', 'mobileDevice', '移动']];
-    var switchRow = row(label('设备')) + '<div class="fseg fseg--wide fseg-device">' +
+    var switchRow = '<div class="frow"><div class="fseg fseg--wide fseg-device">' +
       devs.map(function (d) {
         return '<button type="button" data-act="device" data-value="' + d[0] + '"' +
           (device === d[0] ? ' class="is-on"' : '') + ' title="' + d[2] + '">' + icon(d[1]) + '</button>';
-      }).join('') + '</div>';
+      }).join('') + '</div></div>';
 
-    /* 内部列表显隐：仅轮播列表 Tab 提供 */
-    var isM5Slides = state.structure === 'm5' && ui.m5tab !== 'list';
+    var isM5 = state.structure === 'm5';
+    var isInner = isM5 && ui.m5tab === 'list';
 
-    return switchRow +
-      row(label('标题') + sw(prefix + '.title', s.title)) +
-      row(label('副标题') + sw(prefix + '.subtitle', s.subtitle)) +
-      row(label('简介') + sw(prefix + '.intro', s.intro)) +
-      (isM5Slides ? row(label('内部列表') + sw(prefix + '.list', s.list !== false)) : '') +
-      row(label('按钮') + sw(prefix + '.button', s.button));
+    /* 内部列表 Tab：图片(图标) / 标题 / 简介 可拖动排序 */
+    if (isInner) {
+      var lo = state.listOrder || ['icon', 'title', 'intro'];
+      return switchRow + lo.map(function (k) {
+        return sortRow('listOrder', k, false, prefix, s);
+      }).join('');
+    }
+
+    /* 轮播列表 Tab：按 showOrder 拖动排序，并带各端显隐开关 */
+    var so = state.showOrder || ['subtitle', 'title', 'intro', 'list', 'button'];
+    var rows = so.map(function (k) {
+      return sortRow('showOrder', k, true, prefix, s);
+    }).join('');
+    return switchRow + rows;
   }
 
 

@@ -3055,3 +3055,20 @@ select::-ms-expand {
   .ed-catmanage__toolbar { flex-wrap: wrap; padding: 0 14px 10px; }
   .cm-type { display: none; }
 }
+
+/* ---- 显示设置：可拖动排序行 ---- */
+.sortable-row { cursor: default; }
+.sortable-main { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.sortable-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: #b3b9c2;
+  cursor: grab;
+}
+.sortable-handle .ic { width: 14px; height: 14px; }
+.sortable-handle:active { cursor: grabbing; }
+.sortable-row.is-dragging { opacity: .45; }
+.sortable-row.is-over { background: var(--ui-blue-soft); border-radius: 6px; }

@@ -88,14 +88,7 @@
           merged.container.padL = 0;
         }
       }
-      /* 兼容旧存档：清空内部列表简介默认值、旧 rgba 描边改为白色 */
-      if (merged && merged.structure === 'm5' && Array.isArray(merged.items)) {
-        merged.items.forEach(function (it) {
-          if (it && Array.isArray(it.list1)) {
-            it.list1.forEach(function (li) { if (li) delete li.subtitle; });
-          }
-        });
-      }
+      /* 兼容旧存档：旧 rgba 描边改为白色（不再清空简介，简介由用户填写） */
       if (merged && merged.layout && merged.layout.listTextBg && merged.layout.listTextBg.border === 'rgba(0,0,0,0.08)') {
         merged.layout.listTextBg.border = '#ffffff';
       }
@@ -538,6 +531,53 @@
       if (el.type === 'range' || el.type === 'number') syncNumberField(el);
       /* 主图外链：同步「图库 / 外链」标记与选中态，不重绘面板以免失焦 */
 
+    });
+
+    /* 显示设置：拖动排序（组件顺序 / 内部列表项顺序） */
+    var dragInfo = null;
+    panelEl.addEventListener('dragstart', function (e) {
+      var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
+      if (!rowEl) return;
+      dragInfo = { list: rowEl.dataset.sortList, key: rowEl.dataset.sortKey };
+      rowEl.classList.add('is-dragging');
+      try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragInfo.key); } catch (err) {}
+    });
+    panelEl.addEventListener('dragover', function (e) {
+      if (!dragInfo) return;
+      var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
+      if (!rowEl || rowEl.dataset.sortList !== dragInfo.list) return;
+      e.preventDefault();
+      panelEl.querySelectorAll('[data-sort-key].is-over').forEach(function (r) { r.classList.remove('is-over'); });
+      rowEl.classList.add('is-over');
+    });
+    panelEl.addEventListener('dragleave', function (e) {
+      var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
+      if (rowEl) rowEl.classList.remove('is-over');
+    });
+    panelEl.addEventListener('drop', function (e) {
+      if (!dragInfo) return;
+      var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
+      if (!rowEl || rowEl.dataset.sortList !== dragInfo.list) return;
+      e.preventDefault();
+      var arr = state[dragInfo.list];
+      if (Array.isArray(arr)) {
+        var from = arr.indexOf(dragInfo.key);
+        var to = arr.indexOf(rowEl.dataset.sortKey);
+        if (from >= 0 && to >= 0 && from !== to) {
+          arr.splice(to, 0, arr.splice(from, 1)[0]);
+          dragInfo = null;
+          renderAll();
+          return;
+        }
+      }
+      dragInfo = null;
+      renderPanel();
+    });
+    panelEl.addEventListener('dragend', function () {
+      dragInfo = null;
+      panelEl.querySelectorAll('[data-sort-key]').forEach(function (r) {
+        r.classList.remove('is-dragging', 'is-over');
+      });
     });
 
     panelEl.addEventListener('change', function (e) {

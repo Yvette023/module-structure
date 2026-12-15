@@ -781,10 +781,21 @@
 
       var icStyle = iconBoxStyle(s);
       function m5Item(it, j) {
-        var title = '<div class="m5__text"><h4>' + esc(it.title) + '</h4>' +
-          (it.subtitle ? '<p class="m5__sub">' + esc(it.subtitle) + '</p>' : '') + '</div>';
+        /* 列表项内部顺序：图片(图标) / 标题 / 简介，按 listOrder 排列 */
+        var lo = (l.listOrder || s.listOrder || ['icon', 'title', 'intro']).slice();
+        var iconHtml = '<span class="m5__icon" style="' + icStyle + '">' + icon(it.icon || 'sparkle') + '</span>';
+        var textHtml = '';
+        var iconFirst = lo.indexOf('icon') === 0;
+        for (var q = 0; q < lo.length; q++) {
+          var k = lo[q];
+          if (k === 'icon') continue;
+          if (k === 'title' && it.title) textHtml += '<h4>' + esc(it.title) + '</h4>';
+          else if (k === 'intro' && it.subtitle) textHtml += '<p class="m5__sub">' + esc(it.subtitle) + '</p>';
+        }
+        var textBlock = textHtml ? '<div class="m5__text">' + textHtml + '</div>' : '';
+        var inner = iconFirst ? iconHtml + textBlock : textBlock + iconHtml;
         return '<li class="m5__item is-dir-' + (l.listItemDir || 'lr') + ' is-v' + (l.listItemVAlign || 'center') + '" data-sub="' + j + '" style="' + ltbStyle + '">' +
-          '<span class="m5__icon" style="' + icStyle + '">' + icon(it.icon || 'sparkle') + '</span>' + title + '</li>';
+          inner + '</li>';
       }
 
       var bodyCls = 'm5__body is-align-' + hAlign + ' is-valign-' + vAlign + ' is-text-' + textAlign +
@@ -811,13 +822,17 @@
         '</ul>' +
       '</div>';
 
-      var body = '<div class="' + bodyCls + '" style="' + bodyStyle + '">' +
-        (s.show.subtitle && sl.subtitle ? '<p class="m5__eyebrow' + devCls('subtitle') + '">' + esc(sl.subtitle) + '</p>' : '') +
-        (s.show.title && sl.title ? '<h3 class="m5__title' + devCls('title') + '">' + esc(sl.title) + '</h3>' : '') +
-        (s.show.intro && sl.intro ? '<p class="m5__lede' + devCls('intro') + '">' + esc(sl.intro) + '</p>' : '') +
-        (showList ? listWrap : '') +
-        btnHTML(s, 'm5__cta' + devCls('button'), { onImage: true }) +
-      '</div>';
+      /* 主内容组件顺序：按 showOrder 排列（标题/副标题/简介/内部列表/按钮） */
+      var order = (s.showOrder || ['subtitle', 'title', 'intro', 'list', 'button']).slice();
+      var parts = {
+        subtitle: (s.show.subtitle && sl.subtitle) ? '<p class="m5__eyebrow' + devCls('subtitle') + '">' + esc(sl.subtitle) + '</p>' : '',
+        title: (s.show.title && sl.title) ? '<h3 class="m5__title' + devCls('title') + '">' + esc(sl.title) + '</h3>' : '',
+        intro: (s.show.intro && sl.intro) ? '<p class="m5__lede' + devCls('intro') + '">' + esc(sl.intro) + '</p>' : '',
+        list: showList ? listWrap : '',
+        button: btnHTML(s, 'm5__cta' + devCls('button'), { onImage: true })
+      };
+      var bodyInner = order.map(function (k) { return parts[k] || ''; }).join('');
+      var body = '<div class="' + bodyCls + '" style="' + bodyStyle + '">' + bodyInner + '</div>';
       /* 图片风格（圆角/背景/描边/内边距）应用到整幅背景图 */
       var gImg = s.img || {};
       var mediaStyleStr = style({

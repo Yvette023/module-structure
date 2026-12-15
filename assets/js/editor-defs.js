@@ -62,6 +62,8 @@
       show: { title: true, subtitle: false, intro: true, list: true, button: true },
       showTablet: { title: true, subtitle: true, intro: true, list: true, button: true },
       showMobile: { title: true, subtitle: true, intro: true, list: true, button: true },
+      showOrder: ['subtitle', 'title', 'intro', 'list', 'button'],
+      listOrder: ['icon', 'title', 'intro'],
       layout: {
         mode: MODES[structure || 'm5'].def,
         columns: structure === 'm4' ? 3 : 2,

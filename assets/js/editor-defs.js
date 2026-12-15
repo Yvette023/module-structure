@@ -204,7 +204,28 @@
           logoText: 'AURELIA',
           logoSub: '',
           links: ['Home', 'Products', 'Solution', 'Cases', 'About Us', 'Contact Us', 'News', 'Be A Dealer', 'OEM/ODM'],
-          icons: { search: true, globe: true, headset: true }
+          icons: { search: true, globe: true, headset: true },
+          /* 顶部导航设置项（按后台参考图） */
+          logo: {
+            img: '',            /* 自定义 Logo 图片（空=文字标） */
+            style: 'default',   /* Logo风格设置 */
+            effect: 'custom',   /* 自定义高度 / 原图 */
+            height: 65,         /* 图片大小 px */
+            widthMode: 'contain', /* 版心宽度 / 全屏宽度 */
+            color: 'creamWhite',  /* 米白衣韵-白底黑字 */
+            position: 'midLeft',  /* 中间居左 */
+            menuAlign: 'left'
+          },
+          btn: {
+            spacing: 'default',
+            social: { on: false, icons: ['facebook', 'instagram', 'xSocial', 'linkedin', 'youtube'] },
+            order: ['custom', 'search', 'lang', 'inquiry'],
+            menu: { hamburger: true },
+            custom: { on: false, text: 'Custom Button', link: '' },
+            search: { on: true },
+            lang: { on: true },
+            inquiry: { on: true, type: 'icon' }
+          }
         },
         func: {
           email: 'Service@lifisher.com',
@@ -213,12 +234,28 @@
           socials: ['facebook', 'whatsapp', 'xSocial', 'more'],
           search: true,
           language: 'no more language',
-          user: true
+          user: true,
+          style: {
+            bgOn: false, bg: '#ffffffcc',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0,
+            shadow: { on: false, x: 0, y: 12, blur: 30, spread: -14 }
+          },
+          alignH: '', alignV: '',
         },
         msg: {
           text: 'It is a condensed emotional expression of the corporate policy.',
           email: 'service@lifisher.com',
-          phone: '+86-020-22139325'
+          phone: '+86-020-22139325',
+          style: {
+            bgOn: false, bg: '#ffffffcc',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0,
+            shadow: { on: false, x: 0, y: 12, blur: 30, spread: -14 }
+          },
+          alignH: '', alignV: '',
         }
       };
       base.container.bg = '#ffffff';

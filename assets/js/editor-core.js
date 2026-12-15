@@ -338,10 +338,10 @@
           return '<button type="button" class="hdr-colbtn' + (c.mode === 'cols' && c.cols === n ? ' is-on' : '') +
             '" data-act="hdr-col" data-key="' + key + '" data-n="' + n + '">' + n + ' 列</button>';
         }).join('');
-        var wmOpts = [['contain', '版心宽度', '左右预留 40px'], ['full', '全屏宽度', '左右直接撑满']].map(function (o) {
+        var wmOpts = [['contain', '版心宽度'], ['full', '全屏宽度']].map(function (o) {
           return '<button type="button" class="hdr-wmbtn' + (c.widthMode === o[0] ? ' is-on' : '') +
             '" data-act="hdr-wm" data-key="' + key + '" data-v="' + o[0] + '">' +
-            '<b>' + o[1] + '</b><em>' + o[2] + '</em></button>';
+            '<b>' + o[1] + '</b></button>';
         }).join('');
         pop = '<div class="hdr-pop">' +
           '<div class="hdr-pop__tabs">' +
@@ -356,8 +356,7 @@
                 ? '<div class="hdr-pop__range">' +
                     '<input type="range" min="1" max="12" step="1" value="' + c.customCols + '" data-hdr-custom="' + key + '">' +
                     '<span class="hdr-pop__val">' + c.customCols + '</span>' +
-                  '</div>' +
-                  '<p class="hdr-pop__hint">占 12 栅格中的 ' + c.customCols + ' 列（' + Math.round(c.customCols / 12 * 100) + '%）</p>'
+                  '</div>'
                 : '<div class="hdr-pop__wm">' + wmOpts + '</div>') +
           '</div>' +
         '</div>';
@@ -402,6 +401,23 @@
   }
 
   /* 头部导航：拖动排序（HTML5 drag） */
+  /* 组件布局下拉：点击别处关闭 */
+  function bindHdrPopClose() {
+    document.addEventListener('mousedown', function (e) {
+      if (!ui.hdrPop) return;
+      /* 点在卡片内或弹窗内 → 不关闭（交给各自 handler） */
+      if (e.target.closest('[data-hdr-cell]') || e.target.closest('.hdr-pop')) return;
+      ui.hdrPop = null;
+      renderPanel();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && ui.hdrPop) {
+        ui.hdrPop = null;
+        renderPanel();
+      }
+    });
+  }
+
   function bindHdrDrag() {
     var dragKey = null;
     panelEl.addEventListener('dragstart', function (e) {
@@ -812,8 +828,6 @@
       /* 同步弹窗内的数值与提示 */
       var val = panelEl.querySelector('.hdr-pop__val');
       if (val) val.textContent = h.cells[i].customCols;
-      var hint = panelEl.querySelector('.hdr-pop__hint');
-      if (hint) hint.textContent = '占 12 栅格中的 ' + h.cells[i].customCols + ' 列（' + Math.round(h.cells[i].customCols / 12 * 100) + '%）';
     });
 
     panelEl.addEventListener('change', function (e) {
@@ -1064,6 +1078,7 @@
 
     bindPanel();
     bindHdrDrag();
+    bindHdrPopClose();
     bindCanvas();
     renderAll();
   }

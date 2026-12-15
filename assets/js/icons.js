@@ -377,7 +377,14 @@
     cell:
       '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M3.4 10.2h17.2"/>',
     drag:
-      '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6" stroke-linecap="round"/>'
+      '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6" stroke-linecap="round"/>',
+    instagram:
+      '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.9" r="1" fill="currentColor" stroke="none"/>',
+    linkedin:
+      '<rect x="3.4" y="3.4" width="17.2" height="17.2" rx="3.4"/>' +
+      '<path d="M7.4 10.2v6.4M7.4 7.4v.1M11 16.6v-6.4M11 12.6c0-1.4.9-2.4 2.2-2.4 1.4 0 2.2.9 2.2 2.6v3.8"/>',
+    youtube:
+      '<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="4"/><path d="m10.2 9.2 5.4 2.8-5.4 2.8V9.2Z" fill="currentColor" stroke="none"/>'
   };
 
   window.icon = function (name, cls) {

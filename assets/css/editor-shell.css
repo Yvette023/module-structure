@@ -3211,14 +3211,15 @@ select::-ms-expand {
   place-items: center;
   transition: opacity .14s ease;
 }
+/* 图标：深色线条（不是黑底块） */
 .hdr-cell__ic {
   width: 24px;
   height: 24px;
   border-radius: 6px;
-  background: #1f2328;
-  color: #fff;
+  background: transparent;
+  color: #3f434a;
 }
-.hdr-cell__ic .ic { width: 14px; height: 14px; }
+.hdr-cell__ic .ic { width: 17px; height: 17px; stroke-width: 1.8; }
 .hdr-cell__drag {
   width: 24px;
   height: 24px;
@@ -3370,6 +3371,5 @@ select::-ms-expand {
   text-align: left;
 }
 .hdr-wmbtn b { font-size: 12.5px; font-weight: 600; color: var(--ui-text); }
-.hdr-wmbtn em { font-style: normal; font-size: 11.5px; color: var(--ui-text-3); }
 .hdr-wmbtn.is-on { border-color: var(--ui-blue); background: var(--ui-blue-soft, #eaf1ff); }
 .hdr-wmbtn.is-on b { color: var(--ui-blue); }

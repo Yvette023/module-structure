@@ -3194,18 +3194,45 @@ select::-ms-expand {
 .hdr-cell.is-dragging { opacity: .45; }
 .hdr-cell.is-dragover { border-color: var(--ui-blue); background: var(--ui-blue-soft, #eaf1ff); }
 
-/* 悬停才显示拖动手柄 */
-.hdr-cell__drag {
+/* 组件按钮：默认显示深色方块图标，悬停时变为拖动手柄（同一位置，不同时出现） */
+.hdr-cell__btn {
+  position: relative;
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 14px;
-  color: var(--ui-text-3);
-  opacity: 0;
-  transition: opacity .16s;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
 }
-.hdr-cell:hover .hdr-cell__drag { opacity: 1; }
+.hdr-cell__ic,
+.hdr-cell__drag {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: opacity .14s ease;
+}
+.hdr-cell__ic {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #1f2328;
+  color: #fff;
+}
+.hdr-cell__ic .ic { width: 14px; height: 14px; }
+.hdr-cell__drag {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--ui-text-2);
+  opacity: 0;
+  cursor: grab;
+}
 .hdr-cell__drag .ic { width: 14px; height: 14px; }
+/* 悬停 / 弹窗打开：图标块切换为拖动手柄 */
+.hdr-cell:hover .hdr-cell__ic,
+.hdr-cell.is-open .hdr-cell__ic { opacity: 0; }
+.hdr-cell:hover .hdr-cell__drag,
+.hdr-cell.is-open .hdr-cell__drag { opacity: 1; }
 .hdr-cell__ic {
   display: grid;
   place-items: center;
@@ -3276,3 +3303,73 @@ select::-ms-expand {
 
 /* ---- 动画 / 预设 Tab 内容：左右内边距与「设计」Tab 一致 ---- */
 .ed-pane { padding: 0 14px; }
+
+/* ---- 组件布局：弹窗与数值 ---- */
+.hdr-cell { position: relative; }
+.hdr-cell.is-open { z-index: 5; }
+.hdr-cell__name { cursor: pointer; }
+.hdr-cell__w { font-size: 12px; color: var(--ui-text-2); display: inline-flex; align-items: center; gap: 4px; }
+.hdr-cell__chev { display: inline-grid; place-items: center; color: var(--ui-text-3); }
+.hdr-cell__chev .ic { width: 12px; height: 12px; }
+.hdr-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  background: #fff;
+  border: 1px solid #e4e8ee;
+  border-radius: 10px;
+  box-shadow: 0 16px 36px -18px rgba(16, 24, 40, .38);
+  overflow: hidden;
+}
+.hdr-pop__tabs { display: flex; border-bottom: 1px solid #eef1f5; }
+.hdr-pop__tabs button {
+  flex: 1 1 0;
+  height: 38px;
+  font-size: 12.5px;
+  color: var(--ui-text-2);
+  border-bottom: 2px solid transparent;
+}
+.hdr-pop__tabs button.is-on { color: var(--ui-blue); font-weight: 600; border-bottom-color: var(--ui-blue); }
+.hdr-pop__body { padding: 12px; }
+.hdr-pop__grid { display: flex; gap: 8px; }
+.hdr-colbtn {
+  flex: 1 1 0;
+  height: 34px;
+  border-radius: 7px;
+  background: #f4f6f9;
+  color: var(--ui-text-2);
+  font-size: 12.5px;
+}
+.hdr-colbtn.is-on { background: #1f2328; color: #fff; font-weight: 600; }
+.hdr-pop__range { display: flex; align-items: center; gap: 10px; }
+.hdr-pop__range input[type="range"] { flex: 1 1 auto; accent-color: var(--ui-blue); }
+.hdr-pop__val {
+  flex: 0 0 auto;
+  min-width: 34px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: #f4f6f9;
+  font-size: 12.5px;
+  color: var(--ui-text);
+}
+.hdr-pop__hint { margin: 8px 0 0; font-size: 11.5px; color: var(--ui-text-3); }
+.hdr-pop__wm { display: flex; flex-direction: column; gap: 8px; }
+.hdr-wmbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 11px;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.hdr-wmbtn b { font-size: 12.5px; font-weight: 600; color: var(--ui-text); }
+.hdr-wmbtn em { font-style: normal; font-size: 11.5px; color: var(--ui-text-3); }
+.hdr-wmbtn.is-on { border-color: var(--ui-blue); background: var(--ui-blue-soft, #eaf1ff); }
+.hdr-wmbtn.is-on b { color: var(--ui-blue); }

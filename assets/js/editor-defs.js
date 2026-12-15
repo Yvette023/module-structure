@@ -192,7 +192,11 @@
         active: 'module',
         /* 模块层设置 */
         scheme: '',
-        cells: [{ w: 100 }, { w: 100 }, { w: 100 }],
+        cells: [
+          { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' },
+          { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' },
+          { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' }
+        ],
         order: ['nav', 'func', 'msg'],
         containerAlignH: 'start',
         containerAlignV: 'start',
@@ -218,8 +222,8 @@
         }
       };
       base.container.bg = '#ffffff';
-      /* 外层模块：内边距默认使用「统一」tab */
-      base.container.pad = 40;
+      /* 外层模块：左右留白由每个组件的「宽度模式」控制，容器内边距归 0 */
+      base.container.pad = 0;
       base.container.padMode = 'uni';
     }
     if (structure === 'm5') {

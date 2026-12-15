@@ -543,3 +543,8 @@
   color: #98a0ab;
   font-size: 12px;
 }
+
+/* ---- 头部导航：组件宽度模式（版心左右留 40px / 全屏撑满） ---- */
+.ed-mod .m6__cell { box-sizing: border-box; }
+.ed-mod .m6__cell.is-contain { padding-left: 40px; padding-right: 40px; }
+.ed-mod .m6__cell.is-full { padding-left: 0; padding-right: 0; }

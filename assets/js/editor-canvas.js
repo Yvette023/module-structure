@@ -962,9 +962,15 @@
       msg: ['消息', msgInner, 'm6__comp--msg']
     };
     function cellWrap(i, inner) {
-      var c = cellList[i] || { w: 100 };
-      var w = Math.max(5, Math.min(100, Number(c.w) || 100));
-      return '<div class="m6__cell" style="width:' + w + '%;">' + inner + '</div>';
+      var c = cellList[i] || {};
+      /* 列数选择 / 自定义列 二选一；宽度模式独立 */
+      var mode = c.colMode || 'cols';
+      var wPct = mode === 'custom'
+        ? (Math.max(1, Math.min(12, Number(c.customCols) || 12)) / 12) * 100
+        : 100 / (Math.max(1, Math.min(3, Number(c.cols) || 1)));
+      wPct = Math.max(8, Math.min(100, wPct));
+      var wm = c.widthMode === 'full' ? ' is-full' : ' is-contain';
+      return '<div class="m6__cell' + wm + '" style="width:' + (Math.round(wPct * 100) / 100) + '%;">' + inner + '</div>';
     }
 
     var cellsHTML = order.map(function (key, i) {

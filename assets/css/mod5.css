@@ -415,3 +415,5 @@
 .m5__item.is-dir-rl { flex-direction: row-reverse; align-items: center; }
 .m5__item.is-dir-lr .m5__text,
 .m5__item.is-dir-rl .m5__text { width: auto; flex: 1 1 auto; min-width: 0; }
+.m5__item.is-dir-lr .m5__text h4,
+.m5__item.is-dir-rl .m5__text h4 { text-align: left; }

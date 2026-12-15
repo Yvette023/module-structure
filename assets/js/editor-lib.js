@@ -1046,11 +1046,11 @@
       }
     };
 
-    /* 组件不可删除；组件下的子元素可隐藏 + 删除 */
+    /* 头部导航：组件与其下所有子元素都只能隐藏，不可删除 */
     var children = order.map(function (k) { return comps[k]; }).filter(Boolean).map(function (c) {
       c.canDelete = false;
       c.children = (c.children || []).filter(keep).map(function (n) {
-        n.canDelete = true;
+        n.canDelete = false;
         return n;
       });
       return c;
@@ -1078,6 +1078,7 @@
             label: names[k] || (/^cell\\d+$/.test(k) ? '单元格' + k.slice(4) : k),
             type: 'comp',
             key: k,
+            /* 只有单元格1~4 可删除；版权只能隐藏 */
             canDelete: k !== 'copyright',
             hideOnly: k === 'copyright'
           };

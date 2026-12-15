@@ -407,3 +407,11 @@
   .m5__arrow--prev { left: 10px; }
   .m5__arrow--next { right: 10px; }
 }
+
+/* 图文布局优先级：覆盖图标格/勾选/图文行等模式自身的 flex-direction */
+.m5__item.is-dir-tb { flex-direction: column; }
+.m5__item.is-dir-bt { flex-direction: column-reverse; }
+.m5__item.is-dir-lr { flex-direction: row; align-items: center; }
+.m5__item.is-dir-rl { flex-direction: row-reverse; align-items: center; }
+.m5__item.is-dir-lr .m5__text,
+.m5__item.is-dir-rl .m5__text { width: auto; flex: 1 1 auto; min-width: 0; }

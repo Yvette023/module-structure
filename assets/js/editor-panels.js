@@ -115,12 +115,12 @@
     if (s.structure === 'm5') {
       var sl = s.items[Math.min(ui.sel, s.items.length - 1)] || s.items[0] || {};
       if (ui.m5tab === 'list') {
-        /* 内部列表 tab：编辑选中列表项（标题 + 副标题） */
+        /* 内部列表 tab：编辑选中列表项（标题 + 简介） */
         var list = sl.list1 || [];
         var it = list[Math.min(ui.sub, list.length - 1)] || list[0] || {};
         body +=
           row(label('标题')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.title', it.title, '列表项标题') +
-          row(label('副标题')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.subtitle', it.subtitle || '', '列表项副标题');
+          row(label('简介')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.subtitle', it.subtitle || '', '列表项简介');
         return body;
       }
       /* 轮播列表 tab：编辑选中轮播页的文案 */
@@ -522,31 +522,23 @@
     var body;
 
     if (s.structure === 'm5') {
-      var slideIdx = Math.max(0, Math.min(ui.sel || 0, s.items.length - 1));
-      var currentSlide = s.items[slideIdx] || s.items[0] || {};
-      var isCustom = !!currentSlide.customLayout;
-      var curLayout = (isCustom && currentSlide.layout) ? currentSlide.layout : s.layout;
-      var lPrefix = isCustom ? ('items.' + slideIdx + '.layout') : 'layout';
-
-      var tipText = '开启后，下方排版仅对当前轮播图生效；关闭则跟随全局统一排版';
-
-      body = '<div class="frow fprop-custom-switch-row">' +
-        '<div style="display:flex;align-items:center;gap:6px;">' +
-          '<span class="flabel fprop-switch-title" style="margin:0;font-size:12.5px;font-weight:600;color:var(--ui-text)">独立设置</span>' +
-          '<span class="fprop-info-badge" data-tip="' + esc(tipText) + '">' +
-            icon('info') +
-          '</span>' +
-        '</div>' +
-        sw('items.' + slideIdx + '.customLayout', isCustom) +
-      '</div>';
+      var curLayout = s.layout;
+      var lPrefix = 'layout';
+      var body = '';
 
       if (ui.m5tab === 'list') {
-        /* 轮播列表 · 内部列表：列数设置 ➔ 容器对齐 ➔ 图文对齐 ➔ 宽度 ➔ 列中间距 ➔ 文字背景 */
+        /* 轮播列表 · 内部列表：列数设置 ➔ 图文布局 ➔ 容器对齐 ➔ 图文对齐 ➔ 宽度 ➔ 列中间距 ➔ 文字背景 */
         body += row(label('列数设置')) + select(lPrefix + '.listColumns', curLayout.listColumns || 3, [
           { v: 1, l: '1列' },
           { v: 2, l: '2列' },
           { v: 3, l: '3列' },
           { v: 4, l: '4列' }
+        ]);
+        body += row(label('图文布局')) + select(lPrefix + '.listItemDir', curLayout.listItemDir || 'tb', [
+          { v: 'tb', l: '上图下文' },
+          { v: 'bt', l: '下图上文' },
+          { v: 'lr', l: '左图右文' },
+          { v: 'rl', l: '右图左文' }
         ]);
         body += alignDualField('容器对齐',
           lPrefix + '.listAlign', curLayout.listAlign || 'start', [

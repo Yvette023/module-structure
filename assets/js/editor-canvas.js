@@ -796,18 +796,27 @@
       if (!imgSrc || imgSrc.indexOf('unsplash.com') !== -1) {
         imgSrc = grads[i % grads.length];
       }
-      var listWrap = '<div class="m5__list-wrap is-list-align-' + listAlign + '" style="--m5-list-w:' + listWidth + '%;">' +
+      /* 三端显隐：PC 由 show 控制渲染，平板/移动通过 hide-* 类在媒体查询中隐藏 */
+      function devCls(prop) {
+        var c = [];
+        if (s.showTablet && s.showTablet[prop] === false) c.push('hide-tablet');
+        if (s.showMobile && s.showMobile[prop] === false) c.push('hide-mobile');
+        return c.length ? ' ' + c.join(' ') : '';
+      }
+      var showList = s.show.list !== false;
+
+      var listWrap = '<div class="m5__list-wrap is-list-align-' + listAlign + devCls('list') + '" style="--m5-list-w:' + listWidth + '%;">' +
         '<ul class="m5__list is-item-' + listItemAlign + '" style="--m5-cols:' + listCols + ';gap:' + listGap + '">' +
           list.map(function (it, j) { return m5Item(it, j); }).join('') +
         '</ul>' +
       '</div>';
 
       var body = '<div class="' + bodyCls + '" style="' + bodyStyle + '">' +
-        (s.show.subtitle && sl.subtitle ? '<p class="m5__eyebrow">' + esc(sl.subtitle) + '</p>' : '') +
-        (s.show.title && sl.title ? '<h3 class="m5__title">' + esc(sl.title) + '</h3>' : '') +
-        (s.show.intro && sl.intro ? '<p class="m5__lede">' + esc(sl.intro) + '</p>' : '') +
-        listWrap +
-        btnHTML(s, 'm5__cta', { onImage: true }) +
+        (s.show.subtitle && sl.subtitle ? '<p class="m5__eyebrow' + devCls('subtitle') + '">' + esc(sl.subtitle) + '</p>' : '') +
+        (s.show.title && sl.title ? '<h3 class="m5__title' + devCls('title') + '">' + esc(sl.title) + '</h3>' : '') +
+        (s.show.intro && sl.intro ? '<p class="m5__lede' + devCls('intro') + '">' + esc(sl.intro) + '</p>' : '') +
+        (showList ? listWrap : '') +
+        btnHTML(s, 'm5__cta' + devCls('button'), { onImage: true }) +
       '</div>';
       /* 图片风格（圆角/背景/描边/内边距）应用到整幅背景图 */
       var gImg = s.img || {};

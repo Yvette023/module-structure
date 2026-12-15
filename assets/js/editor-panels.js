@@ -816,12 +816,28 @@
 
 
   function showPanel() {
-    var state = ED.state;
-    var s = state.show;
-    return row(label('标题') + sw('show.title', s.title)) +
-      row(label('副标题') + sw('show.subtitle', s.subtitle)) +
-      row(label('简介') + sw('show.intro', s.intro)) +
-      row(label('按钮') + sw('show.button', s.button));
+    var state = ED.state, ui = ED.ui;
+    var device = ui.device || 'pc';
+    var prefix = device === 'pc' ? 'show' : (device === 'tablet' ? 'showTablet' : 'showMobile');
+    var s = (device === 'pc' ? state.show : (state[prefix] || {})) || {};
+
+    /* 三端设备切换（PC / 平板 / 移动），分别配置各端显隐 */
+    var devs = [['pc', 'monitor', 'PC'], ['tablet', 'tablet', '平板'], ['mobile', 'mobileDevice', '移动']];
+    var switchRow = row(label('设备')) + '<div class="fseg fseg--wide fseg-device">' +
+      devs.map(function (d) {
+        return '<button type="button" data-act="device" data-value="' + d[0] + '"' +
+          (device === d[0] ? ' class="is-on"' : '') + ' title="' + d[2] + '">' + icon(d[1]) + '</button>';
+      }).join('') + '</div>';
+
+    /* 内部列表显隐：仅轮播列表 Tab 提供 */
+    var isM5Slides = state.structure === 'm5' && ui.m5tab !== 'list';
+
+    return switchRow +
+      row(label('标题') + sw(prefix + '.title', s.title)) +
+      row(label('副标题') + sw(prefix + '.subtitle', s.subtitle)) +
+      row(label('简介') + sw(prefix + '.intro', s.intro)) +
+      (isM5Slides ? row(label('内部列表') + sw(prefix + '.list', s.list !== false)) : '') +
+      row(label('按钮') + sw(prefix + '.button', s.button));
   }
 
 

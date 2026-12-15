@@ -46,7 +46,7 @@
   if (state && state.img && (state.img.border === '#111418' || state.img.border === '#2a2f38' || state.img.border === '#000000')) {
     state.img.border = '#d0d5dd';
   }
-  var ui = ED.ui = { tab: 'design', open: { hero: true, items: true, video: false, text: false, button: false, link: false, more: true }, more: 'layout', sel: 0, col: 1, m1tab: 'hero', sub: 0, m5tab: 'slides' };
+  var ui = ED.ui = { tab: 'design', open: { hero: true, items: true, video: false, text: false, button: false, link: false, more: true }, more: 'layout', sel: 0, col: 1, m1tab: 'hero', sub: 0, m5tab: 'slides', device: 'pc' };
 
   var canvasEl, stageEl, panelEl, toastEl;
 
@@ -475,6 +475,11 @@
         var r = colRange(state);
         ui.sel = Math.max(r.start, Math.min(ui.sel, Math.max(r.start, r.end - 1)));
         ui.sub = 0;
+        renderPanel();
+        return;
+      }
+      if (act === 'device') {
+        ui.device = el.dataset.value;
         renderPanel();
         return;
       }

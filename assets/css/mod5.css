@@ -419,3 +419,11 @@
 .m5__item.is-dir-rl .m5__text { width: auto; flex: 1 1 auto; min-width: 0; }
 .m5__item.is-dir-lr .m5__text h4,
 .m5__item.is-dir-rl .m5__text h4 { text-align: left; }
+
+/* ---------- 三端显隐（显示设置）：平板 / 移动端隐藏指定组件 ---------- */
+@media (max-width: 1024px) {
+  .m5 .hide-tablet { display: none !important; }
+}
+@media (max-width: 768px) {
+  .m5 .hide-mobile { display: none !important; }
+}

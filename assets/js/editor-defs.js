@@ -59,7 +59,9 @@
         intro: 'We have cooperated with 200 companies from various industries.',
         button: { on: true, text: 'Read More', icon: 'none', iconStyle: 'arrow', theme: 'ghost', scheme: 'red-white', type: 'primary', link: '' }
       },
-      show: { title: true, subtitle: false, intro: true, button: true },
+      show: { title: true, subtitle: false, intro: true, list: true, button: true },
+      showTablet: { title: true, subtitle: true, intro: true, list: true, button: true },
+      showMobile: { title: true, subtitle: true, intro: true, list: true, button: true },
       layout: {
         mode: MODES[structure || 'm5'].def,
         columns: structure === 'm4' ? 3 : 2,

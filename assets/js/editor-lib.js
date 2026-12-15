@@ -1111,6 +1111,11 @@
     }
   }
 
+  /* 供画布点击后同步图层高亮（面板打开时） */
+  window.syncLayerPanel = function () {
+    if (layerPanel && !layerPanel.hidden) renderLayers();
+  };
+
   function setLayerOpen(open) {
     layerPanel.hidden = !open;
     layerBtn.classList.toggle('is-on', open);
@@ -1143,8 +1148,22 @@
     var nodeKey = row.dataset.node || key;
     ED.ui.layerSel = nodeKey;
     if (ED.state.structure === 'm6') {
-      if (!ED.state.header) ED.state.header = {};
-      ED.state.header.active = key;
+      var h = ED.state.header || (ED.state.header = {});
+      if (key === 'module') {
+        h.active = 'module';
+        h.leaf = '';
+        ED.ui.hdrSub = null;
+      } else if (key === 'nav') {
+        h.active = 'nav';
+        h.leaf = '';
+        ED.ui.hdrSub = (nodeKey === 'nav-menu') ? 'menu' : null;
+      } else {
+        h.active = key;
+        /* 子项：把具体节点作为 leaf，右侧面板切到对应子项设置 */
+        h.leaf = (nodeKey.indexOf(key + '-') === 0) ? nodeKey : '';
+        ED.ui.hdrSub = null;
+      }
+      ED.ui.hdrPop = null;
       ED.renderAll();
     }
     renderLayers();

@@ -288,6 +288,23 @@
         body +
       '</div>';
 
+    /* 面板标题：显示当前选中对象 */
+    var titleEl = document.querySelector('.ed-panel__title');
+    if (titleEl) {
+      var tName = '';
+      if (state.structure === 'm6') {
+        var hh = state.header || {};
+        var a = hh.active || 'module';
+        var leafName = HDR_LEAF_TITLES[hh.leaf] || '';
+        if (a === 'module') tName = '头部导航';
+        else if (a === 'nav') tName = leafName || '顶部导航';
+        else tName = leafName || (a === 'func' ? '功能' : '消息');
+      } else {
+        tName = (window.EdCanvas && EdCanvas.LABELS[state.structure]) || '设置';
+      }
+      titleEl.textContent = tName;
+    }
+
     var next = panelEl.querySelector('.ed-scroll');
     if (next && keepTop > 0) {
       next.scrollTop = keepTop;
@@ -1422,8 +1439,10 @@
         setPath('header.leaf', lk);
         ui.hdrSub = null;
         ui.hdrPop = null;
+        ui.layerSel = lk;
         pendingScrollReset = true;
         renderAll();
+        if (typeof window.syncLayerPanel === 'function') window.syncLayerPanel();
         return;
       }
       var comp = e.target.closest('.m6__comp');
@@ -1432,8 +1451,10 @@
         setPath('header.leaf', '');
         ui.hdrSub = null;
         ui.hdrPop = null;
+        ui.layerSel = comp.dataset.comp;
         pendingScrollReset = true;
         renderAll();
+        if (typeof window.syncLayerPanel === 'function') window.syncLayerPanel();
         return;
       }
       var m6mod = e.target.closest('.m6__module');

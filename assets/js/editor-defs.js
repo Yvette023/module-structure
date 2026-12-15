@@ -193,6 +193,7 @@
         /* 模块层设置 */
         scheme: '',
         cells: [{ w: 100 }, { w: 100 }, { w: 100 }],
+        order: ['nav', 'func', 'msg'],
         containerAlignH: 'start',
         containerAlignV: 'start',
         nav: {
@@ -217,10 +218,9 @@
         }
       };
       base.container.bg = '#ffffff';
-      /* 外层模块：左右各 40px 内边距，上下不需要 */
+      /* 外层模块：内边距默认使用「统一」tab */
       base.container.pad = 40;
-      base.container.padMode = 'ind';
-      base.container.padT = 0; base.container.padR = 40; base.container.padB = 0; base.container.padL = 40;
+      base.container.padMode = 'uni';
     }
     if (structure === 'm5') {
       base.carousel.on = true;

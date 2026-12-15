@@ -190,12 +190,15 @@
 
   function shadowCtl(prefix) {
     var sh = getPath(prefix);
-    return row(label('投影') + sw(prefix + '.on', sh.on)) +
-      '<div class="fshadow">' +
-        num(prefix + '.x', sh.x) + num(prefix + '.y', sh.y) +
-        num(prefix + '.blur', sh.blur) + num(prefix + '.spread', sh.spread) +
-      '</div>' +
-      '<div class="fshadow__cap"><span>X</span><span>Y</span><span>模糊</span><span>扩散</span></div>';
+    var on = !!sh.on;
+    return row(label('投影') + sw(prefix + '.on', on)) +
+      (on
+        ? '<div class="fshadow">' +
+            num(prefix + '.x', sh.x) + num(prefix + '.y', sh.y) +
+            num(prefix + '.blur', sh.blur) + num(prefix + '.spread', sh.spread) +
+          '</div>' +
+          '<div class="fshadow__cap"><span>X</span><span>Y</span><span>模糊</span><span>扩散</span></div>'
+        : '');
   }
 
 

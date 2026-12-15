@@ -416,6 +416,11 @@
       '</div>';
     }
 
+    // 4.5 容器布局（如果启用，放在内边距上方）
+    if (opts.beforePad) {
+      sHtml += opts.beforePad;
+    }
+
     // 5. 内边距（如果启用）
     if (opts.hasPad !== false) {
       sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +

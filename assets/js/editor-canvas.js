@@ -953,23 +953,37 @@
     var alignH = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignH] || 'flex-start';
     var alignV = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignV] || 'flex-start';
 
-    /* 单元格：每个组件按对应单元格宽度渲染 */
+    /* 单元格：按 order 排序渲染，宽度取对应 cells[i] */
     var cellList = (h.cells && h.cells.length) ? h.cells : [{ w: 100 }, { w: 100 }, { w: 100 }];
+    var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
+    var COMP_MAP = {
+      nav: ['顶部导航', navInner, 'm6__comp--nav'],
+      func: ['功能', funcInner, 'm6__comp--func'],
+      msg: ['消息', msgInner, 'm6__comp--msg']
+    };
     function cellWrap(i, inner) {
       var c = cellList[i] || { w: 100 };
       var w = Math.max(5, Math.min(100, Number(c.w) || 100));
       return '<div class="m6__cell" style="width:' + w + '%;">' + inner + '</div>';
     }
 
+    var cellsHTML = order.map(function (key, i) {
+      var def = COMP_MAP[key];
+      if (!def) return cellWrap(i, '<div class="m6__cell-empty">单元' + (i + 1) + '</div>');
+      return cellWrap(i, comp(key, def[0], def[1], def[2]));
+    }).join('');
+
+    /* 超出 3 个的多余单元格：占位 */
+    if (cellList.length > order.length) {
+      cellsHTML += cellList.slice(order.length).map(function (c, k) {
+        return cellWrap(order.length + k, '<div class="m6__cell-empty">单元' + (order.length + k + 1) + '</div>');
+      }).join('');
+    }
+
     return '<div class="ed-mod m6__module' + modOn + '" data-comp="module" style="' + containerStyle(s) + schemeStyle + '">' +
       '<span class="m6__name">' + esc('头部导航') + '</span>' +
       '<div class="m6" style="align-items:' + alignH + ';justify-content:' + alignV + ';">' +
-        cellWrap(0, comp('nav', '顶部导航', navInner, 'm6__comp--nav')) +
-        cellWrap(1, comp('func', '功能', funcInner, 'm6__comp--func')) +
-        cellWrap(2, comp('msg', '消息', msgInner, 'm6__comp--msg')) +
-        cellList.slice(3).map(function (c, k) {
-          return cellWrap(3 + k, '<div class="m6__cell-empty">单元' + (4 + k) + '</div>');
-        }).join('') +
+        cellsHTML +
       '</div>' +
     '</div>';
   }

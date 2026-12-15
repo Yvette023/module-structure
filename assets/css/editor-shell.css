@@ -3180,12 +3180,32 @@ select::-ms-expand {
 .hdr-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   height: 42px;
   padding: 0 10px;
   border-radius: 8px;
   background: var(--ui-field, #f6f7f9);
+  border: 1px solid transparent;
+  cursor: grab;
+  transition: border-color .16s, background .16s, opacity .16s;
 }
+.hdr-cell:hover { background: #eef1f6; border-color: #d6dde8; }
+.hdr-cell:active { cursor: grabbing; }
+.hdr-cell.is-dragging { opacity: .45; }
+.hdr-cell.is-dragover { border-color: var(--ui-blue); background: var(--ui-blue-soft, #eaf1ff); }
+
+/* 悬停才显示拖动手柄 */
+.hdr-cell__drag {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 14px;
+  color: var(--ui-text-3);
+  opacity: 0;
+  transition: opacity .16s;
+}
+.hdr-cell:hover .hdr-cell__drag { opacity: 1; }
+.hdr-cell__drag .ic { width: 14px; height: 14px; }
 .hdr-cell__ic {
   display: grid;
   place-items: center;
@@ -3202,6 +3222,7 @@ select::-ms-expand {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.hdr-cell__ic { flex: 0 0 auto; }
 .hdr-cell__w {
   position: relative;
   flex: 0 0 auto;

@@ -375,7 +375,9 @@
     navLayout:
       '<rect x="3" y="5" width="18" height="4.2" rx="1.4"/><rect x="3" y="11.4" width="18" height="3.4" rx="1.2"/><rect x="3" y="16.6" width="18" height="2.6" rx="1.2"/>',
     cell:
-      '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M3.4 10.2h17.2"/>'
+      '<rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.4"/><path d="M3.4 10.2h17.2"/>',
+    drag:
+      '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="2.6" stroke-linecap="round"/>'
   };
 
   window.icon = function (name, cls) {

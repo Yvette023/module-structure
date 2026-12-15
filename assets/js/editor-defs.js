@@ -132,7 +132,7 @@
       video: { on: false, ratio: '无', playMode: '点击播放', loop: false, muted: false, autoplay: false, icon: true, controls: false, hideText: false, mask: true },
       carousel: { on: false, loop: true, arrows: false, dots: true, interval: 5000 },
       seo: { alt: true, altText: 'Successful Cases', titleAttr: true, titleText: 'Successful Cases' },
-      motion: { type: 'none', duration: 600, delay: 0 },
+      motion: { type: 'none', duration: 600, delay: 0, countUp: 'none' },
       /* 主图（结构1 中间图）：图片 / 地图 / 对比图 */
       hero: {
         type: 'image',

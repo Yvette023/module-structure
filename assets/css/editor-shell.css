@@ -3072,3 +3072,7 @@ select::-ms-expand {
 .sortable-handle:active { cursor: grabbing; }
 .sortable-row.is-dragging { opacity: .45; }
 .sortable-row.is-over { background: var(--ui-blue-soft); border-radius: 6px; }
+
+/* ---- 预设 Tab：banner 轮播三套主题卡片 ---- */
+.presets--banner { gap: 10px; }
+.presets--banner .ed-tpl { cursor: pointer; }

@@ -499,7 +499,8 @@
         return;
       }
       if (act === 'preset') {
-        var p2 = PRESETS.filter(function (x) { return x.id === el.dataset.id; })[0];
+        var all = (ED.BANNER_PRESETS || []).concat(PRESETS || []);
+        var p2 = all.filter(function (x) { return x.id === el.dataset.id; })[0];
         if (p2) {
           deepMerge(state, JSON.parse(JSON.stringify(p2.apply)));
           state.preset = p2.id;

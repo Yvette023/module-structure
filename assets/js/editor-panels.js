@@ -870,31 +870,70 @@
   }
 
 
+  /* 动画 Tab：数字递增效果（对照截图） */
   function motionPanel() {
     var state = ED.state;
-    var m = state.motion;
-    return row(label('入场动画')) + seg('motion.type', m.type, [
-      { v: 'none', l: '无' }, { v: 'fade', l: '淡入' },
-      { v: 'up', l: '上移' }, { v: 'zoom', l: '缩放' }
-    ], 'fseg--wide') +
-      row(label('时长')) + range('motion.duration', m.duration, 200, 1500, 50, 'ms') +
-      row(label('延迟')) + range('motion.delay', m.delay, 0, 800, 50, 'ms') +
-      '<div class="frow"><button class="fbtn" data-act="preview" style="width:100%;height:32px;border-radius:6px;background:#1e6fff;color:#fff;font-size:12.5px">预览动画</button></div>'
+    var m = state.motion || {};
+    return row(label('数字递增效果') +
+        '<span class="fprop-info-badge" data-tip="数字类内容（如价格、数量、统计数据）按递增动画展示">' +
+          icon('info') +
+        '</span>') +
+      select('motion.countUp', m.countUp || 'none', [
+        { v: 'none', l: '无' },
+        { v: 'up', l: '递增' },
+        { v: 'down', l: '递减' }
+      ]);
   }
 
+
+  /* 预设 Tab：组件库「banner轮播」三套主题卡片（浅色 / 米色 / 深色） */
+  var BANNER_PRESETS = [
+    {
+      id: 'banner-light', theme: 'light',
+      apply: {
+        container: { bgOn: true, bg: '#ffffff' },
+        layout: { textAlign: 'left', align: 'start', valign: 'center' },
+        text: { button: { on: true, icon: 'none', theme: 'dark', scheme: 'dark', type: 'primary' } },
+        img: { mask: { on: false, opacity: 0.3 } }
+      }
+    },
+    {
+      id: 'banner-cream', theme: 'cream',
+      apply: {
+        container: { bgOn: true, bg: '#f3f1dc' },
+        layout: { textAlign: 'left', align: 'start', valign: 'center' },
+        text: { button: { on: true, icon: 'none', theme: 'dark', scheme: 'dark', type: 'primary' } },
+        img: { mask: { on: false, opacity: 0.3 } }
+      }
+    },
+    {
+      id: 'banner-dark', theme: 'dark',
+      apply: {
+        container: { bgOn: true, bg: '#14231a' },
+        layout: { textAlign: 'left', align: 'start', valign: 'center' },
+        text: { button: { on: true, icon: 'none', theme: 'light', scheme: 'white', type: 'primary' } },
+        img: { mask: { on: false, opacity: 0.3 } }
+      }
+    }
+  ];
 
   function presetPanel() {
     var state = ED.state;
-    return '<div class="presets">' + PRESETS.map(function (p) {
-      return '<button class="preset' + (state.preset === p.id ? ' is-on' : '') + '" data-act="preset" data-id="' + p.id + '">' +
-        '<span class="preset__swatch"><i style="background:' + (p.apply.container.bg || '#0b0b0c') + '"></i><i style="background:' + (p.apply.card.bg || '#2a2f38') + '"></i></span>' +
-        '<span><span class="preset__name">' + p.name + '</span>' +
-        '<span class="preset__desc">' + p.desc + '</span></span>' +
+    return '<div class="presets presets--banner">' + BANNER_PRESETS.map(function (p) {
+      return '<button class="ed-tpl is-' + p.theme + (state.preset === p.id ? ' is-sel' : '') +
+          '" data-act="preset" data-id="' + p.id + '" style="min-height:104px">' +
+        '<span class="tpl-hero">' +
+          '<span class="tpl-eyebrow">TRENDING</span>' +
+          '<span class="tpl-title">Your Wardrobe Base</span>' +
+          '<span class="tpl-textline"></span>' +
+          '<span class="tpl-pill">Explore</span>' +
+        '</span>' +
       '</button>';
-    }).join('') + '</div>'
+    }).join('') + '</div>';
   }
 
 
+  ED.BANNER_PRESETS = BANNER_PRESETS;
   ED.STRIP = STRIP;
   ED.itemsSection = itemsSection;
   ED.videoSection = videoSection;

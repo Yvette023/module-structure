@@ -50,7 +50,7 @@
   function defaults(structure) {
     var m4 = structure === 'm4' || !structure;
     var base = {
-      structure: structure || 'm4',
+      structure: structure || 'm5',
       unit: 'px',
       items: [],
       text: {
@@ -61,7 +61,7 @@
       },
       show: { title: true, subtitle: false, intro: true, button: true },
       layout: {
-        mode: MODES[structure || 'm4'].def,
+        mode: MODES[structure || 'm5'].def,
         columns: structure === 'm4' ? 3 : 2,
         count: 6,
         dir: 'v',
@@ -247,7 +247,7 @@
           subtitle: sl.eyebrow,
           intro: sl.lede,
           list1: sl.list1.map(function (it, i) {
-            return { img: imgs[i % imgs.length], icon: it.icon, title: it.title };
+            return { img: imgs[i % imgs.length], icon: it.icon, title: it.title, subtitle: it.subtitle || '' };
           })
         };
       });

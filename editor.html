@@ -9,20 +9,22 @@
 <link rel="stylesheet" href="assets/css/mod2.css">
 <link rel="stylesheet" href="assets/css/mod3.css">
 <link rel="stylesheet" href="assets/css/mod4.css">
-<link rel="stylesheet" href="assets/css/mod5.css?v=26">
-<link rel="stylesheet" href="assets/css/editor-shell.css?v=26">
-<link rel="stylesheet" href="assets/css/editor-canvas.css?v=26">
+<link rel="stylesheet" href="assets/css/mod5.css?v=20251215">
+<link rel="stylesheet" href="assets/css/editor-shell.css?v=20251215">
+<link rel="stylesheet" href="assets/css/editor-canvas.css?v=20251215">
 </head>
 <body class="ed">
 
 <!-- ================= 顶部工具条 ================= -->
 <header class="ed-top">
   <div class="ed-top__group">
-    <a class="ed-ibtn" href="index.html" title="返回" data-icon="arrow" style="--rot:180deg"></a>
-    <button class="ed-ibtn is-on" title="页面" data-icon="grid"></button>
-    <button class="ed-ibtn" title="组件" data-icon="cube"></button>
-    <button class="ed-ibtn" title="结构" data-icon="handshake"></button>
-    <button class="ed-ibtn" title="设置" data-icon="brush"></button>
+    <button class="ed-ibtn" id="siteMenuBtn" title="站点信息" aria-haspopup="true" aria-expanded="false" aria-controls="sitePop" data-icon="menu"></button>
+    <span class="ed-top__sep"></span>
+    <button class="ed-ibtn" id="libBtn" title="组件库" aria-controls="componentLib" aria-expanded="false" data-icon="components"></button>
+    <button class="ed-ibtn" title="页面" data-tool="页面" data-icon="layers"></button>
+    <button class="ed-ibtn" title="模块" data-tool="模块" data-icon="browser"></button>
+    <button class="ed-ibtn" title="站点结构" data-tool="站点结构" data-icon="sitemap"></button>
+    <button class="ed-ibtn" title="设置" data-tool="设置" data-icon="gear"></button>
   </div>
 
   <div class="ed-top__mid">
@@ -54,9 +56,173 @@
   </div>
 </header>
 
+<!-- ================= 站点信息面板 ================= -->
+<div class="ed-sitepop" id="sitePop" aria-hidden="true">
+  <div class="ed-sitepop__mask" data-site-close></div>
+  <div class="ed-sitepop__body">
+    <nav class="ed-sitemenu" aria-label="站点菜单">
+      <a class="ed-sitemenu__item" href="index.html" data-site-item="返回工作台">
+        <span class="ed-sitemenu__ic" data-icon="arrow" style="--rot:180deg"></span>
+        <span>返回工作台</span>
+      </a>
+      <button class="ed-sitemenu__item is-active" data-site-item="站点信息">
+        <span class="ed-sitemenu__ic" data-icon="monitor"></span>
+        <span>站点信息</span>
+        <span class="ed-sitemenu__chev" data-icon="chevronRight"></span>
+      </button>
+      <button class="ed-sitemenu__item" data-site-item="AI发布内容">
+        <span class="ed-sitemenu__ic" data-icon="pen"></span>
+        <span>AI发布内容</span>
+        <span class="ed-sitemenu__chev" data-icon="chevronRight"></span>
+      </button>
+      <button class="ed-sitemenu__item" data-site-item="操作习惯">
+        <span class="ed-sitemenu__ic" data-icon="sliders"></span>
+        <span>操作习惯</span>
+        <span class="ed-sitemenu__chev" data-icon="chevronRight"></span>
+      </button>
+      <button class="ed-sitemenu__item" data-site-item="操作记录">
+        <span class="ed-sitemenu__ic" data-icon="clock"></span>
+        <span>操作记录</span>
+        <span class="ed-sitemenu__chev" data-icon="chevronRight"></span>
+      </button>
+      <button class="ed-sitemenu__item" data-site-item="历史操作">
+        <span class="ed-sitemenu__ic" data-icon="history"></span>
+        <span>历史操作</span>
+        <span class="ed-sitemenu__chev" data-icon="chevronRight"></span>
+      </button>
+      <div class="ed-sitemenu__gap"></div>
+      <button class="ed-sitemenu__item is-disabled" disabled>
+        <span class="ed-sitemenu__ic" data-icon="undo"></span>
+        <span>撤销</span>
+        <span class="ed-kbd">⌘ + Z</span>
+      </button>
+      <button class="ed-sitemenu__item is-disabled" disabled>
+        <span class="ed-sitemenu__ic" data-icon="redo"></span>
+        <span>重做</span>
+        <span class="ed-kbd">⇧ + ⌘ + Z</span>
+      </button>
+    </nav>
+
+    <div class="ed-sitecard">
+      <div class="ed-sitecard__top">
+        <span class="ed-sitecard__name">我的站点37</span>
+        <span class="ed-vip"><span class="ed-vip__ic" data-icon="sparkle"></span>马会员</span>
+      </div>
+      <div class="ed-sitecard__url">
+        <span class="ed-sitecard__host">tgesgr.lifisher.com.cn</span>
+        <button class="ed-sitecard__set" id="siteSettingBtn">设置</button>
+      </div>
+      <div class="ed-sitecard__foot">由 <b>小渔夫</b> 设计并提供支持</div>
+      <button class="ed-copybtn" id="copySiteBtn">
+        <span class="ed-copybtn__ic" data-icon="copy"></span>
+        <span>复制到设计师账号</span>
+      </button>
+      <div class="ed-sitecard__state" id="siteCopyProgress" hidden>
+        <div class="ed-sitecard__prow">
+          <span class="ed-sitecard__spin"></span>
+          <span class="ed-sitecard__ptxt" id="siteCopyStep" aria-live="polite">正在校验站点信息…</span>
+          <b class="ed-sitecard__ppct" id="siteCopyPct">0%</b>
+        </div>
+        <div class="ed-sitecard__bar" id="siteCopyBarBox" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="复制进度"><i id="siteCopyBar"></i></div>
+      </div>
+      <div class="ed-sitecard__done" id="siteCopyDone" hidden>
+        <div class="ed-sitecard__donehead">
+          <span class="ed-sitecard__ok" data-icon="checkCircle"></span>
+          <b>复制完成</b>
+        </div>
+        <p class="ed-sitecard__donename" id="siteCopyDoneName"></p>
+        <div class="ed-sitecard__doneacts">
+          <button class="ed-sitecard__act" id="siteCopyView">查看副本</button>
+          <button class="ed-sitecard__act is-muted" id="siteCopyAgain">再次复制</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 画布 + 设置面板 ================= -->
 <main class="ed-main">
+  <!-- ================= 组件库（含页面筛选 + 模块列表） ================= -->
+  <aside class="ed-lib" id="componentLib" aria-label="组件库" hidden>
+    <div class="ed-lib__head">
+      <span class="ed-lib__title" id="libTitle">组件库<span class="ed-lib__info" data-icon="help" title="组件库：收藏、发布与模块组件"></span></span>
+      <div class="ed-lib__searchwrap" id="libSearchWrap">
+        <input class="ed-lib__searchinput" id="libSearchInput" placeholder="搜索组件分类" autocomplete="off">
+        <button class="ed-ibtn ed-lib__search" id="libSearchBtn" title="搜索组件" data-icon="search"></button>
+      </div>
+    </div>
+    <div class="ed-lib__pages" id="libPages">
+      <div class="ed-lib__pagerow" id="libPageRow" role="tablist" aria-label="页面筛选"></div>
+    </div>
+    <div class="ed-lib__body">
+      <div class="ed-lib__scroll" id="libScroll">
+        <button class="ed-lib__row ed-lib__view" data-lib-view="fav" data-label="我的收藏">
+          <span class="ed-lib__ic" data-icon="star"></span>
+          <span>我的收藏</span><b class="ed-lib__count">23</b>
+        </button>
+        <button class="ed-lib__row ed-lib__view" data-lib-view="pub" data-label="我的发布">
+          <span class="ed-lib__ic" data-icon="send"></span>
+          <span>我的发布</span><b class="ed-lib__count">7</b>
+        </button>
+        <div class="ed-lib__group">
+          <span>模块组件</span>
+          <div class="ed-lib__group-actions">
+            <button class="ed-lib__manage" id="manageCatsBtn" type="button" title="管理模块内容分类">
+              <span data-icon="gear"></span><span>管理</span>
+            </button>
+            <button class="ed-lib__gbtn" id="libGroupBtn" title="收起模块组件" data-icon="chevron"></button>
+          </div>
+        </div>
+        <div class="ed-lib__cats" id="libCats"></div>
+        <p class="ed-lib__empty" id="libEmpty" hidden>没有匹配的组件分类</p>
+      </div>
+
+      <!-- ================= 分类对应的模块列表 ================= -->
+      <aside class="ed-modlist" id="moduleList" aria-hidden="true" hidden>
+        <div class="ed-modlist__filters">
+          <label class="ed-mfilter">
+            <select id="mfilterTag" aria-label="标签">
+              <option value="">标签</option>
+              <option value="导航">导航</option>
+              <option value="内容">内容</option>
+              <option value="展示">展示</option>
+              <option value="转化">转化</option>
+            </select>
+            <span class="ed-mfilter__chev" data-icon="chevron"></span>
+          </label>
+          <label class="ed-mfilter">
+            <select id="mfilterTheme" aria-label="颜色">
+              <option value="">颜色</option>
+              <option value="light">浅色</option>
+              <option value="cream">米色</option>
+              <option value="dark">深色</option>
+            </select>
+            <span class="ed-mfilter__chev" data-icon="chevron"></span>
+          </label>
+          <label class="ed-mfilter">
+            <select id="mfilterSort" aria-label="排序">
+              <option value="default">默认排序</option>
+              <option value="new">最新</option>
+              <option value="hot">最热</option>
+            </select>
+            <span class="ed-mfilter__chev" data-icon="chevron"></span>
+          </label>
+        </div>
+        <div class="ed-modlist__body">
+          <button class="ed-modlist__sec" id="modSecBtn">
+            <span id="modSecTitle">模块组件</span>
+            <span class="ed-modlist__chev" data-icon="chevron"></span>
+          </button>
+          <div class="ed-modlist__cards" id="modCards"></div>
+        </div>
+        </aside>
+    </div>
+  </aside>
+
   <div class="ed-canvas">
+    <button class="ed-addbtn" id="addModuleBtn" title="添加模块" aria-haspopup="dialog">
+      <span class="ed-addbtn__ic" data-icon="plus"></span>
+    </button>
     <div class="ed-stage is-center" id="stage">
       <div id="canvas" style="width:100%"></div>
     </div>
@@ -73,6 +239,60 @@
     <div id="panel" style="display:flex;flex-direction:column;min-height:0;flex:1"></div>
   </aside>
 </main>
+
+<!-- ================= 添加模块弹窗 ================= -->
+<div class="ed-modal ed-addmod" id="addModModal" aria-hidden="true">
+  <div class="ed-modal__mask" data-addmod-close></div>
+  <div class="ed-addmod__card" role="dialog" aria-modal="true" aria-labelledby="addModTitle">
+    <header class="ed-addmod__head">
+      <b id="addModTitle">添加模块</b>
+      <label class="ed-addmod__search">
+        <span class="ed-addmod__searchic" data-icon="search"></span>
+        <input id="addModSearch" placeholder="搜索组件名称" autocomplete="off">
+      </label>
+    </header>
+    <div class="ed-addmod__pages" id="addModPages"></div>
+    <div class="ed-addmod__body">
+      <div class="ed-addmod__side">
+        <div class="ed-addmod__tabs">
+          <button class="ed-addmod__tab is-on" data-addmod-tab="lib">组件库 <b id="addModCount">12</b></button>
+          <button class="ed-addmod__tab" data-addmod-tab="fav">我的收藏 <b>3</b></button>
+        </div>
+        <div class="ed-addmod__filters">
+          <label class="ed-mfilter">
+            <select id="addModTag" aria-label="标签">
+              <option value="">标签</option>
+              <option value="导航">导航</option>
+              <option value="内容">内容</option>
+              <option value="展示">展示</option>
+              <option value="转化">转化</option>
+            </select>
+            <span class="ed-mfilter__chev" data-icon="chevron"></span>
+          </label>
+          <label class="ed-mfilter">
+            <select id="addModTheme" aria-label="颜色">
+              <option value="">颜色</option>
+              <option value="light">浅色</option>
+              <option value="cream">米色</option>
+              <option value="dark">深色</option>
+            </select>
+            <span class="ed-mfilter__chev" data-icon="chevron"></span>
+          </label>
+        </div>
+        <div class="ed-addmod__cats" id="addModCats"></div>
+      </div>
+      <div class="ed-addmod__main">
+        <button class="ed-modlist__sec" id="addModSecBtn">
+          <span>模块组件</span>
+          <span class="ed-modlist__chev" data-icon="chevron"></span>
+        </button>
+        <div class="ed-addmod__scroll" id="addModMain">
+          <p class="ed-addmod__empty">Analyze, optimize, and grow your<br>business with our LIFISHER analytics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- 主图弹层：图库 / 外链，详细设置收纳在这里，面板只留摘要 -->
 <div class="ed-modal" id="heroModal" aria-hidden="true">
@@ -97,14 +317,70 @@
 <button class="ed-fab" id="fabBtn">设置</button>
 <div class="ed-toast" id="toast"></div>
 
-<script src="assets/js/icons.js?v=26"></script>
-<script src="assets/js/data.js?v=26"></script>
-<script src="assets/js/editor-defs.js?v=26"></script>
-<script src="assets/js/editor-fields.js?v=26"></script>
-<script src="assets/js/editor-panels.js?v=26"></script>
-<script src="assets/js/editor-m1.js?v=26"></script>
-<script src="assets/js/editor-m5.js?v=26"></script>
-<script src="assets/js/editor-canvas.js?v=26"></script>
-<script src="assets/js/editor-core.js?v=26"></script>
+<!-- ================= 复制到设计师账号：确认 / 进度 / 完成 ================= -->
+<div class="ed-modal ed-modal--copy" id="copyModal" aria-hidden="true">
+  <div class="ed-modal__mask" data-copy-close></div>
+  <div class="ed-modal__card" role="dialog" aria-modal="true" aria-labelledby="copyModalTitle">
+    <header class="ed-modal__head">
+      <b id="copyModalTitle">确认窗口<span class="ed-copy__sub">复制到设计师账号</span></b>
+      <button class="ed-ibtn" id="copyCloseBtn" title="关闭" aria-label="关闭" style="font-size:17px;line-height:1">×</button>
+    </header>
+    <div class="ed-modal__body">
+      <section class="ed-copy__pane" id="copyConfirm">
+        <div class="ed-copy__sectitle">编辑信息</div>
+        <p class="ed-copy__tip">
+          <span class="ed-copy__tipic" data-icon="info"></span>
+          <span>确认将该站点复制到设计师账号下，复制后单独生成独立副本，不影响原站点数据</span>
+        </p>
+        <label class="ed-copy__field" id="copyNameField">
+          <span>模版站点名称</span>
+          <input class="finput" id="copyNameInput" maxlength="40" autocomplete="off" value="我的站点37 - 副本">
+          <em class="ed-copy__err" id="copyNameErr">请输入模版站点名称</em>
+        </label>
+      </section>
+
+    </div>
+    <footer class="ed-copy__foot" id="copyFoot">
+      <button class="ed-btn-ghost" id="copyCancelBtn">取消</button>
+      <button class="ed-btn-primary" id="copyOkBtn">确定</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ================= 管理模块内容分类 ================= -->
+<div class="ed-modal ed-catmanage" id="catManageModal" aria-hidden="true">
+  <div class="ed-modal__mask" data-catmanage-close></div>
+  <div class="ed-catmanage__card" role="dialog" aria-modal="true" aria-labelledby="catManageTitle">
+    <header class="ed-catmanage__head">
+      <div>
+        <b id="catManageTitle">管理模块内容分类</b>
+        <p>新增、删除、重命名、排序，并为每个模块关联其适用的应用页面</p>
+      </div>
+      <button class="ed-ibtn" type="button" data-catmanage-close title="关闭" aria-label="关闭" style="font-size:18px;line-height:1">×</button>
+    </header>
+    <div class="ed-catmanage__toolbar">
+      <button class="ed-btn-ghost" id="catAddBtn" type="button"><span data-icon="plus"></span>新增分类</button>
+      <span class="ed-catmanage__hint">拖动 ≡ 或使用 ↑↓ 调整顺序 · 名称可直接编辑</span>
+      <span class="ed-catmanage__count" id="catManageCount"></span>
+    </div>
+    <div class="ed-catmanage__list" id="catManageList"></div>
+    <footer class="ed-catmanage__foot">
+      <button class="ed-btn-ghost" id="catResetBtn" type="button">恢复默认</button>
+      <button class="ed-btn-primary" type="button" data-catmanage-close>完成</button>
+    </footer>
+  </div>
+</div>
+
+<script src="assets/js/icons.js?v=20251215"></script>
+<script src="assets/js/data.js?v=20251215"></script>
+<script src="assets/js/editor-defs.js?v=20251215"></script>
+<script src="assets/js/editor-fields.js?v=20251215"></script>
+<script src="assets/js/editor-panels.js?v=20251215"></script>
+<script src="assets/js/editor-m1.js?v=20251215"></script>
+<script src="assets/js/editor-m5.js?v=20251215"></script>
+<script src="assets/js/editor-canvas.js?v=20251215"></script>
+<script src="assets/js/editor-core.js?v=20251215"></script>
+<script src="assets/js/editor-site.js?v=20251215"></script>
+<script src="assets/js/editor-lib.js?v=20251215"></script>
 </body>
 </html>

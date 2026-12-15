@@ -228,9 +228,18 @@
     r.readAsDataURL(file);
   }
 
+  function templateCategoryCounts(templates) {
+    var counts = new Map();
+    templates.forEach(function (template) {
+      if (template.category) counts.set(template.category, (counts.get(template.category) || 0) + 1);
+    });
+    return counts;
+  }
+
   window.UI = {
     icon: icon,
     templates: allTemplates,
+    templateCategoryCounts: templateCategoryCounts,
     toast: toast,
     openModal: openModal,
     closeModal: closeModal,

@@ -90,7 +90,7 @@
     }
     copied = true;
     UI.closeModal('copyModal');
-    UI.toast('已复制「' + name + '」，工作流与 4 个模版已同步');
+    UI.toast('已复制「' + name + '」，工作流与 6 个模版已同步');
 
     var flow = document.getElementById('flowCopy');
     flow.classList.add('is-done');
@@ -101,7 +101,7 @@
     pre.classList.add('is-done');
     document.getElementById('preCopyIc').innerHTML = UI.icon('check');
     pre.querySelector('b').textContent = '已复制到「图文生成」：' + name;
-    pre.querySelector('p').textContent = '工作流、生成配置与 4 个提示词模版已继承。可继续调整图文布局与生成文案。';
+    pre.querySelector('p').textContent = '工作流、生成配置与 6 个提示词模版已继承。可继续调整图文布局与生成文案。';
     var preBtn = document.getElementById('preCopyBtn');
     preBtn.textContent = '去配置工作流';
     preBtn.onclick = function () { location.href = 'admin.html?view=workflow'; };

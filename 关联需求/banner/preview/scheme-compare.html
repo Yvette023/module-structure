@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>添加图片链接 · 交互方案对比</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef1f6; color: #2b3441; padding: 40px 24px 60px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .sub { color: #7b8494; font-size: 13px; margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; max-width: 1320px; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 10px 30px -18px rgba(16,24,40,.35), 0 1px 3px rgba(16,24,40,.05);
+    display: flex; flex-direction: column;
+  }
+  .card__head { padding: 16px 18px 12px; border-bottom: 1px solid #f0f2f6; }
+  .card__title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .badge {
+    display: inline-block; padding: 1px 7px; border-radius: 5px;
+    font-size: 10px; font-weight: 600; letter-spacing: .02em;
+  }
+  .badge--rec { background: #e8f7ee; color: #1f8a56; }
+  .badge--warn { background: #fff4e5; color: #b87503; }
+  .badge--no { background: #fdeeee; color: #c33b3b; }
+  .card__desc { margin-top: 6px; font-size: 12px; color: #7b8494; line-height: 1.6; }
+  .stage {
+    flex: 1; position: relative; min-height: 420px;
+    background: #f7f9fc; padding: 20px; display: flex;
+    flex-direction: column; justify-content: flex-end;
+  }
+  /* 模拟输入框 */
+  .mock-box {
+    border: 1px solid #dde4ef; border-radius: 12px; background: #fff; padding: 12px;
+    position: relative;
+  }
+  .mock-input {
+    min-height: 44px; color: #a9b1bf; font-size: 12.5px; padding: 4px 2px 8px;
+  }
+  .mock-tools { display: flex; align-items: center; gap: 8px; }
+  .mock-plus {
+    width: 27px; height: 27px; border-radius: 50%; border: 1px solid #e2e6ee;
+    display: grid; place-items: center; color: #5c6675; font-size: 15px; background: #fff;
+  }
+  .mock-pill {
+    height: 27px; padding: 0 10px; border-radius: 14px; border: 1px solid #e2e6ee;
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: #5c6675; background: #fff;
+  }
+  .mock-send {
+    margin-left: auto; width: 27px; height: 27px; border-radius: 50%;
+    background: #b9c6dc; color: #fff; display: grid; place-items: center; font-size: 12px;
+  }
+  /* A：悬浮菜单 */
+  .pop {
+    position: absolute; left: 0; bottom: calc(100% + 8px); width: 244px;
+    background: #fff; border: 1px solid #e3e8f0; border-radius: 12px;
+    box-shadow: 0 18px 40px -18px rgba(16,24,40,.38); overflow: hidden;
+  }
+  .pop__item { display: flex; align-items: center; gap: 9px; padding: 9px 11px; }
+  .pop__item + .pop__item { border-top: 1px solid #f5f7fa; }
+  .pop__ic {
+    width: 28px; height: 28px; border-radius: 7px; background: #f2f5fb;
+    display: grid; place-items: center; color: #5b7ba8; font-size: 13px; flex: none;
+  }
+  .pop__ic--on { background: #e8efff; color: #2b5fd9; }
+  .pop__tx b { display: block; font-size: 12px; font-weight: 500; }
+  .pop__tx i { display: block; font-size: 10.5px; color: #9aa3b2; font-style: normal; margin-top: 1px; }
+  .pop--link { width: 244px; }
+  .pop__head { display: flex; align-items: center; gap: 5px; padding: 10px 11px 6px; font-size: 12px; font-weight: 600; }
+  .pop__back { width: 20px; height: 20px; display: grid; place-items: center; color: #6b7480; font-size: 12px; }
+  .pop__inp {
+    margin: 0 11px; height: 30px; border: 1px solid #e2e6ee; border-radius: 7px;
+    background: #fbfbfc; font-size: 11px; color: #4a5260; display: flex; align-items: center;
+    padding: 0 9px; overflow: hidden; white-space: nowrap;
+  }
+  .pop__hint { padding: 6px 11px 0; font-size: 10.5px; }
+  .pop__hint--ok { color: #2f9e6e; }
+  .pop__hint--no { color: #d9534f; }
+  .pop__acts { display: flex; justify-content: flex-end; gap: 6px; padding: 9px 11px 11px; }
+  .pop__btn {
+    height: 26px; padding: 0 11px; border-radius: 6px; border: 1px solid #e2e6ee;
+    background: #fff; font-size: 11.5px; color: #4a5260; display: inline-flex; align-items: center;
+  }
+  .pop__btn--pri { border-color: #cfdcff; background: #eef3ff; color: #2b5fd9; }
+  /* B：居中弹窗 */
+  .modal-mask {
+    position: absolute; inset: 0; background: rgba(17,24,39,.42);
+    display: grid; place-items: center; border-radius: 14px;
+  }
+  .modal {
+    width: 300px; background: #fff; border-radius: 14px; padding: 16px;
+    box-shadow: 0 24px 50px -20px rgba(16,24,40,.5);
+  }
+  .modal__title { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+  .modal__field { height: 34px; border: 1px solid #e2e6ee; border-radius: 8px; background: #fbfbfc;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #4a5260; }
+  .modal__hint { font-size: 11px; color: #9aa3b2; margin-top: 8px; line-height: 1.6; }
+  .modal__acts { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .modal__btn { height: 30px; padding: 0 14px; border-radius: 7px; border: 1px solid #e2e6ee;
+    background: #fff; font-size: 12px; color: #4a5260; display: inline-flex; align-items: center; }
+  .modal__btn--pri { background: #2b5fd9; border-color: #2b5fd9; color: #fff; }
+  /* C：直接变输入框 */
+  .inline-link {
+    border: 1px solid #b9cdf7; border-radius: 8px; background: #f8fbff;
+    padding: 8px 10px; font-size: 11.5px; color: #4a5260; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .inline-link__tag {
+    background: #e8efff; color: #2b5fd9; border-radius: 4px; padding: 1px 5px; font-size: 10px; flex: none;
+  }
+  .inline-link__url { color: #7b8494; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .inline-note { font-size: 11px; color: #b87503; background: #fff8ec; border-radius: 6px;
+    padding: 6px 8px; margin-top: 8px; line-height: 1.5; }
+  /* 结论条 */
+  .card__foot { padding: 12px 16px; border-top: 1px solid #f0f2f6; font-size: 11.5px; line-height: 1.7; }
+  .card__foot b { font-weight: 600; }
+  .pro { color: #1f8a56; }
+  .con { color: #c33b3b; }
+</style>
+</head>
+<body>
+  <h1>添加图片链接 · 三种交互方案对比</h1>
+  <p class="sub">场景：装修端小鱼AI 输入框点击「+」，要支持上传本地图 / 粘贴图片链接</p>
+
+  <div class="grid">
+
+    <!-- 方案 A -->
+    <div class="card">
+      <div class="card__head">
+        <div class="card__title">方案 A · 悬浮菜单 + 二级输入 <span class="badge badge--rec">推荐 · 已实现</span></div>
+        <div class="card__desc">点「+」向上弹小菜单，选「粘贴图片链接」后原位展开输入框，实时校验链接可用性。</div>
+      </div>
+      <div class="stage">
+        <div class="mock-box">
+          <div class="mock-input">请输入要求，例如：生成一张耳机新品 banner</div>
+          <div class="mock-tools">
+            <span class="mock-plus">+</span>
+            <span class="mock-pill">🖼 banner生成</span>
+            <span class="mock-send">↑</span>
+          </div>
+          <div class="pop pop--link">
+            <div class="pop__head"><span class="pop__back">‹</span>粘贴图片链接</div>
+            <div class="pop__inp">https://img.alicdn.com/xxx.jpg</div>
+            <div class="pop__hint pop__hint--ok">链接可用 · 1600×900</div>
+            <div class="pop__acts">
+              <span class="pop__btn">取消</span>
+              <span class="pop__btn pop__btn--pri">添加</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card__foot">
+        <span class="pro">✓ 不打断对话流</span><br>
+        <span class="pro">✓ 先校验后添加，死链不会进合成</span><br>
+        <span class="pro">✓ 可扩展（后续加「从画布选」「素材库」）</span>
+      </div>
+    </div>
+
+    <!-- 方案 B -->
+    <div class="card">
+      <div class="card__head">
+        <div class="card__title">方案 B · 居中弹窗（Modal） <span class="badge badge--no">不推荐</span></div>
+        <div class="card__desc">点「+」打开居中弹窗，内部用 Tab 切「本地上传 / 链接」。</div>
+      </div>
+      <div class="stage">
+        <div class="mock-box" style="opacity:.5">
+          <div class="mock-input">请输入要求，例如：生成一张耳机新品 banner</div>
+          <div class="mock-tools">
+            <span class="mock-plus">+</span>
+            <span class="mock-pill">🖼 banner生成</span>
+            <span class="mock-send">↑</span>
+          </div>
+        </div>
+        <div class="modal-mask">
+          <div class="modal">
+            <div class="modal__title">添加参考图</div>
+            <div style="display:flex;gap:14px;font-size:12px;margin-bottom:12px;border-bottom:1px solid #f0f2f6;padding-bottom:8px">
+              <span style="color:#9aa3b2">本地上传</span>
+              <span style="color:#2b5fd9;font-weight:600">图片链接</span>
+            </div>
+            <div class="modal__field">https://img.alicdn.com/xxx.jpg</div>
+            <div class="modal__hint">支持 jpg / png / webp 格式的公开图片直链</div>
+            <div class="modal__acts">
+              <span class="modal__btn">取消</span>
+              <span class="modal__btn modal__btn--pri">添加</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card__foot">
+        <span class="con">✗ 遮住画布，看不到效果</span><br>
+        <span class="con">✗ 打断对话流，像后台表单</span><br>
+        <span class="pro">✓ 空间大，适合复杂配置</span>
+      </div>
+    </div>
+
+    <!-- 方案 C -->
+    <div class="card">
+      <div class="card__head">
+        <div class="card__title">方案 C · 点「+」直接变输入框 <span class="badge badge--warn">不推荐</span></div>
+        <div class="card__desc">点「+」后输入框切换成「链接输入模式」，填完再切回。</div>
+      </div>
+      <div class="stage">
+        <div class="mock-box">
+          <div class="inline-link">
+            <span class="inline-link__tag">链接</span>
+            <span class="inline-link__url">https://img.alicdn.com/xxx.jpg</span>
+          </div>
+          <div class="mock-input" style="min-height:32px">确认后按 Enter 添加为参考图</div>
+          <div class="mock-tools">
+            <span class="mock-plus" style="background:#e8efff;color:#2b5fd9;border-color:#cfdcff">+</span>
+            <span class="mock-pill">🖼 banner生成</span>
+            <span class="mock-send">↑</span>
+          </div>
+          <div class="inline-note">当前处于「链接输入模式」，无法同时输入创作要求</div>
+        </div>
+      </div>
+      <div class="card__foot">
+        <span class="pro">✓ 少点一次</span><br>
+        <span class="con">✗ 破坏输入框语义，用户困惑</span><br>
+        <span class="con">✗ 模式切换易误操作，无法并行打字</span>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

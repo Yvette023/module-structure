@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>装修 · 小鱼AI · banner生成</title>
 <link rel="stylesheet" href="assets/css/base.css?v=20261123c">
-<link rel="stylesheet" href="assets/css/editor.css?v=20261123c">
+<link rel="stylesheet" href="assets/css/editor.css?v=20261211-categories">
 </head>
 <body class="ed-ai">
 
 <!-- ================= 画布顶栏 ================= -->
 <header class="canvas-top">
   <div class="canvas-top__left">
-    <a class="back-wf" id="backWf" href="admin.html?view=workflow" title="返回工作流编排">
+    <a class="back-wf" id="backWf" href="admin.html?view=workflow&rev=20261211-categories" title="返回工作流编排">
       <span data-ic="back"></span><span class="back-wf__txt">工作流</span>
     </a>
     <span class="canvas-div"></span>
@@ -62,6 +62,14 @@
       <div class="hero-wrap is-selected" id="heroWrap" title="当前选中：轮播图">
         <div class="hero-slides" id="heroSlides"></div>
         <span class="sel-tag">轮播图</span>
+        <details class="hero-overlay-settings" id="heroOverlaySettings" hidden>
+          <summary>蒙层</summary>
+          <label for="heroOverlayOpacity">
+            <span>黑色蒙层</span>
+            <output id="heroOverlayValue" for="heroOverlayOpacity">40%</output>
+            <input type="range" id="heroOverlayOpacity" min="0" max="80" step="1" value="40">
+          </label>
+        </details>
         <div class="hero-dots" id="heroDots"></div>
         <button class="hero-nav hero-nav--prev" id="heroPrev" aria-label="上一张">‹</button>
         <button class="hero-nav hero-nav--next" id="heroNext" aria-label="下一张">›</button>
@@ -121,6 +129,31 @@
         <div class="input-tools">
           <div class="input-tools__left">
             <button class="tool-circle" id="attachBtn" title="添加参考图（走图生图 id:6）"><span data-ic="plus"></span></button>
+            <!-- 添加参考图：悬浮菜单（不上遮罩、不打断对话） -->
+            <div class="attach-pop" id="attachPop" aria-hidden="true">
+              <div class="attach-pop__pane is-active" data-apane="menu">
+                <button class="attach-pop__item" id="apLocal">
+                  <span class="attach-pop__ic"><span data-ic="arrowUp"></span></span>
+                  <span class="attach-pop__tx"><b>上传本地图片</b><i>jpg / png / webp，最多 3 张</i></span>
+                </button>
+                <button class="attach-pop__item" id="apLink">
+                  <span class="attach-pop__ic"><span data-ic="link"></span></span>
+                  <span class="attach-pop__tx"><b>粘贴图片链接</b><i>支持公开可访问的图片直链</i></span>
+                </button>
+              </div>
+              <div class="attach-pop__pane" data-apane="link">
+                <div class="attach-pop__head">
+                  <button class="attach-pop__back" id="apBack" aria-label="返回"><span data-ic="chevronLeft"></span></button>
+                  <span>粘贴图片链接</span>
+                </div>
+                <input class="attach-pop__input" id="apUrl" type="url" placeholder="https://example.com/pic.jpg" spellcheck="false">
+                <div class="attach-pop__hint" id="apHint">粘贴后自动校验，加载成功才可添加</div>
+                <div class="attach-pop__acts">
+                  <button class="attach-pop__btn" id="apCancel">取消</button>
+                  <button class="attach-pop__btn attach-pop__btn--pri" id="apAdd" disabled>添加</button>
+                </div>
+              </div>
+            </div>
             <button class="tool-pill" id="genBtn"><span data-ic="image"></span>banner生成</button>
             <button class="tool-circle" id="settingsBtn" title="生成配置"><span data-ic="sliders"></span></button>
           </div>
@@ -188,12 +221,7 @@
     <span class="tpl-pop__title">提示词模版</span>
     <button class="iconbtn" id="tplClose" aria-label="关闭"><span data-ic="close"></span></button>
   </div>
-  <div class="tpl-pop__tabs" role="tablist">
-    <button class="tpl-pop__tab is-active" data-cat="all">全部</button>
-    <button class="tpl-pop__tab" data-cat="banner模块">Banner</button>
-    <button class="tpl-pop__tab" data-cat="产品图">产品图</button>
-    <button class="tpl-pop__tab" data-cat="封面图">封面图</button>
-  </div>
+  <div class="tpl-pop__tabs" id="tplCategoryTabs" role="group" aria-label="提示词分类"></div>
   <div class="tpl-pop__list" id="tplList"></div>
 </div>
 
@@ -219,23 +247,6 @@
         <label class="field__label" for="apiKey">API Key</label>
         <input class="inp" id="apiKey" type="password" placeholder="Bearer Token">
         <span class="field__hint">只保存在本地浏览器，不会上传。</span>
-      </div>
-      <div class="field">
-        <span class="field__label">出图方式</span>
-        <div class="api-modes" id="apiModes">
-          <label class="api-mode">
-            <input type="radio" name="apiMode" value="compose" checked>
-            <span class="api-mode__body"><b>AI 底图 + 本地排版</b><em>文字用工作流布局精确排入，最稳</em></span>
-          </label>
-          <label class="api-mode">
-            <input type="radio" name="apiMode" value="full">
-            <span class="api-mode__body"><b>AI 整图生成</b><em>文字也交给模型画，风格更野</em></span>
-          </label>
-        </div>
-        <label class="api-check">
-          <input type="checkbox" id="apiExtend">
-          <span><b>开启提示词智能改写</b><em>模型会二次扩写提示词，出图更丰富，但耗时约 40s（关闭约 4-15s）</em></span>
-        </label>
       </div>
     </div>
     <footer class="modal__foot">
@@ -292,10 +303,10 @@
 </div>
 
 <script src="assets/js/img-data.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/ui.js"></script>
+<script src="assets/js/data.js?v=20261214-banner-templates"></script>
+<script src="assets/js/store.js?v=20261214-banner-templates"></script>
+<script src="assets/js/ui.js?v=20261211-categories"></script>
 <script src="assets/js/render.js"></script>
-<script src="assets/js/editor.js?v=20261123c"></script>
+<script src="assets/js/editor.js?v=20261214-template-layout"></script>
 </body>
 </html>

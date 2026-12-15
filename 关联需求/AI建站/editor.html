@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>页面内容编辑 · 小鱼AI智能建站</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body class="editor-body">
+
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4L16.5 3.5Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.8l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5L12 3.8Z"/><path d="M18.6 14.9l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z"/></symbol>
+</svg>
+
+<header class="editor-top">
+  <div class="editor-top__inner">
+    <div class="editor-top__left">
+      <a class="back-link" href="index.html" title="返回建站页">
+        <svg class="icon icon--18" aria-hidden="true"><use href="#i-arrow-left"></use></svg>
+        <span>返回建站</span>
+      </a>
+      <span class="editor-top__sep"></span>
+      <span class="editor-top__crumb">页面内容</span>
+    </div>
+
+    <div class="editor-brand">
+      <span class="editor-brand__mark" aria-hidden="true"></span>
+      <span>小鱼AI智能建站</span>
+    </div>
+
+    <div class="editor-top__actions">
+      <button class="editor-btn editor-btn--primary" id="publishBtn" type="button">发布页面</button>
+    </div>
+  </div>
+</header>
+
+<main class="editor-page">
+  <section class="editor-intro" aria-labelledby="editorTitle">
+    <div class="editor-intro__copy">
+      <h1 id="editorTitle">完善你的网站内容</h1>
+      <p>按模块补充标题、简介与图片；每张图片都可单独配置标题、副标题与简介。</p>
+    </div>
+
+    <div class="editor-intro__tools">
+      <div class="editor-intro__main">
+        <div class="detail-control" role="group" aria-label="详情模版与 AI 润色">
+          <label class="template-select">
+            <span class="sr-only">详情模版</span>
+            <select id="detailTemplate" aria-label="选择详情模版">
+              <option value="tpl1">详情模版1</option>
+              <option value="tpl2">详情模版2</option>
+              <option value="tpl3">详情模版3</option>
+            </select>
+            <svg class="icon icon--14" aria-hidden="true"><use href="#i-chevron"></use></svg>
+          </label>
+
+          <span class="detail-control__divider" aria-hidden="true"></span>
+
+          <button class="ai-polish-action" id="aiPolishBtn" type="button" aria-label="AI润色模块内容" title="AI润色模块内容">
+            <svg class="icon icon--14" aria-hidden="true"><use href="#i-spark"></use></svg>
+            <span data-ai-label>AI润色</span>
+          </button>
+        </div>
+
+        <span class="global-history" id="globalHistory" hidden>
+          <button class="polish-link" id="undoAll" type="button" disabled>撤回</button>
+          <span class="polish-divider" aria-hidden="true"></span>
+          <button class="polish-link" id="redoAll" type="button" disabled>恢复</button>
+        </span>
+      </div>
+
+      <button class="convert-detail-btn" id="convertDetailBtn" type="button" title="转换为详情模块">转为详情</button>
+    </div>
+  </section>
+
+  <section class="module-list" id="moduleList" aria-label="页面模块"></section>
+</main>
+
+<dialog class="copy-dialog" id="copyDialog" aria-labelledby="copyDialogTitle">
+  <div class="copy-dialog__head">
+    <div>
+      <h2 id="copyDialogTitle">编辑更多</h2>
+      <p id="copyDialogMeta">轮播图 · 共 3 张图片</p>
+    </div>
+    <button class="copy-dialog__close" type="button" data-close-copy aria-label="关闭">
+      <svg class="icon icon--18" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+
+  <div class="copy-dialog__body">
+    <div class="copy-dialog__preview">
+      <img id="copyImage" alt="">
+    </div>
+
+    <div class="copy-dialog__fields">
+      <label class="field">
+        <span>图片标题</span>
+        <input id="copyTitle" type="text" placeholder="请输入图片标题">
+      </label>
+      <label class="field">
+        <span>图片副标题</span>
+        <input id="copySubtitle" type="text" placeholder="请输入图片副标题">
+      </label>
+      <label class="field">
+        <span>图片简介</span>
+        <textarea id="copyIntro" placeholder="请输入图片简介"></textarea>
+      </label>
+    </div>
+  </div>
+
+  <div class="copy-dialog__gallery">
+    <span class="copy-dialog__gallery-label">图片列表</span>
+    <div class="copy-dialog__thumbs" id="copyThumbs"></div>
+  </div>
+
+  <div class="copy-dialog__foot">
+    <span class="copy-dialog__hint">点击缩略图切换编辑 · 右上角 × 删除 · + 上传更多</span>
+    <button class="editor-btn editor-btn--primary" type="button" data-close-copy>完成</button>
+  </div>
+</dialog>
+
+<input type="file" id="moduleImageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="editor.js" defer></script>
+</body>
+</html>

@@ -34,7 +34,7 @@
 
   <div class="topbar__right">
     <span class="pub-state" id="pubState">v1 · 已发布</span>
-    <a class="topbar__preview" href="editor-ai.html?from=admin">装修端预览 <span data-ic="arrowUpRight"></span></a>
+    <a class="topbar__preview" href="editor-ai.html?from=admin&amp;rev=20261211-categories">装修端预览 <span data-ic="arrowUpRight"></span></a>
     <button class="btn" id="saveBtn">保存草稿</button>
     <button class="btn btn--primary" id="publishBtn">发布</button>
   </div>
@@ -127,23 +127,9 @@
                   <div class="mini-table__row"><input class="inp inp--xs" value="标题" readonly><select class="sel sel--xs"><option>标题</option></select><button class="row-del" aria-label="删除"><span data-ic="trash"></span></button></div>
                   <div class="mini-table__row"><input class="inp inp--xs" value="副标题" readonly><select class="sel sel--xs"><option>副标题</option></select><button class="row-del" aria-label="删除"><span data-ic="trash"></span></button></div>
                   <div class="mini-table__row"><input class="inp inp--xs" value="标签" readonly><select class="sel sel--xs"><option>标签</option></select><button class="row-del" aria-label="删除"><span data-ic="trash"></span></button></div>
+                  <div class="mini-table__row"><input class="inp inp--xs" value="简介" readonly><select class="sel sel--xs"><option>简介</option></select><button class="row-del" aria-label="删除"><span data-ic="trash"></span></button></div>
                 </div>
                 <button class="link-add"><span data-ic="plus"></span>添加字段</button>
-              </div>
-            </div>
-
-            <div class="nsec" id="copySection">
-              <div class="nsec__head"><span class="nsec__chev" data-ic="chevronDown"></span>输出设置</div>
-              <div class="nsec__body">
-                <div class="pair-fields">
-                  <div class="pair">
-                    <span>生成文案 <span class="tag tag--new">新增</span></span>
-                    <select class="sel sel--xs copy-sel" id="copySel" aria-label="生成文案">
-                      <option value="1">生成文案（图片 + 文案）</option>
-                      <option value="0">不生成文案（仅图片）</option>
-                    </select>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -257,7 +243,7 @@
               <div class="nsec__body"><select class="sel sel--sm" id="imageModel6" aria-label="图像模型"></select></div>
             </div>
             <div class="nsec">
-              <div class="nsec__head"><span class="nsec__chev" data-ic="chevronDown"></span>提示词 <span class="nsec__link">与 id:8 一致</span></div>
+              <div class="nsec__head"><span class="nsec__chev" data-ic="chevronDown"></span>提示词 <span class="nsec__link">引用字段</span></div>
               <div class="nsec__body">
                 <textarea class="prompt-edit prompt-edit--sm" id="imgPrompt6" rows="4" spellcheck="false" aria-label="id:6 图像生成提示词"></textarea>
               </div>
@@ -337,10 +323,7 @@
   </div>
 
   <div class="tpl-subbar">
-    <div class="tpl-tabs" role="tablist">
-      <button class="tpl-tab is-active" data-cat="all">全部<span id="countAll">4</span></button>
-      <button class="tpl-tab" data-cat="banner模块">banner模块<span id="countBanner">4</span></button>
-    </div>
+    <div class="tpl-tabs" id="tplCategoryTabs" role="group" aria-label="提示词分类"></div>
     <div class="tpl-subbar__right">
       <button class="btn" id="tplCategoryMgr"><span data-ic="folder"></span>分类管理</button>
       <button class="btn btn--primary" id="tplNew">新增</button>
@@ -391,7 +374,7 @@
               <span class="upload__plus" data-ic="plus"></span>
             </label>
           </div>
-          <p class="tf-hint">封面会自动加入参考素材；单张小于10MB，支持JPG/JPEG/PNG/WEBP，最多5张，点击可放大</p>
+          <p class="tf-hint">仅此处添加的图片会用于生图，按顺序取用。最多5张，单张小于10MB，点击可放大。</p>
         </div>
       </div>
       <div class="tf-row">
@@ -405,7 +388,7 @@
         <div class="tf-control"><input class="inp" id="tfWeight" type="number" value="100" min="0" max="100"></div>
       </div>
       <div class="tf-row">
-        <label class="tf-label">提示词分类</label>
+        <label class="tf-label" for="tfCategory">提示词分类</label>
         <div class="tf-control">
           <select class="sel" id="tfCategory">
             <option value="">请选择</option>
@@ -418,7 +401,7 @@
       <div class="tf-row">
         <label class="tf-label"><i>*</i>提示词</label>
         <div class="tf-control">
-          <textarea class="txt" id="tfPrompt" rows="7" placeholder="用【{产品}】代表用户的产品，例如：在暖棕影棚的错落展台上，陈列【{产品}】"></textarea>
+          <textarea class="txt" id="tfPrompt" rows="7" placeholder="给未上传产品图的用户一个示例，例如：以皮革手提包为主体，制作一张官网首屏产品摄影图。"></textarea>
           <p class="tf-hint">用户选择模版后，这句话会自动填进输入框，<b>【{产品}】</b>会被选中等待用户替换；只写"在哪、怎么展示"，不要写具体产品。</p>
           <div class="tf-prompt-foot">
             <button type="button" class="tf-link"><span data-ic="plus"></span>添加组件</button>
@@ -429,7 +412,7 @@
       <div class="tf-row">
         <label class="tf-label">风格提示词 <span class="tag tag--new">新增</span></label>
         <div class="tf-control">
-          <textarea class="txt" id="tfStyle" rows="5" placeholder="描述该模版的画面风格、场景与视觉质感，例如：深色科技产品广告，霓虹光带……"></textarea>
+          <textarea class="txt" id="tfStyle" rows="5" placeholder="描述模版的环境、材质、色调和光线。主体位置由「图文布局」控制。"></textarea>
           <p class="tf-hint">用于图像生成，随模版带入工作流 id:6 / id:8 的提示词；不会展示在装修端小鱼AI。</p>
         </div>
       </div>
@@ -453,9 +436,9 @@
 </div>
 
 <script src="assets/js/img-data.js"></script>
-<script src="assets/js/data.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/ui.js"></script>
-<script src="assets/js/admin.js"></script>
+<script src="assets/js/data.js?v=20261214-banner-templates"></script>
+<script src="assets/js/store.js?v=20261214-banner-templates"></script>
+<script src="assets/js/ui.js?v=20261211-categories"></script>
+<script src="assets/js/admin.js?v=20261214-banner-templates"></script>
 </body>
 </html>

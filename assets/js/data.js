@@ -131,12 +131,12 @@
           title: 'Designed for the way you actually live',
           lede: 'Modular seating that grows with your home — deep seats, solid oak and covers you can swap in minutes.',
           list1: [
-            { icon: 'truck',    title: 'Free Delivery' },
-            { icon: 'cube',     title: 'Solid Oak' },
-            { icon: 'shield',   title: '5-Year Warranty' },
-            { icon: 'layers',   title: 'Modular Design' },
-            { icon: 'refresh',  title: 'Swap Covers' },
-            { icon: 'leaf',     title: 'Low-VOC Finish' }
+            { icon: 'truck',    title: 'Free Delivery', subtitle: '到门安装，5–10 天送达' },
+            { icon: 'cube',     title: 'Solid Oak', subtitle: '欧洲橡木，手工打磨' },
+            { icon: 'shield',   title: '5-Year Warranty', subtitle: '框架、接缝全包' },
+            { icon: 'layers',   title: 'Modular Design', subtitle: '随时扩展座位' },
+            { icon: 'refresh',  title: 'Swap Covers', subtitle: '换布不换架' },
+            { icon: 'leaf',     title: 'Low-VOC Finish', subtitle: '水性漆，母婴安全' }
           ]
         },
         {
@@ -145,12 +145,12 @@
           title: 'Quiet mornings start here',
           lede: 'Storage beds and slim bedside modules engineered for calm, dust-free rooms that stay tidy for years.',
           list1: [
-            { icon: 'bed',      title: 'Storage Beds' },
-            { icon: 'leaf',     title: 'Low-VOC' },
-            { icon: 'shield',   title: '10-Year Warranty' },
-            { icon: 'pen',      title: 'In-House Design' },
-            { icon: 'sun',      title: 'Daylight Tones' },
-            { icon: 'truck',    title: 'Neutral Delivery' }
+            { icon: 'bed',      title: 'Storage Beds', subtitle: '抽屉软合，防尘' },
+            { icon: 'leaf',     title: 'Low-VOC', subtitle: '婴幼儿房可用' },
+            { icon: 'shield',   title: '10-Year Warranty', subtitle: '十年结构质保' },
+            { icon: 'pen',      title: 'In-House Design', subtitle: '自有设计团队' },
+            { icon: 'sun',      title: 'Daylight Tones', subtitle: '晨光下更柔和' },
+            { icon: 'truck',    title: 'Neutral Delivery', subtitle: '全程碳中和服务' }
           ]
         },
         {
@@ -159,12 +159,12 @@
           title: 'Tables that bring everyone together',
           lede: 'Extending tops that seat four to twelve, built to host the long dinners worth remembering.',
           list1: [
-            { icon: 'dining',   title: 'Extending Tops' },
-            { icon: 'cube',     title: 'Kiln-Dried Oak' },
-            { icon: 'grid',     title: 'Circular Materials' },
-            { icon: 'handshake',title: 'Craftsman Made' },
-            { icon: 'refresh',  title: '30-Day Trial' },
-            { icon: 'sparkle',  title: 'Easy Care' }
+            { icon: 'dining',   title: 'Extending Tops', subtitle: '四到十二座一拉即变' },
+            { icon: 'cube',     title: 'Kiln-Dried Oak', subtitle: '含水率 8% 稳定' },
+            { icon: 'grid',     title: 'Circular Materials', subtitle: '78% 再生材料' },
+            { icon: 'handshake',title: 'Craftsman Made', subtitle: '工厂手工打造' },
+            { icon: 'refresh',  title: '30-Day Trial', subtitle: '30 天免费试住' },
+            { icon: 'sparkle',  title: 'Easy Care', subtitle: '每年一次养护' }
           ]
         },
         {
@@ -173,12 +173,12 @@
           title: 'Workspaces that disappear after hours',
           lede: 'Cable-managed desks and slim shelving that keep the workday tidy — and the evenings free.',
           list1: [
-            { icon: 'desk',     title: 'Cable-Managed' },
-            { icon: 'pen',      title: 'In-House Design' },
-            { icon: 'shield',   title: '5-Year Warranty' },
-            { icon: 'leaf',     title: 'Low-VOC Finish' },
-            { icon: 'truck',    title: 'White-Glove' },
-            { icon: 'refresh',  title: '30-Day Trial' }
+            { icon: 'desk',     title: 'Cable-Managed', subtitle: '线缆全隐藏' },
+            { icon: 'pen',      title: 'In-House Design', subtitle: '自有设计团队' },
+            { icon: 'shield',   title: '5-Year Warranty', subtitle: '框架、接缝全包' },
+            { icon: 'leaf',     title: 'Low-VOC Finish', subtitle: '水性漆，母婴安全' },
+            { icon: 'truck',    title: 'White-Glove', subtitle: '白手套送货' },
+            { icon: 'refresh',  title: '30-Day Trial', subtitle: '30 天免费试住' }
           ]
         }
       ]

@@ -40,250 +40,137 @@
       full: '左图右文',
       select: '左图右文',
       isDefault: true,
-      desc: '图片在左、文案在右，阅读动线自然，适合品牌故事与新品首发。'
+      align: 'right',
+      copyBox: [54,0,46,100],
+      composition: '主体位于左半部，约占全宽 34%–44%，位于横向 6%–50%；右侧 46% 为低细节背景。',
+      desc: '主体与低细节文案区按所选方向排布。'
     },
     {
       id: 'right-img',
       name: '右图左文',
       full: '右图左文',
       select: '右图左文',
-      desc: '先文后图，强钩子开场，适合促销活动与利益点前置。'
+      align: 'left',
+      copyBox: [0,0,46,100],
+      composition: '主体位于右半部，约占全宽 34%–44%，位于横向 50%–94%；左侧 46% 为低细节背景。',
+      desc: '主体与低细节文案区按所选方向排布。'
     },
     {
       id: 'top-img',
       name: '上图下文',
       full: '上图下文',
       select: '上图下文',
-      desc: '大图开场、文案托底，适合商品展示与系列合集。'
+      align: 'bottom',
+      copyBox: [0,56,100,44],
+      composition: '主体位于上半部，约占全高 34%–44%，位于纵向 6%–50%；下方 44% 为低细节背景。',
+      desc: '主体与低细节文案区按所选方向排布。'
     },
     {
       id: 'bottom-img',
       name: '下图上文',
       full: '下图上文',
       select: '下图上文',
-      desc: '文案先行、图片收尾，适合卖点说明与材质解读。'
+      align: 'top',
+      copyBox: [0,0,100,44],
+      composition: '主体位于下半部，约占全高 34%–44%，位于纵向 50%–94%；上方 44% 为低细节背景。',
+      desc: '主体与低细节文案区按所选方向排布。'
     },
     {
       id: 'center',
       name: '文字居中',
       full: '文字居中',
       select: '文字居中',
-      desc: '整图铺底 + 居中大字，视觉冲击最强，适合主推爆款。'
+      align: 'center',
+      copyBox: [22,31,56,38],
+      composition: '中央横向 22%–78%、纵向 31%–69% 为低细节背景；主体放于侧翼，窄主体宽约 16%–22%；宽主体可置于下缘，高约 23%–27%。',
+      desc: '主体与低细节文案区按所选方向排布。'
     }
   ];
 
-  /* =========================================================
-     三个提示词模版（对应三张参考图）
-     stylePrompt：风格提示词，只用于图像生成，不在小鱼AI 前台展示
-     prompt：结构提示词，描述排版与画面关系
-     ========================================================= */
+  /* 参考图提供场景，公开提示词提供无上传图时的示例主体。 */
   var TEMPLATES = [
     {
-      id: 'tpl-1',
-      name: '高端家居',
-      sub: 'banner模块',
-      desc: '暖调空间铺满画面，居中细体大字，适合家居与生活美学品牌。',
-      layout: 'center',
-      copy: true,
-      theme: 'light',
-      photo: 'assets/img/tpl-misirui.jpg',
-      refKey: 'tpl_misirui',
-      refSubject: '客厅家具与室内空间',
-      refMode: 'style',
-      gallery: 'assets/img/tpl-misirui.jpg',
-      cover: 'assets/img/cover-tpl-misirui.jpg',
-      refs: ['assets/img/tpl-misirui.jpg'],
-      status: '已发布',
-      category: 'banner模块',
-      weight: 100,
-      created: '2026-11-22 10:12:00',
-      updated: '2026-11-23 11:40',
-      usage: 63,
-      favorite: 5,
-      copyData: {
-        eyebrow: 'MISIRUI · CUSTOM FURNITURE',
-        title: '灯光设计\n点亮生活',
-        desc: '根植于艺术与个性的高端定制家居品牌。',
-        cta: 'READ MORE'
-      },
-      stylePrompt:
-        '高端定制家具品牌空间摄影。米白与暖沙色调的现代极简客厅，浅色石材与木饰面，' +
-        '大面积落地窗自然光，通透柔和，光影层次丰富；广角建筑室内构图，浅景深，' +
-        '杂志级家居空间摄影质感，画面干净克制。',
-      prompt: '高端定制家居的客厅，暖色调'
+      id: "showcase-camera",
+      name: "蓝橙光监控",
+      layout: "right-img",
+      desc: "午夜蓝影棚与青蓝、琥珀灯带，适合安防与电子产品。",
+      stylePrompt: "深蓝墙面与深色反光地面，以细竖向蓝橙灯带勾出轮廓，真实镜片、金属壳体和接触影。主体紧凑并完整入镜，文案区域保留低对比度深蓝。",
+      prompt: "以两台监控摄像头，一台白色枪机和一台石墨色半球机为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 100
     },
     {
-      id: 'tpl-2',
-      name: '科技数码',
-      sub: 'banner模块',
-      desc: '深蓝黑渐变 + 霓虹光带，产品与暗部环境自然融合，适合 3C 新品。',
-      layout: 'right-img',
-      copy: true,
-      theme: 'dark',
-      photo: 'assets/img/tpl-colorx.jpg',
-      refKey: 'tpl_colorx',
-      refSubject: '摄像头、监控器等安防设备',
-      refMode: 'style',
-      gallery: 'assets/img/tpl-colorx.jpg',
-      cover: 'assets/img/cover-tpl-colorx.jpg',
-      refs: ['assets/img/tpl-colorx.jpg'],
-      status: '已发布',
-      category: 'banner模块',
-      weight: 90,
-      created: '2026-11-21 16:05:00',
-      updated: '2026-11-23 10:22',
-      usage: 48,
-      favorite: 4,
-      copyData: {
-        eyebrow: 'COLORX SERIES',
-        title: 'ColorX Camera\nSeries',
-        desc: '夜间也清晰，4K 全彩夜视。',
-        cta: 'Learn More'
-      },
-      stylePrompt:
-        '深色科技产品摄影。深蓝到纯黑的渐变背景，冷色霓虹光带以几何线条穿插构成空间，' +
-        '产品群组置于画面右侧，带柔和接触阴影与地面反射；电影级硬边打光，金属与磨砂质感清晰，' +
-        '深色空间自然延展、光影连贯；3C 数码产品摄影。',
-      prompt: '摄像头新品，深色科技感'
+      id: "showcase-brakes",
+      name: "铜橙汽车工坊",
+      layout: "bottom-img",
+      desc: "深色车间与铜橙背光，突出汽车零部件的材质。",
+      stylePrompt: "炭黑工坊、低位铜橙灯、磨砂金属台面，呈现摩擦材料颗粒与车削纹理。配件集中摆放，文案区保留低对比的暗棕阴影。",
+      prompt: "以陶瓷刹车片与通风制动盘为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 95
     },
     {
-      id: 'tpl-3',
-      name: '工业产品',
+      id: "showcase-medals",
+      name: "深蓝定制奖牌",
+      layout: "top-img",
+      desc: "深蓝织物与古铜、哑银工艺，适合奖牌和徽章。",
+      stylePrompt: "深靛蓝细纹织物，柔和斜侧光照出压铸浮雕与短织带，细节真实，反光克制。文案区域延伸同一深蓝台面。",
+      prompt: "以四枚古铜及哑银定制奖牌为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 90
+    },
+    {
+      id: "showcase-fashion",
+      name: "暖棕编织配饰",
+      layout: "left-img",
+      desc: "暖棕灰泥、陶土展台与斜阳，适合编织配饰。",
+      stylePrompt: "焦糖棕灰泥、哑光陶土台、暖调侧窗光。表现真实编织纤维、皮革接缝和丝巾纹理。文案区用同一暖棕墙面自然延伸。",
+      prompt: "以拉菲草编织包、宽檐草帽和叠放的丝巾为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 85
+    },
+    {
+      id: "showcase-automation",
+      name: "冷蓝精密制造",
+      layout: "bottom-img",
+      desc: "冷蓝车间与局部暖光，适合精密制造设备。",
+      stylePrompt: "冷蓝钢灰的真实车间，机台内部有小范围暖色工作光。突出加工金属、透明防护罩与紧固件，文案区保持低对比的车间纵深。",
+      prompt: "以带透明防护罩的台式转子检测设备为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 80
+    },
+    {
+      id: "showcase-gas-analysis",
+      name: "冷蓝气体分析",
+      layout: "right-img",
+      desc: "蓝灰玻璃实验室，适合气体检测设备与技术服务。",
+      stylePrompt: "冷蓝灰玻璃隔断与柔和自然光，设备金属、管路和手部姿势写实。人物仅辅助演示，设备是主体。文案区采用低对比磨砂玻璃和柔和反射。",
+      prompt: "以气体采样探头与便携检测模块，可由两名工程师示范操作为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 75
+    },
+    {
+      id: "showcase-furniture",
+      name: "暖调现代家居",
+      layout: "center",
+      desc: "沙色灰泥、亚麻和橄榄绿家具，中央留出整面安静墙面。",
+      stylePrompt: "沙色灰泥、亚麻、深木与洞石的真实室内摄影，柔和午后侧窗光。家具低矮，中央墙面保留连续、低对比的文案空间。",
+      prompt: "以低靠背亚麻沙发、橄榄绿休闲椅与深木茶几为主体，制作一张写实的官网首屏产品摄影图。",
+      weight: 70
+    }
+  ].map(function (template) {
+    var asset = 'assets/img/banner-templates/' + template.id.slice('showcase-'.length);
+    var cover = asset + '-cover.jpg';
+    return Object.assign({
       sub: 'banner模块',
-      desc: '深灰影棚 + 冷调金属光，设备居右、左侧放标题与卖点，适合工业设备。',
-      layout: 'right-img',
+      category: 'banner模块',
+      status: '已发布',
       copy: true,
       theme: 'dark',
-      photo: 'assets/img/tpl-creality.jpg',
-      refKey: 'tpl_creality',
-      refSubject: '3D 打印机及其配件',
-      refMode: 'style',
-      gallery: 'assets/img/tpl-creality.jpg',
-      cover: 'assets/img/cover-tpl-creality.jpg',
-      refs: ['assets/img/tpl-creality.jpg'],
-      status: '已发布',
-      category: 'banner模块',
-      weight: 80,
-      created: '2026-11-20 09:31:00',
-      updated: '2026-11-23 09:05',
-      usage: 35,
-      favorite: 2,
-      copyData: {
-        eyebrow: 'K1C SERIES',
-        title: 'K1C\n冠军速度',
-        desc: '600mm/s 高速打印，支持碳纤维耗材。',
-        cta: 'Buy Now'
-      },
-      stylePrompt:
-        '工业级设备产品广告。深灰渐变无缝影棚背景，顶部柔光箱冷调打光，金属机身呈现清晰高光与' +
-        '细腻磨砂质感；设备与配件组合陈列于画面右侧，地面有柔和反射与浅景深，' +
-        '整体理性、精密、科技感；产品目录级清晰度。',
-      prompt: '3D 打印机，深灰影棚'
-    }
-
-    ,{
-      id: 'tpl-4',
-      name: '时尚配饰',
-      sub: 'banner模块',
-      desc: '暖棕影棚 + 错落展台陈列，左文右图，适合服饰、包袋、配饰品类。',
-      layout: 'left-img',
-      copy: true,
-      theme: 'light',
-      photo: 'assets/img/tpl-fashion.jpg',
-      gallery: 'assets/img/tpl-fashion.jpg',
-      cover: 'assets/img/cover-tpl-fashion.jpg',
-      refs: ['assets/img/tpl-fashion.jpg'],
-      refKey: 'tpl_fashion',
-      refSubject: '草帽、手提包、草编包等配饰',
-      refMode: 'style',
-      status: '已发布',
-      category: 'banner模块',
-      weight: 85,
-      created: '2026-11-23 21:40:00',
-      updated: '2026-11-23 22:00',
+      photo: cover,
+      gallery: cover,
+      cover: cover,
+      refs: [asset + '-reference.jpg'],
+      created: '2026-12-14 00:00:00',
+      updated: '2026-12-14 00:00',
       usage: 0,
-      favorite: 0,
-      copyData: {
-        eyebrow: 'SPRING COLLECTION',
-        title: '春日配饰\n全新系列',
-        desc: '前沿潮流配饰，快速打样，稳定 bulk 供应。',
-        cta: 'Read More'
-      },
-      stylePrompt:
-        '暖棕色无缝影棚，柔和顶光与侧光塑造体积感；产品陈列在高低错落的方形展台上，' +
-        '形成前后层次与节奏；右侧为拱形壁龛作背景纵深，地面为细腻沙色材质；' +
-        '整体温暖、克制、有手工质感，时尚配饰目录摄影。',
-      prompt: '时尚配饰新品，暖棕影棚陈列'
-    }
-    ,{
-      id: 'tpl-5',
-      name: '机车头盔',
-      sub: 'banner模块',
-      desc: '红黑竞速背景 + 三产品并排，上图下文，适合运动、机车、硬核品类。',
-      layout: 'top-img',
-      copy: true,
-      theme: 'dark',
-      photo: 'assets/img/tpl-helmet.jpg',
-      gallery: 'assets/img/tpl-helmet.jpg',
-      cover: 'assets/img/cover-tpl-helmet.jpg',
-      refs: ['assets/img/tpl-helmet.jpg'],
-      refKey: 'tpl_helmet',
-      refSubject: '摩托车头盔',
-      refMode: 'style',
-      status: '已发布',
-      category: 'banner模块',
-      weight: 80,
-      created: '2026-11-23 21:45:00',
-      updated: '2026-11-23 22:00',
-      usage: 0,
-      favorite: 0,
-      copyData: {
-        eyebrow: 'MY HELMETS',
-        title: 'SAFETY,\nMY STYLE.',
-        desc: '全球合规认证，原创设计。',
-        cta: 'Read More'
-      },
-      stylePrompt:
-        '深炭黑到暗红的竞速风格背景，带细密的划痕与速度线纹理；三件产品并排悬浮居中，' +
-        '底部有向后延伸的彩色光轨强化速度感；硬朗的轮廓光勾勒产品边缘，高对比、有冲击力；' +
-        '运动装备广告摄影。',
-      prompt: '摩托车头盔新品，红黑竞速风'
-    }
-    ,{
-      id: 'tpl-6',
-      name: '电竞硬件',
-      sub: 'banner模块',
-      desc: '星空月面场景 + RGB 灯效，上图下文，适合电竞、外设、PC 硬件。',
-      layout: 'top-img',
-      copy: true,
-      theme: 'dark',
-      photo: 'assets/img/tpl-gaming.jpg',
-      gallery: 'assets/img/tpl-gaming.jpg',
-      cover: 'assets/img/cover-tpl-gaming.jpg',
-      refs: ['assets/img/tpl-gaming.jpg'],
-      refKey: 'tpl_gaming',
-      refSubject: '电脑机箱风扇、水冷排等 PC 硬件',
-      refMode: 'style',
-      status: '已发布',
-      category: 'banner模块',
-      weight: 75,
-      created: '2026-11-23 21:50:00',
-      updated: '2026-11-23 22:00',
-      usage: 0,
-      favorite: 0,
-      copyData: {
-        eyebrow: 'TITAN 360',
-        title: '4 吋屏幕\n尽显你的风格',
-        desc: '一块会说话的 4 吋屏。',
-        cta: 'Explore More'
-      },
-      stylePrompt:
-        '深蓝紫色的星空与月面荒漠场景，地面为灰色月壤质感，远处地平线低平；' +
-        '产品置于画面中下部，带彩色 RGB 灯效光晕并向地面投射霓虹反光；' +
-        '冷调、科技感、有未来氛围，电竞硬件广告摄影。',
-      prompt: '电竞水冷散热器新品，星空月面场景'
-    }
-  ];
+      favorite: 0
+    }, template);
+  });
 
   /* 图像模型：ModelVerse 网关（Qwen Image 3.0 系列，实测可用） */
   var IMAGE_MODELS = [

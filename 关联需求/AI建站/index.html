@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f9">
+<title>小鱼AI智能建站</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 线性图标：统一 24 网格、1.75 描边 -->
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5.5 17l4.1-4.2a1.4 1.4 0 0 1 2 0l2.2 2.2 1.5-1.6a1.4 1.4 0 0 1 2 0l1.2 1.3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.6 8.1c0-1.1.9-2 2-2h3.1l1.8 2h7.9c1.1 0 2 .9 2 2v6.8c0 1.1-.9 2-2 2H5.6c-1.1 0-2-.9-2-2V8.1Z"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.3 13.7a3.6 3.6 0 0 0 5.1 0l2.2-2.2a3.6 3.6 0 0 0-5.1-5.1L11 7.9"/><path d="M13.7 10.3a3.6 3.6 0 0 0-5.1 0l-2.2 2.2a3.6 3.6 0 0 0 5.1 5.1l1.5-1.5"/></symbol>
+  <symbol id="i-spark-doc" viewBox="0 0 24 24"><path d="M6.5 3.8h7l4 4v8.3"/><path d="M13.5 3.8v4.3h4.3"/><path d="M6.5 3.8a2 2 0 0 0-2 2v12.4a2 2 0 0 0 2 2h5.1"/><path d="M17.2 14.2l.8-1.9 3.1.9-1 1.8 1.4 1.3-1.5 1.7-1.9-1.1-1.8 1.1-1.5-1.7 1.5-1.3-.9-1.8 1.8-.8Z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.2 3.5 5.8 13h5.4l-.4 7.5 7.4-9.5h-5.4l.4-7.5Z"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.8 11.6a6.2 6.2 0 0 0 12.4 0M12 17.8v2.7"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M20.1 3.9 9.5 20.1l-2.2-7.4L3.9 9.5 20.1 3.9Z"/><path d="m7.4 12.7 10.8-7.8-7.8 10.8"/></symbol>
+  <symbol id="i-template" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M9.5 9.5v10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.4 4.4L19 6.8"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5.5M7.5 9.5 12 5l4.5 4.5"/><path d="M5 17.5v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></symbol>
+</svg>
+
+<div class="page-glow" aria-hidden="true"></div>
+
+<main class="page">
+  <header class="hero">
+    <div class="brand-mark" aria-hidden="true"><span></span></div>
+    <h1>小鱼AI智能建站</h1>
+    <p>一键智能生成符合您业务模式网站结构，让品牌网站策划不再困难。</p>
+  </header>
+
+  <section class="builder" aria-label="AI 智能建站">
+    <div class="composer-area">
+      <div class="composer" id="composer">
+      <div class="attachments" id="attachments">
+        <div class="asset-list" id="assetList" aria-label="已添加的图片"></div>
+
+        <div class="attachment-meta">
+          <button class="zip-chip" id="zipChip" type="button" title="移除资料包" hidden>
+            <span class="zip-chip__name" id="zipName">资料包.zip</span>
+            <span class="zip-chip__x" aria-hidden="true">
+              <svg class="icon icon--12"><use href="#i-close"></use></svg>
+            </span>
+          </button>
+
+          <div class="url-field" id="urlField" hidden>
+            <svg class="icon icon--16 url-field__icon" aria-hidden="true"><use href="#i-link"></use></svg>
+            <input id="siteUrl" type="text" value="" placeholder="粘贴原站链接" aria-label="原站链接" autocomplete="off" spellcheck="false">
+            <button class="url-field__clear" id="urlClear" type="button" aria-label="清除原站链接">
+              <svg class="icon icon--12"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+
+          <button class="template-btn" id="templateBtn" type="button" aria-haspopup="dialog">
+            <svg class="icon icon--17" aria-hidden="true"><use href="#i-template"></use></svg>
+            <span>模板</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="prompt" id="prompt" contenteditable="true" role="textbox" aria-multiline="true" aria-label="描述您的建站需求" data-placeholder="描述您的建站需求，例如行业、品牌定位与目标市场…">我需要搭建一个主营 <span class="hl">家居与商用家具</span> 的 <span class="hl">品牌或OEM</span> 独立站，希望能在谷歌搜索引擎获得自然询盘订单，我们 <span class="hl">MISIRUI</span> 是一家大型现代化工厂，具有 <span class="hl">18</span> 年行业经验，<span class="hl">460</span> 人专业团队，产品销售往全球 <span class="hl">56</span> 个国家，工厂面积 <span class="hl">36000m²</span>，平均交货时间 <span class="hl">30</span> 天。</div>
+
+      <div class="composer-bar">
+        <div class="bar-left">
+          <div class="plus-wrap">
+            <button class="plus-btn" id="plusBtn" type="button" aria-label="添加内容" aria-haspopup="menu" aria-expanded="false" aria-controls="plusMenu">
+              <svg class="icon icon--20" aria-hidden="true"><use href="#i-plus"></use></svg>
+            </button>
+
+            <div class="plus-menu" id="plusMenu" role="menu" aria-label="添加内容" hidden>
+              <button class="menu-item is-active" type="button" role="menuitem" data-action="images">
+                <span class="menu-item__icon"><svg class="icon icon--22" aria-hidden="true"><use href="#i-image"></use></svg></span>
+                <span class="menu-item__copy">
+                  <span class="menu-item__title">上传图片</span>
+                  <span class="menu-item__desc">上传 Logo 与主营产品图等</span>
+                </span>
+              </button>
+              <button class="menu-item" type="button" role="menuitem" data-action="zip">
+                <span class="menu-item__icon"><svg class="icon icon--22" aria-hidden="true"><use href="#i-folder"></use></svg></span>
+                <span class="menu-item__copy">
+                  <span class="menu-item__title">上传资料包</span>
+                  <span class="menu-item__desc">按规范上传 zip 资料包
+                    <span class="text-link" id="viewSpec">查看</span>
+                  </span>
+                </span>
+              </button>
+              <button class="menu-item" type="button" role="menuitem" data-action="link">
+                <span class="menu-item__icon"><svg class="icon icon--22" aria-hidden="true"><use href="#i-link"></use></svg></span>
+                <span class="menu-item__copy">
+                  <span class="menu-item__title">添加原站链接</span>
+                  <span class="menu-item__desc">采集原站内容与图片</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div class="mode-chip" id="modeChip">
+            <button class="mode-chip__main" id="modeBtn" type="button">
+              <svg class="icon icon--17" aria-hidden="true"><use href="#i-spark-doc"></use></svg>
+              <span>智能建站</span>
+            </button>
+            <button class="mode-chip__x" id="modeRemove" type="button" aria-label="移除智能建站模式">
+              <svg class="icon icon--12" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+
+          <button class="speed-btn" id="speedBtn" type="button" aria-pressed="false">
+            <svg class="icon icon--16" aria-hidden="true"><use href="#i-bolt"></use></svg>
+            <span>秒建</span>
+          </button>
+        </div>
+
+        <div class="bar-right">
+          <div class="model-wrap">
+            <button class="model-btn" id="modelBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="modelMenu">
+              <span id="modelLabel">小渔5.5</span>
+              <span class="model-btn__tier" id="modelTier">中</span>
+              <svg class="icon icon--14 model-btn__chevron" aria-hidden="true"><use href="#i-chevron"></use></svg>
+            </button>
+            <div class="model-menu" id="modelMenu" role="listbox" aria-label="选择模型" hidden>
+              <button class="model-option is-selected" type="button" role="option" aria-selected="true" data-model="小渔5.5" data-tier="中">
+                <span><b>小渔5.5</b><small>旗舰模型 · 中思考</small></span>
+                <svg class="icon icon--16 model-option__check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="model-option" type="button" role="option" aria-selected="false" data-model="小渔5.5" data-tier="高">
+                <span><b>小渔5.5</b><small>旗舰模型 · 深思考</small></span>
+                <svg class="icon icon--16 model-option__check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+              <button class="model-option" type="button" role="option" aria-selected="false" data-model="小渔5.0" data-tier="快">
+                <span><b>小渔5.0</b><small>轻量模型 · 响应更快</small></span>
+                <svg class="icon icon--16 model-option__check" aria-hidden="true"><use href="#i-check"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <button class="icon-btn" id="micBtn" type="button" aria-label="语音输入" aria-pressed="false" title="语音输入">
+            <svg class="icon icon--18" aria-hidden="true"><use href="#i-mic"></use></svg>
+          </button>
+
+          <button class="send-btn" id="sendBtn" type="button" aria-label="发送建站需求">
+            <svg class="icon icon--18" aria-hidden="true"><use href="#i-send"></use></svg>
+          </button>
+        </div>
+      </div>
+      </div>
+
+      <section class="upload-panel" id="uploadPanel" aria-labelledby="uploadTitle" hidden>
+        <div class="upload-panel__head">
+          <div class="upload-panel__heading">
+            <h2 id="uploadTitle">添加图片</h2>
+            <span>选填，不传也能建站</span>
+          </div>
+          <div class="upload-panel__actions">
+            <button class="panel-mode-btn" id="panelModeBtn" type="button" aria-pressed="false" title="切换为悬浮层">悬浮</button>
+            <button class="done-btn" id="doneBtn" type="button">完成</button>
+          </div>
+        </div>
+        <div class="upload-grid" id="uploadGrid"></div>
+        <p class="upload-panel__hint">Logo 仅支持 1 张，其余分类最多 4 张。图片会实时同步到输入框；点击图片可预览，点击「上传」增加图片。</p>
+      </section>
+    </div>
+
+    <section class="presets" id="presets" aria-labelledby="presetsTitle">
+      <h2 class="sr-only" id="presetsTitle">预设模板</h2>
+      <div class="preset-tabs" id="presetTabs" role="tablist" aria-label="预设模板分类">
+        <button class="preset-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="presetGrid" tabindex="0" data-filter="all">全部</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="case">案例</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="home">家居生活</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="aquatic">水产行业</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="daily">日常用品类</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="machinery">机械配件</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="outdoor">户外类</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="lighting">灯具类</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="textile">家纺类</button>
+        <button class="preset-tab" type="button" role="tab" aria-selected="false" aria-controls="presetGrid" tabindex="-1" data-filter="beauty">化妆护肤</button>
+      </div>
+      <div class="preset-grid" id="presetGrid" role="tabpanel" aria-label="预设模板列表"></div>
+    </section>
+  </section>
+</main>
+
+<dialog class="modal" id="templateDialog" aria-labelledby="templateTitle">
+  <div class="modal__head">
+    <div>
+      <h2 id="templateTitle">选择建站模板</h2>
+      <p>模板决定页面结构与信息层级，不会覆盖已填写的需求。</p>
+    </div>
+    <button class="modal__close" type="button" data-close-dialog aria-label="关闭">
+      <svg class="icon icon--18" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+
+  <div class="template-grid" id="templateGrid">
+    <button class="template-card is-selected" type="button" data-template="极简工业">
+      <span class="template-card__preview template-preview template-preview--industrial" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <span class="template-card__meta">
+        <span class="template-card__title">极简工业</span>
+        <span class="template-card__desc">适合制造型工厂 · 强调参数与实力</span>
+      </span>
+      <span class="template-card__check"><svg class="icon icon--13" aria-hidden="true"><use href="#i-check"></use></svg></span>
+    </button>
+    <button class="template-card" type="button" data-template="高端家居">
+      <span class="template-card__preview template-preview template-preview--home" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <span class="template-card__meta">
+        <span class="template-card__title">高端家居</span>
+        <span class="template-card__desc">适合品牌官网 · 强调质感与场景</span>
+      </span>
+      <span class="template-card__check"><svg class="icon icon--13" aria-hidden="true"><use href="#i-check"></use></svg></span>
+    </button>
+    <button class="template-card" type="button" data-template="品牌官网">
+      <span class="template-card__preview template-preview template-preview--brand" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </span>
+      <span class="template-card__meta">
+        <span class="template-card__title">品牌官网</span>
+        <span class="template-card__desc">适合出海企业 · 强调信任与转化</span>
+      </span>
+      <span class="template-card__check"><svg class="icon icon--13" aria-hidden="true"><use href="#i-check"></use></svg></span>
+    </button>
+  </div>
+
+  <div class="modal__foot">
+    <button class="text-btn" type="button" data-close-dialog>取消</button>
+    <button class="primary-btn" id="applyTemplate" type="button">使用模板</button>
+  </div>
+</dialog>
+
+<dialog class="modal modal--sm" id="zipDialog" aria-labelledby="zipTitle">
+  <div class="modal__head">
+    <div>
+      <h2 id="zipTitle">资料包规范</h2>
+      <p>把品牌与产品资料打包上传，可显著减少生成时的信息缺失。</p>
+    </div>
+    <button class="modal__close" type="button" data-close-dialog aria-label="关闭">
+      <svg class="icon icon--18" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <ul class="spec-list">
+    <li><span>01</span><div><b>文件格式</b><p>请上传 .zip 压缩包，单个文件不超过 200MB。</p></div></li>
+    <li><span>02</span><div><b>建议内容</b><p>品牌介绍、产品目录、参数表、认证资质与高清产品图。</p></div></li>
+    <li><span>03</span><div><b>命名方式</b><p>使用「品牌名 + 产品线」命名，便于识别与归档。</p></div></li>
+  </ul>
+  <div class="modal__foot">
+    <button class="primary-btn" type="button" data-close-dialog>我知道了</button>
+  </div>
+</dialog>
+
+<dialog class="preview-modal" id="previewDialog" aria-labelledby="previewTitle">
+  <div class="preview-modal__head">
+    <div>
+      <h2 id="previewTitle">Banner</h2>
+      <p id="previewMeta">第 1 张 / 共 2 张</p>
+    </div>
+    <button class="modal__close" type="button" data-close-dialog aria-label="关闭预览">
+      <svg class="icon icon--18" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="preview-modal__stage">
+    <button class="preview-nav preview-nav--prev" id="previewPrev" type="button" aria-label="上一张">
+      <svg class="icon icon--20" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </button>
+    <img id="previewImage" alt="">
+    <button class="preview-nav preview-nav--next" id="previewNext" type="button" aria-label="下一张">
+      <svg class="icon icon--20" aria-hidden="true"><use href="#i-chevron"></use></svg>
+    </button>
+  </div>
+  <div class="preview-modal__foot">
+    <button class="danger-btn" id="previewDelete" type="button">删除这张</button>
+    <button class="primary-btn" type="button" data-close-dialog>完成</button>
+  </div>
+</dialog>
+
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+<input type="file" id="zipInput" accept=".zip,.rar,.7z,application/zip,application/x-zip-compressed" hidden>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -6,10 +6,10 @@
 (function () {
   'use strict';
 
-  var KEY = 'banner-agent:v16';   /* v16：节点提示词按高端广告摄影重写 + 产品占比 45-55% */
+  var KEY = 'banner-agent:v16';
   var API_KEY = 'banner-agent:api:v1';
 
-  var DEFAULT_PROMPTS = {
+  var PREVIOUS_PROMPTS = {
     role: '你是资深电商 banner 文案专家。请根据【用户输入】【风格提示词】【参考图】信息，为这张 banner 输出标题、副标题、标签与简介。\n\n' +
       '输出标准：\n' +
       '1. 标题：不超过 14 个汉字（英文不超过 6 个词），可用「主标题\\n副标题行」两行表达，直指主体与利益点，结尾不加标点。\n' +
@@ -28,6 +28,46 @@
       '画面只有摄影内容本身。'
   };
 
+
+  var DEFAULT_PROMPTS = {
+    role: [
+      'Write polished English hero copy for a premium product website. Use the user request and supplied product image as the sources of product facts. Use the style prompt only to guide tone.',
+      'Return all copy in natural English, even when the input is in another language. Keep official Latin-script brand and model names. Use sentence or title case instead of an all-caps headline.',
+      'Title: a clear 3–9 word headline, up to 64 characters, suitable for one or two lines. Subtitle: one distinct benefit or use case, up to 76 characters. Description: one concise sentence, up to 120 characters. Tags: up to three short English labels, up to 20 characters each.',
+      'Use only supplied or clearly observable facts. Do not invent numbers, materials, certifications, warranties or benefits. Avoid hype and repetitive wording.',
+      'Return only a JSON object with this schema: {"title":"","subtitle":"","desc":"","tags":[]}.'
+    ].join('\n'),
+    enhance: '高端品牌官网主视觉摄影。使用一束清晰的主光、自然接触阴影与受控的轮廓高光。色调克制，材质可信，兼顾空间纵深和清晰轮廓。',
+    image6: [
+      '根据输入图像的角色说明完成产品换景。第一张用户图定义唯一主商品，其余用户图只确认细节。完整保留可见的形状、结构、比例、原色和材质。原有印字改为同材质的无字表面。禁止用模版示例商品替换或复制主体。',
+      '适配模版参考图的场景、色调、光源、背景材质和透视，把用户产品自然融入其中。接触阴影、反射和景深与新环境一致。产品完整入镜，尺寸随所选构图指令调整。',
+      '输出一张连续铺满画幅的摄影图。文字承载区是同一场景的低细节区域。选定主体的位置和占比参照构图指令。整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。'
+    ].join('\n'),
+    image8: [
+      '从用户输入确定唯一主商品、场景与视角。没有具体要求时沿用模版的示例商品。若提供场景参考图，仅借用环境、光线、色调和材质；不要继承参考图中的商品或版式。',
+      '以首屏广告摄影呈现清晰完整的商品，轮廓可辨，材质可信，尺度与透视自然。依据构图指令确定主体方位和占比。',
+      '输出一张连续铺满画幅的摄影图。文字承载区是同一场景的低细节区域。整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。'
+    ].join('\n')
+  };
+
+  var PREVIOUS_CHINESE_ROLE = [
+      '你为高端产品官网撰写首屏中文文案。依据用户输入和用户产品图识别本次产品。风格提示词只用来确定语气；模版场景和示例商品不构成产品事实。',
+      '英文需求先理解并改写成自然简体中文。标题必须是单行中文且至少有一个汉字，最多 14 字；品牌或型号确有必要时可保留。副标题最多 20 字，补充具体特点或使用场景。简介最多 36 字，说明产品及适用场景。标签最多 3 个，每个不超过 6 字。',
+      '只写输入明确提供或图片中可直接观察的信息。未知产品类型时用稳妥、简洁的类别描述，避免虚构参数、认证和效果。短句克制，适配所选图文布局。',
+      '只返回 JSON 对象，字段为 {"title":"","subtitle":"","desc":"","tags":[]}。'
+  ].join('\n');
+
+  var PREVIOUS_IMAGE_PROMPTS = {
+    image6: DEFAULT_PROMPTS.image6
+      .replace('完整保留可见的形状、结构、比例、原色和材质。原有印字改为同材质的无字表面。', '完整保留可见的形状、结构、比例、原色、材质和已有产品标识。')
+      .replace('整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。', '画面不绘制标题、副标题、简介、按钮或装饰文字。'),
+    image8: DEFAULT_PROMPTS.image8.replace('整幅底图禁止出现文字、字母、数字、印字、水印和文字标识，包括商品与包装表面。文案由装修端的独立文字组件展示。', '画面不绘制标题、副标题、简介、按钮或装饰文字。')
+  };
+
+  var PREVIOUS_TEMPLATE_DATES = [
+    '2026-11-23 11:40', '2026-11-23 10:22', '2026-11-23 09:05',
+    '2026-11-23 22:00', '2026-11-23 22:00', '2026-11-23 22:00'
+  ];
 
   function deep(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -54,7 +94,7 @@
 
   window.addEventListener('storage', function (e) {
     if (e.key !== KEY) return;
-    cache = readRaw();
+    cache = ensure();
     emit('storage');
   });
 
@@ -64,12 +104,62 @@
     return false;
   }
 
+  function savedPrompt(value, previous) {
+    if (typeof value !== 'string') return null;
+    var trimmed = value.trim();
+    if (!trimmed || /^(undefined|null)$/i.test(trimmed) || trimmed === previous) return null;
+    return value;
+  }
+
+  function migratePrompts(workflow) {
+    var current = workflow.prompts || {};
+    var sharedImage = savedPrompt(current.image, PREVIOUS_PROMPTS.image);
+    var image6 = savedPrompt(current.image6, PREVIOUS_PROMPTS.image);
+    var image8 = savedPrompt(current.image8, PREVIOUS_PROMPTS.image);
+    var prompts = {
+      role: savedPrompt(savedPrompt(current.role, PREVIOUS_PROMPTS.role), PREVIOUS_CHINESE_ROLE) || DEFAULT_PROMPTS.role,
+      enhance: current.enhance === '' ? '' : (savedPrompt(current.enhance, PREVIOUS_PROMPTS.enhance) || DEFAULT_PROMPTS.enhance),
+      image6: savedPrompt(image6, PREVIOUS_IMAGE_PROMPTS.image6) || sharedImage || DEFAULT_PROMPTS.image6,
+      image8: savedPrompt(image8, PREVIOUS_IMAGE_PROMPTS.image8) || sharedImage || DEFAULT_PROMPTS.image8
+    };
+    if (JSON.stringify(current) === JSON.stringify(prompts)) return false;
+    workflow.prompts = prompts;
+    return true;
+  }
+
   function migrate(v) {
-    var fallback = ((window.BANNER_DATA || {}).defaults || {}).imageModel || 'qwen-image-3.0';
-    ['draft', 'published'].forEach(function (k) {
-      var wf = v[k] && v[k].workflow;
-      if (wf && !validImageModel(wf.imageModel)) wf.imageModel = fallback;
+    var data = window.BANNER_DATA;
+    var needsUpgrade = v.templateRevision !== 2;
+    var changed = needsUpgrade;
+    ['draft', 'published'].forEach(function (key) {
+      var config = v[key];
+      var wf = config.workflow;
+      if (wf && !validImageModel(wf.imageModel)) {
+        wf.imageModel = data.defaults.imageModel;
+        changed = true;
+      }
+      // Prompt fields may come from a stale page even after the templates have migrated.
+      if (wf && migratePrompts(wf)) changed = true;
+      if (!needsUpgrade) return;
+      var templates = (config.templates || []).filter(function (template) {
+        var match = /^tpl-([1-6])$/.exec(template.id);
+        return !match || template.updated !== PREVIOUS_TEMPLATE_DATES[Number(match[1]) - 1];
+      }).map(function (template) {
+        // 旧编辑器将封面自动写入第一张参考素材。
+        var refs = template.refs || [];
+        if (refs[0] && (refs[0] === template.cover || refs[0] === template.gallery)) {
+          return Object.assign({}, template, { refs: refs.slice(1) });
+        }
+        return template;
+      });
+      config.templates = templates.concat(deep(data.templates.filter(function (template) {
+        return !templates.some(function (saved) { return saved.id === template.id; });
+      })));
     });
+    if (changed) {
+      v.templateRevision = 2;
+      write(v);
+    }
     return v;
   }
 
@@ -77,7 +167,7 @@
     var v = readRaw();
     if (v) return migrate(v);
     var d = defaults();
-    v = { draft: deep(d), published: deep(d) };
+    v = { templateRevision: 2, draft: deep(d), published: deep(d) };
     write(v);
     return v;
   }
@@ -101,6 +191,7 @@
     saveDraft: function (draft) {
       var v = snapshot();
       v.draft = deep(draft);
+      migratePrompts(v.draft.workflow);
       write(v);
       cache = v;
       emit('draft');
@@ -110,6 +201,7 @@
     publish: function (draft) {
       var v = snapshot();
       v.draft = deep(draft || v.draft);
+      migratePrompts(v.draft.workflow);
       v.published = deep(v.draft);
       v.published.version = (v.published.version || 0) + 1;
       v.published.publishedAt = new Date().toISOString();

@@ -115,12 +115,12 @@
     if (s.structure === 'm5') {
       var sl = s.items[Math.min(ui.sel, s.items.length - 1)] || s.items[0] || {};
       if (ui.m5tab === 'list') {
-        /* 内部列表 tab：编辑选中列表项（列表只要标题） */
+        /* 内部列表 tab：编辑选中列表项（标题 + 副标题） */
         var list = sl.list1 || [];
         var it = list[Math.min(ui.sub, list.length - 1)] || list[0] || {};
-        body += '<div class="frow"><span class="flabel" style="color:#1e6fff">内部列表 · 轮播 ' + (ui.sel + 1) +
-          ' · 第 ' + (ui.sub + 1) + ' 项</span></div>' +
-          row(label('标题')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.title', it.title, '列表项标题');
+        body +=
+          row(label('标题')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.title', it.title, '列表项标题') +
+          row(label('副标题')) + inp('items.' + ui.sel + '.list1.' + ui.sub + '.subtitle', it.subtitle || '', '列表项副标题');
         return body;
       }
       /* 轮播列表 tab：编辑选中轮播页的文案 */
@@ -238,16 +238,23 @@
 
 
   function moreSection() {
-    var ui = ED.ui;
-    var strip = '<div class="strip">' + STRIP.map(function (t) {
-      return '<button data-act="more" data-id="' + t.id + '"' + (ui.more === t.id ? ' class="is-on"' : '') +
+    var state = ED.state, ui = ED.ui;
+    /* 轮播列表·内部列表：去掉 视频设置 / 轮播设置 */
+    var hideMedia = state.structure === 'm5' && ui.m5tab === 'list';
+    var stripIds = hideMedia
+      ? STRIP.filter(function (t) { return t.id !== 'video' && t.id !== 'carousel'; })
+      : STRIP;
+    var active = ui.more;
+    if (hideMedia && (active === 'video' || active === 'carousel')) active = 'layout';
+    var strip = '<div class="strip">' + stripIds.map(function (t) {
+      return '<button data-act="more" data-id="' + t.id + '"' + (active === t.id ? ' class="is-on"' : '') +
         ' title="' + t.title + '">' + icon(t.icon) + '</button>';
     }).join('') + '</div>';
     var map = {
       layout: layoutPanel, bg: bgPanel, img: imgPanel,
       video: videoPanel, carousel: carouselPanel, seo: seoPanel, show: showPanel
     };
-    return strip + map[ui.more]();
+    return strip + map[active]();
   }
 
 

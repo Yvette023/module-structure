@@ -40,7 +40,7 @@
   var PRESETS = ED.PRESETS;
   var VALUES = ED.VALUES;
 
-  var state = ED.state = load() || init('m4');
+  var state = ED.state = load() || init('m5');
   if (state && state.img && (state.img.border === '#111418' || state.img.border === '#2a2f38' || state.img.border === '#000000')) {
     state.img.border = '#d0d5dd';
   }
@@ -69,6 +69,8 @@
       if (!raw) return null;
       var s = JSON.parse(raw);
       if (!s || !s.structure || !s.items || !s.items.length) return null;
+      /* 进入项目时默认选中「轮播列表」：非 m5 的旧存档不还原 */
+      if (s.structure !== 'm5') return null;
       var base = defaults(s.structure);
       var merged = deepMerge(base, s);
       if (merged && merged.img && (merged.img.border === '#111418' || merged.img.border === '#2a2f38' || merged.img.border === '#000000')) {
@@ -227,13 +229,15 @@
       } else {
         var itemsTitle = state.structure === 'm4' ? '图文列表'
           : state.structure === 'm5' ? '轮播列表' : '列表项';
+        /* 轮播列表·内部列表：不展示 视频 / 按钮 区块 */
+        var isM5Inner = state.structure === 'm5' && ui.m5tab === 'list';
         body =
           (state.structure === 'm5'
             ? '<div class="m5-tabsec">' + m5ItemsSection() + '</div>'
             : sec('items', itemsTitle, itemsSection())) +
-          sec('video', '视频', videoSection()) +
+          (isM5Inner ? '' : sec('video', '视频', videoSection())) +
           sec('text', '文本设置', textSection()) +
-          sec('button', '按钮设置', buttonSection()) +
+          (isM5Inner ? '' : sec('button', '按钮设置', buttonSection())) +
           sec('link', '链接', linkSection()) +
           sec('more', '更多内容设置', moreSection());
       }
@@ -393,7 +397,7 @@
         var T5b = ['Free Delivery', 'Solid Oak', '5-Year Warranty', 'Modular Design', 'Swap Covers', 'Low-VOC Finish'];
         var I5b = ['truck', 'cube', 'shield', 'layers', 'refresh', 'leaf'];
         var n2 = list.length;
-        list.push({ img: imgs2[n2 % imgs2.length], icon: I5b[n2 % I5b.length], title: T5b[n2 % T5b.length] });
+        list.push({ img: imgs2[n2 % imgs2.length], icon: I5b[n2 % I5b.length], title: T5b[n2 % T5b.length], subtitle: '' });
         ui.sub = list.length - 1;
         renderAll();
         return;
@@ -463,6 +467,10 @@
       }
       if (act === 'm5-tab') {
         ui.m5tab = el.dataset.value;
+        /* 内部列表 tab 不提供 视频设置/轮播设置，回到布局排版 */
+        if (ui.m5tab === 'list' && (ui.more === 'video' || ui.more === 'carousel')) {
+          ui.more = 'layout';
+        }
         renderPanel();
         return;
       }

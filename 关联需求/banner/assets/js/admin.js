@@ -12,7 +12,7 @@
 
   var draft = window.BannerStore.getDraft();   // 本地草稿
   var view = 'workflow';
-  var tplCat = 'all';
+  var tplCat = null;
   var editingId = null;
   var coverSrc = '';
 
@@ -64,12 +64,15 @@
   bindImageModel($('#imageModel6'));
 
   /* ================= 生成文案 ================= */
+  /* 后台已不再暴露「生成文案」，改由装修端生成配置控制；此处做存在性保护 */
   var copySel = $('#copySel');
-  copySel.value = draft.workflow.copy ? '1' : '0';
-  copySel.addEventListener('change', function () {
-    draft.workflow.copy = copySel.value === '1';
-    markDirty();
-  });
+  if (copySel) {
+    copySel.value = draft.workflow.copy ? '1' : '0';
+    copySel.addEventListener('change', function () {
+      draft.workflow.copy = copySel.value === '1';
+      markDirty();
+    });
+  }
 
   /* ================= 图文布局（两路一致） ================= */
   $$('.layout-sel').forEach(function (sel) {
@@ -119,9 +122,8 @@
   var imgPrompt6 = $('#imgPrompt6');
   rolePrompt.value = draft.workflow.prompts.role;
   enhancePrompt.value = draft.workflow.prompts.enhance;
-  var imgP = draft.workflow.prompts.image;
-  imgPrompt8.value = imgP;
-  imgPrompt6.value = imgP;
+  imgPrompt8.value = draft.workflow.prompts.image8;
+  imgPrompt6.value = draft.workflow.prompts.image6;
 
   rolePrompt.addEventListener('input', function () {
     draft.workflow.prompts.role = rolePrompt.value;
@@ -131,16 +133,14 @@
     draft.workflow.prompts.enhance = enhancePrompt.value;
     markDirty();
   });
-  /* 图像生成提示词：id:8 与 id:6 保持一致 */
-  function bindImgPrompt(el) {
+  function bindImgPrompt(el, key) {
     el.addEventListener('input', function () {
-      draft.workflow.prompts.image = el.value;
-      [imgPrompt8, imgPrompt6].forEach(function (x) { if (x !== el) x.value = el.value; });
+      draft.workflow.prompts[key] = el.value;
       markDirty();
     });
   }
-  bindImgPrompt(imgPrompt8);
-  bindImgPrompt(imgPrompt6);
+  bindImgPrompt(imgPrompt8, 'image8');
+  bindImgPrompt(imgPrompt6, 'image6');
 
   /* ================= 顶栏：保存 / 发布 ================= */
   function renderPubState(dirty) {
@@ -251,7 +251,7 @@
 
   function filtered() {
     return draft.templates.filter(function (t) {
-      if (tplCat !== 'all' && t.category !== tplCat) return false;
+      if (tplCat !== null && t.category !== tplCat) return false;
       var st = $('#tplStatus').value;
       if (st !== 'all' && t.status !== st) return false;
       var q = $('#tplSearch').value.trim();
@@ -261,8 +261,28 @@
   }
 
   function updateCounts() {
-    $('#countAll').textContent = '(' + draft.templates.length + ')';
-    $('#countBanner').textContent = '(' + draft.templates.filter(function (t) { return t.category === 'banner模块'; }).length + ')';
+    var counts = UI.templateCategoryCounts(draft.templates);
+    if (tplCat !== null && !counts.has(tplCat)) tplCat = null;
+
+    var tabs = $('#tplCategoryTabs');
+    var focused = tabs.contains(document.activeElement);
+    tabs.replaceChildren();
+    function addTab(category, count) {
+      var tab = document.createElement('button');
+      var active = category === tplCat;
+      tab.type = 'button';
+      tab.className = 'tpl-tab' + (active ? ' is-active' : '');
+      tab.setAttribute('aria-pressed', active);
+      if (category !== null) tab.dataset.category = category;
+      tab.textContent = category === null ? '全部' : category;
+      var badge = document.createElement('span');
+      badge.textContent = '(' + count + ')';
+      tab.appendChild(badge);
+      tabs.appendChild(tab);
+      if (active && focused) tab.focus();
+    }
+    addTab(null, draft.templates.length);
+    counts.forEach(function (count, category) { addTab(category, count); });
     $('#tplCount').textContent = draft.templates.length;
   }
 
@@ -282,7 +302,7 @@
           '<div class="tpl-row__meta">' +
             '<span>适用智能体：banner生成</span>' +
             '<span>提示词分类：' + (t.category ? UI.escapeHTML(t.category) : '-') + '</span>' +
-            '<span class="ref-count">参考素材：' + ((t.refs && t.refs.length) || 1) + ' 张</span>' +
+            '<span class="ref-count">参考素材：' + ((t.refs && t.refs.length) || 0) + ' 张</span>' +
           '</div>' +
         '</div>' +
         '<div class="tpl-row__times">' +
@@ -370,20 +390,18 @@
       if (sel === '#tplReset') {
         $('#tplSearch').value = '';
         $('#tplStatus').value = 'all';
-        tplCat = 'all';
-        $$('.tpl-tab').forEach(function (x) { x.classList.toggle('is-active', x.getAttribute('data-cat') === 'all'); });
+        tplCat = null;
       }
       renderRows();
     });
   });
   $('#tplSearch').addEventListener('keydown', function (e) { if (e.key === 'Enter') renderRows(); });
   $('#tplStatus').addEventListener('change', renderRows);
-  $$('.tpl-tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      tplCat = tab.getAttribute('data-cat');
-      $$('.tpl-tab').forEach(function (x) { x.classList.toggle('is-active', x === tab); });
-      renderRows();
-    });
+  $('#tplCategoryTabs').addEventListener('click', function (event) {
+    var tab = event.target.closest('.tpl-tab');
+    if (!tab) return;
+    tplCat = tab.getAttribute('data-category');
+    renderRows();
   });
 
   /* 模版编辑 */
@@ -394,29 +412,22 @@
   }
   fillLayoutOptions();
 
-  /* 参考素材列表（编辑态）：第 1 张固定为封面，其余为追加的素材 */
   var refList = [];
-  var COVER_FLAG = 'is-cover';
 
   function renderRefs() {
     var grid = $('#tfRefGrid');
-    if (!grid) return;
     $$('.ref-item', grid).forEach(function (el) { el.remove(); });
     var add = $('#tfRefAdd');
-    grid.insertAdjacentHTML(add ? 'beforeend' : 'beforeend', refList.map(function (r, i) {
-      return '<span class="ref-item' + (r.cover ? ' ' + COVER_FLAG : '') + '" data-idx="' + i + '" title="点击放大">' +
-        '<img src="' + UI.escapeHTML(r.src) + '" alt="参考素材 ' + (i + 1) + '">' +
-        (r.cover ? '<i class="ref-item__tag">封面</i>' : '') +
-        (r.cover ? '' : '<button type="button" class="ref-item__x" data-del="' + i + '" title="移除">×</button>') +
-      '</span>';
+    add.insertAdjacentHTML('beforebegin', refList.map(function (src, i) {
+      return '<span class="ref-item" data-idx="' + i + '" title="点击放大">' +
+        '<img src="' + UI.escapeHTML(src) + '" alt="参考素材 ' + (i + 1) + '">' +
+        '<button type="button" class="ref-item__x" data-del="' + i + '" title="移除">×</button></span>';
     }).join(''));
-    /* 让「+」始终排在最后 */
-    if (add) grid.appendChild(add);
     $$('.ref-item', grid).forEach(function (el) {
       el.addEventListener('click', function (e) {
         if (e.target.closest('[data-del]')) return;
         var i = Number(el.getAttribute('data-idx'));
-        zoomImage(refList[i].full || refList[i].src, '参考素材 ' + (i + 1) + (refList[i].cover ? ' · 封面' : ''));
+        zoomImage(refList[i], '参考素材 ' + (i + 1));
       });
     });
     $$('[data-del]', grid).forEach(function (b) {
@@ -426,31 +437,15 @@
         renderRefs();
       });
     });
-    var add = $('#tfRefAdd');
-    if (add) add.style.display = refList.length >= 5 ? 'none' : '';
-  }
-
-  function setRefs(list) {
-    refList = (list || []).filter(Boolean).slice(0, 5).map(function (src, i) {
-      return { src: src, cover: i === 0 };
-    });
-    renderRefs();
+    add.style.display = refList.length >= 5 ? 'none' : '';
   }
 
   function fillCover(src) {
     var box = $('#tfCoverBox'), img = $('#tfCoverImg');
-    if (src) {
-      img.src = src; box.classList.add('has-img'); coverSrc = src;
-      /* 封面自动放进参考素材第 1 张；full 记录高清原图（放大 / refs 用） */
-      var t0 = draft.templates.find(function (x) { return x.id === editingId; });
-      var full = (t0 && t0.gallery && t0.gallery !== src) ? t0.gallery : src;
-      if (refList[0] && refList[0].cover) { refList[0].src = src; refList[0].full = full; }
-      else refList.unshift({ src: src, full: full, cover: true });
-    } else {
-      img.removeAttribute('src'); box.classList.remove('has-img'); coverSrc = '';
-      refList = refList.filter(function (r) { return !r.cover; });
-    }
-    renderRefs();
+    coverSrc = src || '';
+    if (coverSrc) img.src = coverSrc;
+    else img.removeAttribute('src');
+    box.classList.toggle('has-img', Boolean(coverSrc));
   }
 
   function openEditor(t) {
@@ -459,18 +454,18 @@
     $('#tfName').value = t ? t.name : '';
     $('#tfDesc').value = t ? t.desc : '';
     $('#tfWeight').value = t ? t.weight : 100;
-    $('#tfCategory').value = t ? t.category : '';
+    var categorySelect = $('#tfCategory');
+    UI.templateCategoryCounts(draft.templates).forEach(function (count, category) {
+      if (!Array.from(categorySelect.options).some(function (option) { return option.value === category; })) {
+        categorySelect.add(new Option(category, category));
+      }
+    });
+    categorySelect.value = t ? (t.category || '') : '';
     $('#tfLayout').value = t ? t.layout : draft.workflow.layout;
     $('#tfPrompt').value = t ? t.prompt : '';
     $('#tfStyle').value = t ? (t.stylePrompt || '') : '';
-    refList = [];
+    refList = (t && t.refs || []).slice(0, 5);
     fillCover(t ? t.cover : '');
-    if (t && t.refs && t.refs.length) {
-      /* 第 1 张 refs 是封面原图；其余作为追加素材载入 */
-      t.refs.slice(1).forEach(function (src) {
-        if (refList.length < 5) refList.push({ src: src, full: src, cover: false });
-      });
-    }
     renderRefs();
     UI.openModal('tplModal');
   }
@@ -486,9 +481,7 @@
   $('#tfCoverImg').addEventListener('click', function (e) {
     e.preventDefault();
     e.stopPropagation();
-    var t = draft.templates.find(function (x) { return x.id === editingId; });
-    var big = (t && (t.gallery || t.photo)) || $('#tfCoverImg').getAttribute('src');
-    zoomImage(big, '模版预览 · ' + ($('#tfName').value || '未命名模版'));
+    zoomImage(coverSrc, '模版预览 · ' + ($('#tfName').value || '未命名模版'));
   });
   $('#tfCoverInput').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0];
@@ -501,7 +494,7 @@
     if (files.length > room) UI.toast('最多 5 张，已忽略多余的 ' + (files.length - room) + ' 张', 'warn');
     files.slice(0, room).forEach(function (f) {
       UI.readFile(f, function (url) {
-        refList.push({ src: url, cover: false });
+        if (refList.length < 5) refList.push(url);
         renderRefs();
       });
     });
@@ -529,8 +522,8 @@
     var t = draft.templates.find(function (x) { return x.id === editingId; });
     if (t) {
       Object.assign(t, payload);
-      if (coverSrc) t.cover = coverSrc;
-      t.refs = refList.map(function (r) { return r.full || r.src; });
+      if (coverSrc) { t.cover = coverSrc; t.gallery = coverSrc; }
+      t.refs = refList.slice();
     } else {
       t = Object.assign({
         id: 'tpl-' + Date.now(),
@@ -539,7 +532,7 @@
         theme: 'dark',
         photo: coverSrc || 'assets/img/tpl-misirui.jpg',
         cover: coverSrc || 'assets/img/cover-tpl-misirui.jpg',
-        refs: refList.map(function (r) { return r.full || r.src; }),
+        refs: refList.slice(),
         refMode: 'style',
         gallery: coverSrc || 'assets/img/tpl-misirui.jpg',
         stylePrompt: '',

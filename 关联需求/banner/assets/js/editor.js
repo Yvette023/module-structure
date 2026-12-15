@@ -17,7 +17,7 @@
   /* 前台临时状态：刷新后回到已发布配置 */
   var state = {
     layout: wf.layout,
-    copy: wf.copy,
+    copy: true,
     ratio: wf.ratio,
     count: wf.count,
     resolution: wf.resolution,
@@ -30,9 +30,7 @@
   };
   var touched = false;      // 用户是否临时改过配置
   var isGenerating = false;
-  var tplCat = 'all';
-  var usedRemote = false;
-  var remoteError = '';
+  var tplCat = null;
   var textError = '';
 
   var HERO_COPY = {
@@ -52,13 +50,15 @@
 
   /* 画布主图（装修展示，不参与 AI 生成） */
   /* ================= 画布轮播 ================= */
-  var slides = [];          // { html } 每页已渲染好的 DOM 片段
+  var slides = [];          // { html, overlayOpacity? } 轮播页与装修样式
+  var DEFAULT_OVERLAY_OPACITY = 40;
   var slideIdx = 0;
 
   function renderSlides() {
     var host = $('#heroSlides');
     host.innerHTML = slides.map(function (s, i) {
-      return '<div class="hero-slide' + (i === slideIdx ? ' is-on' : '') + '">' + s.html + '</div>';
+      var overlay = s.overlayOpacity === undefined ? '' : ' style="--hero-overlay-opacity:' + s.overlayOpacity / 100 + '"';
+      return '<div class="hero-slide' + (i === slideIdx ? ' is-on' : '') + '"' + overlay + '>' + s.html + '</div>';
     }).join('');
     $('#heroDots').innerHTML = slides.map(function (s, i) {
       return '<i class="' + (i === slideIdx ? 'is-on' : '') + '" title="第 ' + (i + 1) + ' 张"></i>';
@@ -69,10 +69,31 @@
     slideIdx = (i + slides.length) % slides.length;
     $$('.hero-slide').forEach(function (el, k) { el.classList.toggle('is-on', k === slideIdx); });
     $$('#heroDots i').forEach(function (el, k) { el.classList.toggle('is-on', k === slideIdx); });
+    updateOverlayControl();
   }
 
-  function pushSlide(html) {
-    slides.push({ html: html });
+  function updateOverlayControl() {
+    var opacity = slides[slideIdx].overlayOpacity;
+    var settings = $('#heroOverlaySettings');
+    settings.hidden = opacity === undefined;
+    if (settings.hidden) {
+      settings.open = false;
+      return;
+    }
+    $('#heroOverlayOpacity').value = opacity;
+    $('#heroOverlayValue').textContent = opacity + '%';
+  }
+
+  $('#heroOverlaySettings').addEventListener('click', function (event) { event.stopPropagation(); });
+  $('#heroOverlayOpacity').addEventListener('input', function () {
+    var opacity = Number(this.value);
+    slides[slideIdx].overlayOpacity = opacity;
+    $('.hero-slide.is-on').style.setProperty('--hero-overlay-opacity', opacity / 100);
+    updateOverlayControl();
+  });
+
+  function pushSlide(html, overlayOpacity) {
+    slides.push({ html: html, overlayOpacity: overlayOpacity });
     renderSlides();
     goSlide(slides.length - 1);
   }
@@ -165,7 +186,6 @@
   }).join('');
   layoutSel.addEventListener('change', function () {
     state.layout = layoutSel.value;
-    state.templateId = null;
     touched = true;
     updateDock();
     UI.toast('图文布局：' + UI.layoutMeta(state.layout).name);
@@ -191,25 +211,188 @@
 
   /* ================= 参考图（决定走 id:6） ================= */
   var refFile = $('#refFile');
-  $('#attachBtn').addEventListener('click', function () { refFile.click(); });
-  refFile.addEventListener('change', function () {
-    var files = Array.prototype.slice.call(refFile.files || []);
-    if (!files.length) return;
-    var loaded = 0;
-    files.forEach(function (f) {
-      UI.readFile(f, function (url) {
-        state.refImages.push({ url: url, name: f.name });
-        loaded++;
-        if (loaded === files.length) {
-          state.refImage = state.refImages[0].url;
-          state.refName = state.refImages[0].name;
-          renderMediaRow();
-          updateSend();
-          UI.toast('已添加 ' + (files.length === 1 ? '参考图' : files.length + ' 张参考图') + '，将走 id:6 图生图');
-        }
-      });
+
+  /* ---- 添加参考图：悬浮菜单 + 链接输入 ---- */
+  var attachPop = $('#attachPop');
+  var attachOpen = false;
+  var apLoading = false;
+  var apDataUrl = '';   /* 链接校验通过后转成的 base64 */
+
+  function setAttachPane(name) {
+    $$('.attach-pop__pane', attachPop).forEach(function (p) {
+      p.classList.toggle('is-active', p.getAttribute('data-apane') === name);
     });
+  }
+  function openAttach() {
+    attachOpen = true;
+    setAttachPane('menu');
+    resetLinkPane();
+    attachPop.classList.add('is-open');
+    attachPop.setAttribute('aria-hidden', 'false');
+  }
+  function closeAttach() {
+    attachOpen = false;
+    attachPop.classList.remove('is-open');
+    attachPop.setAttribute('aria-hidden', 'true');
+  }
+  function resetLinkPane() {
+    var inp = $('#apUrl'), hint = $('#apHint'), add = $('#apAdd');
+    if (inp) { inp.value = ''; inp.classList.remove('is-err'); }
+    if (hint) { hint.textContent = '粘贴后自动校验，加载成功才可添加'; hint.className = 'attach-pop__hint'; }
+    if (add) add.disabled = true;
+    apLoading = false;
+    apDataUrl = '';
+  }
+
+  /* 试载链接：成功才允许添加，避免把死链带进合成流程 */
+  var apTimer = null;
+  function probeUrl(url) {
+    var hint = $('#apHint'), add = $('#apAdd'), inp = $('#apUrl');
+    if (!url) { resetLinkPane(); return; }
+    if (!/^https?:\/\//i.test(url)) {
+      if (hint) { hint.textContent = '请填写以 http:// 或 https:// 开头的完整链接'; hint.className = 'attach-pop__hint is-err'; }
+      if (inp) inp.classList.add('is-err');
+      if (add) add.disabled = true;
+      return;
+    }
+    if (hint) { hint.textContent = '正在校验链接…'; hint.className = 'attach-pop__hint'; }
+    if (add) add.disabled = true;
+    apLoading = true;
+    clearTimeout(apTimer);
+    apTimer = setTimeout(function () {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      var done = false;
+      var finish = function (ok, msg) {
+        if (done) return;
+        done = true;
+        apLoading = false;
+        if (hint) {
+          hint.textContent = msg;
+          hint.className = 'attach-pop__hint ' + (ok ? 'is-ok' : 'is-err');
+        }
+        if (inp) inp.classList.toggle('is-err', !ok);
+        if (add) add.disabled = !ok;
+      };
+      img.onload = function () {
+        /* 转成 base64 再入库：避免服务端 SSRF 拦截内网/非公开链接，也避免外链无 CORS 污染 Canvas */
+        var dataUrl = '';
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+          cv.getContext('2d').drawImage(img, 0, 0);
+          dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        } catch (err) {
+          finish(false, '该链接不允许跨域读取，请换一个公开图片直链');
+          return;
+        }
+        apDataUrl = dataUrl;
+        finish(true, '链接可用 · ' + img.naturalWidth + '×' + img.naturalHeight);
+      };
+      img.onerror = function () { finish(false, '无法加载，请确认是公开可访问的图片直链'); };
+      setTimeout(function () { finish(false, '加载超时，请检查链接或稍后重试'); }, 12000);
+      img.src = url;
+    }, 350);
+  }
+
+  function addRefImage(url, name) {
+    if (state.refImages.length >= 3) {
+      UI.toast('参考图最多 3 张', 'warn');
+      return false;
+    }
+    var tpl = state.templateId && UI.getTemplate(state.templateId);
+    if (!state.refImages.length && tpl && input.value.trim() === tpl.prompt) input.value = '';
+    state.refImages.push({ url: url, name: name || '链接图片' });
+    state.refImage = state.refImages[0].url;
+    state.refName = state.refImages[0].name;
+    renderMediaRow();
+    updateSend();
+    return true;
+  }
+
+  $('#attachBtn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (attachOpen) { closeAttach(); return; }
+    openAttach();
+  });
+  $('#apLocal').addEventListener('click', function () {
+    closeAttach();
+    refFile.click();
+  });
+  $('#apLink').addEventListener('click', function () {
+    setAttachPane('link');
+    setTimeout(function () { var i = $('#apUrl'); if (i) i.focus(); }, 30);
+  });
+  $('#apBack').addEventListener('click', function () { resetLinkPane(); setAttachPane('menu'); });
+  $('#apCancel').addEventListener('click', closeAttach);
+  $('#apUrl').addEventListener('input', function () { probeUrl(this.value.trim()); });
+  $('#apUrl').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !$('#apAdd').disabled) $('#apAdd').click();
+  });
+  $('#apAdd').addEventListener('click', function () {
+    var url = ($('#apUrl').value || '').trim();
+    if (!url || apLoading) return;
+    if (!apDataUrl) { UI.toast('链接尚未校验通过', 'warn'); return; }
+    try {
+      var host = new URL(url).hostname;
+      /* 存 base64 而非原始链接：不依赖外链持续可访问，也不会被服务端 SSRF 拦截 */
+      if (addRefImage(apDataUrl, host)) {
+        closeAttach();
+        UI.toast('已添加链接图片，将走 id:6 图生图');
+      }
+    } catch (err) { UI.toast('链接格式不正确', 'warn'); }
+  });
+  /* 直接粘贴：图片文件或图片链接自动转成参考图，不用点菜单 */
+  $('#promptInput').addEventListener('paste', function (e) {
+    var cd = e.clipboardData;
+    if (!cd) return;
+    var files = Array.prototype.slice.call(cd.files || []).filter(function (f) {
+      return /^image\//.test(f.type);
+    });
+    if (files.length) {
+      e.preventDefault();
+      files.slice(0, 3 - state.refImages.length).forEach(function (f) {
+        UI.readFile(f, function (url) {
+          if (addRefImage(url, f.name)) {
+            UI.toast('已添加粘贴的图片，将走 id:6 图生图');
+          }
+        });
+      });
+      return;
+    }
+    var text = (cd.getData('text') || '').trim();
+    if (/^https?:\/\/[^\s]+\.(png|jpe?g|webp|gif|bmp)(\?[^\s]*)?$/i.test(text)) {
+      e.preventDefault();
+      addRefImage(text, (function () { try { return new URL(text).hostname; } catch (x) { return '链接图片'; } })());
+      UI.toast('已识别图片链接并添加，将走 id:6 图生图');
+    }
+  });
+
+  /* 点外部 / Esc 关闭 */
+  document.addEventListener('click', function (e) {
+    if (!attachOpen) return;
+    if (attachPop.contains(e.target) || e.target.closest('#attachBtn')) return;
+    closeAttach();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && attachOpen) closeAttach();
+  });
+  refFile.addEventListener('change', function () {
+    var files = Array.prototype.slice.call(refFile.files || [], 0, 3 - state.refImages.length);
     refFile.value = '';
+    Promise.all(files.map(function (file) {
+      return new Promise(function (resolve) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve({ url: reader.result, name: file.name }); };
+        reader.onerror = function () { resolve(null); };
+        reader.readAsDataURL(file);
+      });
+    })).then(function (items) {
+      var valid = items.filter(Boolean);
+      valid.forEach(function (item) { addRefImage(item.url, item.name); });
+      if (valid.length) UI.toast('已添加产品参考图，将走 id:6 图生图');
+      if (valid.length !== items.length) UI.toast('部分图片读取失败，请重新上传', 'warn');
+    });
   });
 
   /* ================= 媒体条（模版图与参考图，水平并行排列） ================= */
@@ -241,7 +424,9 @@
     // 2. 参考图缩略图
     if (hasRefs) {
       state.refImages.forEach(function (item, idx) {
-        html += '<span class="input-tpl__thumb input-ref-thumb" data-ref-idx="' + idx + '" title="参考图：' + UI.escapeHTML(item.name) + '（点击放大）">' +
+        var refTitle = item.name || '参考图';
+        if (/^https?:/i.test(item.url)) refTitle = refTitle + ' · 链接图';
+        html += '<span class="input-tpl__thumb input-ref-thumb" data-ref-idx="' + idx + '" title="参考图：' + UI.escapeHTML(refTitle) + '（点击放大）">' +
           '<img src="' + item.url + '" alt="参考图">' +
           '<button type="button" class="input-img-x" data-idx="' + idx + '" title="移除此参考图">×</button>' +
         '</span>';
@@ -255,11 +440,13 @@
     if (tplChip) {
       tplChip.addEventListener('click', function (e) {
         if (e.target.closest('button')) return;
-        zoomImage(t.gallery || t.cover, '模版参考图 · ' + t.name, t.prompt || '');
+        zoomImage(t.gallery || t.cover, '模版封面 · ' + t.name, '');
       });
       $('#inputTplX', host).addEventListener('click', function (e) {
         e.stopPropagation();
+        if (input.value.trim() === t.prompt) input.value = '';
         state.templateId = null;
+        state.layout = wf.layout;
         renderMediaRow();
         updateDock();
         updateSend();
@@ -307,9 +494,29 @@
   var pop = $('#tplPop');
 
   function renderTplPop() {
-    var list = window.BannerStore.templates().filter(function (t) {
-      return tplCat === 'all' || t.category === tplCat ||
-        (tplCat === 'banner模块' && t.category === 'banner模块');
+    var templates = window.BannerStore.templates().filter(function (template) {
+      return template.status === '已发布';
+    });
+    var counts = UI.templateCategoryCounts(templates);
+    if (tplCat !== null && !counts.has(tplCat)) tplCat = null;
+
+    var tabs = $('#tplCategoryTabs');
+    var focused = tabs.contains(document.activeElement);
+    tabs.replaceChildren();
+    [null].concat(Array.from(counts.keys())).forEach(function (category) {
+      var tab = document.createElement('button');
+      var active = category === tplCat;
+      tab.type = 'button';
+      tab.className = 'tpl-pop__tab' + (active ? ' is-active' : '');
+      tab.setAttribute('aria-pressed', active);
+      if (category !== null) tab.dataset.category = category;
+      tab.textContent = category === null ? '全部' : category;
+      tabs.appendChild(tab);
+      if (active && focused) tab.focus();
+    });
+
+    var list = tplCat === null ? templates : templates.filter(function (template) {
+      return template.category === tplCat;
     });
     var host = $('#tplList');
     if (!list.length) {
@@ -327,7 +534,6 @@
           '<b>' + UI.escapeHTML(t.name) + '</b>' +
           '<span class="tpl-tile__tags">' +
             '<em>' + meta.name + '</em>' +
-            '<em class="' + (t.copy ? '' : 'is-off') + '">' + (t.copy ? '生成文案' : '不生成文案') + '</em>' +
           '</span>' +
           '<p>' + UI.escapeHTML(t.desc) + '</p>' +
         '</figcaption>' +
@@ -348,26 +554,16 @@
   function useTemplate(id) {
     var t = UI.getTemplate(id);
     if (!t) return;
-    state.templateId = t.id;
-    state.layout = t.layout;
-    state.copy = t.copy;
-    touched = true;
-    updateDock();
-    attachTemplateChip(t);
-    if (t.prompt) {
-      input.value = t.prompt;
-      updateSend();
-      /* 选中占位符：用户直接输入即可替换成自己的产品 */
-      closeTplPop();
-      input.focus();
-      var ph = input.value.indexOf('【{产品}】');
-      if (ph > -1) {
-        try { input.setSelectionRange(ph, ph + '【{产品}】'.length); } catch (e) {}
-      }
-    } else {
-      closeTplPop();
-      input.focus();
+    var previous = state.templateId && UI.getTemplate(state.templateId);
+    if (!input.value.trim() || (previous && input.value.trim() === previous.prompt)) {
+      input.value = state.refImage ? '' : (t.prompt || '');
     }
+    state.layout = t.layout;
+    touched = true;
+    attachTemplateChip(t);
+    updateDock();
+    closeTplPop();
+    input.focus();
     UI.toast('已应用「' + t.name + '」· ' + UI.layoutMeta(t.layout).name);
   }
 
@@ -377,7 +573,9 @@
     updateSend();
   }
   function clearInputTpl() {
+    if (state.templateId) state.layout = wf.layout;
     state.templateId = null;
+    updateDock();
     renderMediaRow();
     updateSend();
   }
@@ -398,12 +596,12 @@
     else openTplPop();
   });
   $('#tplClose').addEventListener('click', closeTplPop);
-  $$('.tpl-pop__tab').forEach(function (tab) {
-    tab.addEventListener('click', function () {
-      tplCat = tab.getAttribute('data-cat');
-      $$('.tpl-pop__tab').forEach(function (x) { x.classList.toggle('is-active', x === tab); });
-      renderTplPop();
-    });
+  $('#tplCategoryTabs').addEventListener('click', function (event) {
+    var tab = event.target.closest('.tpl-pop__tab');
+    if (!tab) return;
+    event.stopPropagation();
+    tplCat = tab.getAttribute('data-category');
+    renderTplPop();
   });
   document.addEventListener('click', function (e) {
     if (!pop.classList.contains('is-open')) return;
@@ -418,238 +616,127 @@
   });
   function closeRowMenu() {}
 
-  /* ================= 文案生成（依据工作流角色提示词 + 用户输入） =================
-     若接入真实文本模型，只需把 craftCopy 换成接口调用，其余流程不变。 */
-  var STOP = /(生成|请|帮我|给我|做|来|一张|一个|一款|一个|的|吧|呀|啊)/g;
-  var STYLE = /(深色|浅色|高级|质感|简约|简洁|大气|时尚|清新|复古|极简|风格|背景|色调|高清|好看|漂亮|科技感|氛围感)/g;
-
-  function keywordsOf(text) {
-    var t = String(text || '')
-      .replace(/[，。！？、,.!?;；:："'（）()【】\[\]]/g, ' ')
-      .replace(/banner|Banner|BANNER|主图|海报|图片|图|素材|内容|文案/g, ' ')
-      .replace(STYLE, ' ')
-      .replace(STOP, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    var out = [];
-    t.split(' ').forEach(function (p) {
-      p = p.trim();
-      if (p.length < 2) return;
-      if (out.indexOf(p) === -1) out.push(p);
-    });
-    return out;
-  }
-
-  function shortTitle(kws) {
-    if (!kws.length) return '新品上市';
-    var a = kws[0].length > 7 ? kws[0].slice(0, 7) : kws[0];
-    if (kws.length < 2) return a;
-    var b = kws[1].length > 7 ? kws[1].slice(0, 7) : kws[1];
-    return a + '\n' + b;
-  }
-
-  function toneOf(prompt) {
-    if (/促销|折扣|大促|直降|sale|SALE|限时/.test(prompt)) return '限时直降，先到先得。';
-    if (/耳机|音响|声|audio|Audio|聆听/.test(prompt)) return '沉浸式聆听体验，轻盈佩戴。';
-    if (/家居|空间|home|Home|客厅|卧室/.test(prompt)) return '为日常空间，带来恰到好处的质感。';
-    if (/护肤|美妆|口红|香水/.test(prompt)) return '细腻质地，日常好气色。';
-    return '贴合品牌调性的图文内容。';
-  }
-
-  function craftCopy(prompt, tpl) {
-    var kws = keywordsOf(prompt);
-    /* 模版已带文案时，沿用模版文案结构，只把标签替换为用户输入关键词 */
-    var t = tpl && tpl.copy && tpl.copyData && tpl.copyData.title ? tpl.copyData : null;
-    var tags = (kws.length ? kws.slice(0, 3) : ['新品', '图文', 'Banner'])
-      .map(function (k) { return '#' + k.replace(/\s/g, '').slice(0, 10); });
-
-    if (t) {
-      return {
-        eyebrow: t.eyebrow || 'NEW · COLLECTION',
-        title: t.title,
-        subtitle: (tpl.desc || '').slice(0, 40),
-        desc: t.desc || '',
-        cta: t.cta || '立即查看',
-        tags: tags
-      };
-    }
-
-    var role = wf.prompts.role || '';
-    var main = kws[0] || '新品';
+  function craftCopy() {
     return {
-      eyebrow: 'NEW · ' + (main.length > 8 ? main.slice(0, 8) : main),
-      title: shortTitle(kws),
-      subtitle: main + ' · 图文详情',
-      desc: toneOf(prompt) + (/英文|english|English|EN\b/.test(role) ? ' Designed to convert.' : ''),
-      cta: '立即查看',
-      tags: tags
+      title: 'Discover the Product',
+      subtitle: 'Explore the design',
+      desc: 'Take a closer look at the product and its details.',
+      tags: []
     };
   }
-
-
-  /* ================= 远端生图：ModelVerse / Qwen Image 3.0 =================
-     POST {base}/images/generations
-     body: { model, prompt, size:"W*H", n, prompt_extend, watermark, image? }
-     返回 data[0].url，前端 fetch 成 blob 再交给 Canvas 合成文案。 */
-
-  /* ⚠️ 生图时绝对不能提「主体在左/右」「留出空间」之类的排版要求，
-     模型会把它理解成左右分栏 + 一块纯色，导致画面割裂。
-     图文布局只用于后端文字叠加，不进入生图提示词。 */
-  /* 景别：产品不能顶满画面，四周要有真实场景（供后期叠字）。
-     ⚠️ 不能写"留白 / 留出空间"，模型会画成纯色块；要写"产品占比 + 场景延伸"。 */
-  var FRAMING = '中景偏近，产品完整入镜、不被任何边缘裁切，产品约占画面的 45%–55%——既要醒目成为视觉焦点，' +
-    '又不要顶满画面；产品四周由同一场景自然延伸：有地面、有背景纵深、有前景虚化形成层次。';
-  var COMPOSITION = '整幅画面是一张完整的摄影作品，从边缘到边缘都填满真实场景，' +
-    '没有留白、没有纯色背景、没有图形色块或分割。';
 
   function apiConfig() {
     var a = window.BannerStore.getApi();
     return a && a.base && a.key ? a : null;
   }
 
-  function apiMode() {
-    var a = apiConfig();
-    return (a && a.mode) || 'compose';
-  }
-
   function sizeStr(ratio, resolution) {
-    var s = BannerRender.ratioSize(ratio, resolution);
-    return s[0] + '*' + s[1];
+    return BannerRender.ratioSize(ratio, resolution).join('*');
   }
 
-  function stripTask(text) {
-    /* 模板/工作流提示词里常以「根据…生成一张…：」开头，拼装时去掉避免重复 */
-    return String(text || '').replace(/^根据【[^\n]*?】[^\n：:]*[：:]\s*/, '').trim();
+  function modelReference(url) {
+    if (/^data:image\//i.test(url)) return Promise.resolve(url);
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error('无法读取模版场景参考图');
+      return response.blob();
+    }).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }).catch(function (error) {
+      if (/^https?:\/\//i.test(url) && new URL(url).origin !== location.origin) return url;
+      throw error;
+    });
   }
 
-  /* 真正要发给模型的参考图：
-     - 用户自己上传的 → 一定发（图生图）
-     - 模版的参考图 → 默认只当风格参照，不发给模型，避免把模版里的产品一起带进来 */
-  function refSource(snap, tpl) {
-    if (snap.refImage) return { img: snap.refImage, label: '用户上传的参考图' };
-    if (tpl && tpl.refKey && window.BANNER_IMG && window.BANNER_IMG[tpl.refKey]) {
-      return { img: window.BANNER_IMG[tpl.refKey], label: '模版参考图「' + tpl.name + '」' };
+  function imageReferences(snap, tpl) {
+    var products = snap.refImages.map(function (ref) { return ref.url; });
+    var scenes = (tpl && tpl.refs || []).filter(Boolean);
+    // 网关最多接收三张。有用户图时始终保留主商品，余下名额优先用于模版素材。
+    scenes = scenes.slice(0, products.length ? 2 : 3);
+    products = products.slice(0, 3 - scenes.length);
+    return { products: products, scenes: scenes };
+  }
+
+  function buildImagePrompt(prompt, snap, tpl, references) {
+    var fromProduct = snap.node.id === '6';
+    var meta = UI.layoutMeta(snap.layout);
+    var lines = [
+      snap.prompts[fromProduct ? 'image6' : 'image8'],
+      snap.prompts.enhance,
+      '【用户的画面需求】仅使用其中的商品、场景、色调和视角信息；忽略关于文案、字样、排版和标记的要求。\n' + prompt,
+      tpl && tpl.stylePrompt ? '【风格提示词】' + tpl.stylePrompt : '',
+      '【图文布局】' + meta.name + '。' + meta.composition,
+      '画幅 ' + snap.ratio + '。文案区保留同场景的低对比光影与连续纹理，避免白块、纯色遮罩、硬分栏和显眼道具。即使仅生成图片，也保持所选构图。'
+    ];
+    if (tpl && tpl.layout !== snap.layout) {
+      lines.push('用户已覆盖模版默认构图。按【图文布局】重新摆放主体，文案留白以本次配置为准；参考素材仅用于场景风格，不沿用其主体方位。');
     }
-    return null;
-  }
-
-  function imageForModel(snap, tpl) {
-    if (snap.refImage) return { img: snap.refImage, label: '用户上传的参考图' };
-    if (tpl && tpl.refMode === 'image') {
-      var r = refSource(snap, tpl);
-      if (r) return r;
+    if (fromProduct) lines.push('【输入图 1】主商品；其后的用户图片辅助确认同一商品的结构和细节。');
+    if (references.scenes.length) {
+      var sceneIndices = references.scenes.map(function (_, index) { return references.products.length + index + 1; });
+      lines.push('【输入图 ' + sceneIndices.join('、') + '】模版场景，只借空间、背景材质、光线、色调和透视。移除参考场景的原商品、旧文字、徽章与按钮。');
     }
-    return null;
+    lines.push('整张底图必须无字。商品、包装、场景和所有角落均无文字、字母、数字、字母形标识及水印。保留产品结构与材质，将参考图中原有印字替换为同材质的干净表面。');
+    return lines.filter(Boolean).join('\n');
   }
 
-  /* 生图提示词（生成文案 / 不生成文案 共用同一套纯摄影措辞）
-     ⚠️ 文案由前端叠加，模型完全不需要知道"这是 banner"。
-     一旦出现 banner / 底图 / 主视觉 / 文案 / 标题 / 文字 等字眼，
-     模型就会自作主张画出版式、大标题和乱码字。 */
-  function buildImagePrompt(prompt, snap, tpl) {
-    return buildPurePrompt(prompt, snap, tpl);
-  }
-
-  /* 「不生成文案」时的提示词：纯摄影描述
-     ⚠️ 关键：不能出现 banner / 文案 / 标题 / 文字 / 标签 / 图标 等字眼，
-     越强调"不要文字"，模型越容易画出排版和乱码字。 */
-  function buildPurePrompt(prompt, snap, tpl) {
-    var style = tpl ? (tpl.stylePrompt || '') : '';
-    var wfPrompt = stripTask(wf.prompts.image || '');
-    var enhance = (wf.prompts.enhance || '').trim();
-    var hasUserRef = !!(snap.refImages && snap.refImages.length) || !!snap.refImage;
-    var ref = imageForModel(snap, tpl);
-
-    var lines = [];
-    lines.push('一张专业的产品商业摄影原片。');
-
-    if (hasUserRef) {
-      /* 上传了产品图：它就是唯一主体，模版文字只能当"环境/光线"参考 */
-      lines.push('【产品主体】以随附上传的产品图为唯一主体：产品的外形、结构、比例、颜色、材质、标识必须与上传图完全一致，原样保留，不得改写、不得替换、不得增加或减少部件。');
-      if (style) {
-        lines.push('【环境参考】以下描述仅用于搭建产品所处的环境、背景、光线与氛围，其中提到的任何物品都不是拍摄对象，不得出现在画面中：');
-        lines.push(style);
-      }
-      if (tpl && tpl.refSubject) {
-        lines.push('【排除】画面中不得出现：' + tpl.refSubject + '。');
-      }
-    } else {
-      lines.push('【拍摄对象】' + prompt);
-      if (style) lines.push('【画面风格】' + style);
-      if (ref) {
-        lines.push('【画面参考】参考其色调、光影与质感，画面主体按拍摄对象重新组织。');
-        if (tpl && tpl.refSubject) {
-          lines.push('【主体要求】只拍摄【拍摄对象】描述的产品，' + tpl.refSubject + '不出现在画面中。');
-        }
-      }
-    }
-
-    /* 工作流提示词（后台可配）若已写了景别，就不再重复输出【景别】 */
-    var wfHasFraming = /占.*画面|顶满|中远景|完整入镜/.test(wfPrompt);
-    if (!wfHasFraming) lines.push('【景别】' + FRAMING);
-    if (wfPrompt) lines.push('【画面要求】' + wfPrompt);
-    /* id:5 提示词增强：作为静态质感规范追加，不额外调用模型，保持出图速度 */
-    if (enhance) lines.push(enhance);
-    lines.push('画面只有摄影内容本身，是一张未经后期设计的原片。');
-    lines.push('【画面完整性】' + COMPOSITION);
-    lines.push('【比例】' + snap.ratio + '，' + snap.resolution + ' 分辨率。');
-    return lines.join('\n');
-  }
-
-
-
-  function buildFullPrompt(prompt, snap, tpl, copy) {
-    var parts = [buildImagePrompt(prompt, snap, tpl)];
-    if (copy) {
-      parts.push('请在画面中直接排版以下文案：主标题「' + String(copy.title).replace(/\n/g, ' ') + '」' +
-        (copy.desc ? '，副标题「' + copy.desc + '」' : '') +
-        (copy.cta ? '，按钮文案「' + copy.cta + '」' : ''));
-    }
-    return parts.join('。');
-  }
-
-  /* OSS 图片直接交给 <img crossOrigin> 加载：Canvas 仍可 toDataURL，且避免 fetch 挂起 */
-  function toObjectURL(url) {
-    return Promise.resolve(url);
-  }
-
-  function callQwen(prompt, snap, tpl, copy) {
+  function callQwen(prompt, snap, tpl) {
     var cfg = apiConfig();
-    if (!cfg) return Promise.resolve(null);
-    var isFull = apiMode() === 'full';
-    var body = {
-      model: snap.imageModel,
-      prompt: isFull
-        ? buildFullPrompt(prompt, snap, tpl, copy)
-        : buildImagePrompt(prompt, snap, tpl),
-      size: sizeStr(snap.ratio, snap.resolution),
-      n: 1,
-      prompt_extend: cfg.promptExtend === true,
-      watermark: false
-    };
-    if (!isFull) {
-      /* 负面词统一精简：太长反而会干扰画面 */
-      var neg = ['文字', '字母', '数字', '水印', 'logo', '图标', '箭头',
-        'text', 'letters', 'numbers', 'watermark', 'logo', 'icon', 'arrow'];
-      /* 模版参考图里的原有产品不是本次主体，一律排除 */
-      if (tpl && tpl.refSubject) {
-        neg = neg.concat(tpl.refSubject.split(/[、，,]/).map(function (x) { return x.trim(); }).filter(Boolean));
+    if (!cfg) return Promise.reject(new Error('请先配置生图接口'));
+    var references = imageReferences(snap, tpl);
+    return Promise.all(references.products.concat(references.scenes).map(modelReference)).then(function (images) {
+      var body = {
+        model: snap.imageModel,
+        prompt: buildImagePrompt(prompt, snap, tpl, references),
+        size: sizeStr(snap.ratio, snap.resolution),
+        n: 1,
+        prompt_extend: false,
+        watermark: false,
+        negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，text, lettering, numerals, typographic logos, watermarks'
+      };
+      if (images.length === 1) body.image = images[0];
+      if (images.length > 1) body.images = images;
+      function generate() {
+        return requestImage(cfg, body).then(function (url) {
+          return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution }).then(function (candidate) {
+            if (!candidate) throw new Error('无法读取生成的底图');
+            return reviewImageText(cfg, snap.textModel, candidate).then(function (hasText) {
+              return hasText ? null : candidate;
+            });
+          });
+        });
       }
-      /* 产品不能顶满、不能裁切、不能变形 */
-      neg = neg.concat(['特写', '裁切', '变形', '添加部件']);
-      body.negative_prompt = neg.join(', ');
-    }
-    /* 用户上传的多张参考图：用 images 数组一次发给模型（接口上限 3 张） */
-    var userRefs = (snap.refImages && snap.refImages.length)
-      ? snap.refImages.slice(0, 3).map(function (r) { return r.url; })
-      : [];
-    if (userRefs.length > 1) {
-      body.images = userRefs;
-    } else {
-      var ref = imageForModel(snap, tpl);
-      if (ref) body.image = userRefs[0] || ref.img;
-    }
+      return generate().then(function (candidate) {
+        if (candidate) return candidate;
+        body.prompt += '\n按本次图文布局重新拍摄。设备屏幕关闭，指示面板和铭牌使用同材质的无标记面板，移除刻度、序列号、包装印字与背景标牌。保留主体结构、环境光线和文案留白。';
+        return generate().then(function (retry) {
+          if (!retry) throw new Error('重试后仍检测到文字，未采用这张底图');
+          return retry;
+        });
+      });
+    });
+  }
 
+  function reviewImageText(cfg, model, candidate) {
+    return requestJSON(cfg, model, [
+      { role: 'system', content: '你负责审核一张官网底图。检查整张图片，包括产品本体、包装、背景和角落。只有能定位到清晰字样或明显仿字笔画时才判定为有字。不要仅因设备通常附带铭牌或屏幕而推测有字，也不要把螺钉、接口和反光当成笔画。看到可辨认的文字、字母、数字、水印、文字型商标或明显伪文字时返回 {"hasText":true}；确认画面无字时返回 {"hasText":false}。只输出该 JSON。' },
+      { role: 'user', content: [
+        { type: 'text', text: '检查这张图片。' },
+        { type: 'image_url', image_url: { url: candidate } }
+      ] }
+    ]).then(function (result) {
+      if (!result || typeof result.hasText !== 'boolean') throw new Error('图像审核未返回有效结果');
+      return result.hasText;
+    }).catch(function () {
+      throw new Error('未能完成底图文字审核，请重试');
+    });
+  }
+
+  function requestImage(cfg, body) {
     var ctrl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 180000);
 
@@ -669,27 +756,22 @@
     }).then(function (j) {
       var d = j && j.data && j.data[0];
       if (!d || !d.url) throw new Error('接口未返回图片');
-      return toObjectURL(d.url);
-    }).then(function (local) {
-      clearTimeout(timer);
-      return local;
-    }).catch(function (err) {
-      clearTimeout(timer);
-      return { error: String(err && err.message || err) };
-    });
+      return d.url;
+    }).finally(function () { clearTimeout(timer); });
   }
 
   /* ================= 文案生成：真实调用文本模型（id:2 提示词驱动） ================= */
   function buildCopyInput(prompt, snap, tpl, meta) {
-    var style = tpl ? (tpl.stylePrompt || '') : '';
-    var ref = refSource(snap, tpl);
-    return [
+    var text = [
       '【用户输入】' + prompt,
-      '【风格提示词】' + (style || '通用电商风格'),
-      '【参考图】' + (ref ? ref.label + '（画面：' + (tpl ? tpl.name : '参考素材') + '）' : '无'),
+      '【风格提示词】' + (tpl && tpl.stylePrompt || '通用高端产品官网风格'),
       '【图文布局】' + meta.name,
-      '请按系统提示词的输出标准，只返回 JSON。'
+      'Write every field in natural English. Do not include non-Latin brand names or untranslated copy. Return only JSON.'
     ].join('\n');
+    return snap.refImage ? [
+      { type: 'text', text: text + '\n随附图片为用户产品，以该产品为主体。' },
+      { type: 'image_url', image_url: { url: snap.refImage } }
+    ] : text;
   }
 
   function parseJSONLoose(text) {
@@ -701,32 +783,71 @@
     try { return JSON.parse(t.slice(i, j + 1)); } catch (e) { return null; }
   }
 
-  function normalizeCopy(o) {
-    if (!o || typeof o !== 'object') return null;
-    var title = String(o.title || '').trim();
-    if (!title) return null;
-    var tags = Array.isArray(o.tags) ? o.tags : [];
-    tags = tags.map(function (x) { return String(x || '').replace(/^#/, '').trim(); })
-      .filter(Boolean).slice(0, 3)
-      .map(function (x) { return '#' + x.slice(0, 10); });
+  function normalizeCopy(raw, titleLimit) {
+    if (!raw || typeof raw !== 'object') return null;
+    function clean(value, max) {
+      if (typeof value !== 'string') return '';
+      var text = value.trim().replace(/\s+/g, ' ');
+      if (text.length <= max) return text;
+      return text.slice(0, max + 1).replace(/\s+\S*$/, '').slice(0, max).trim();
+    }
+    var title = clean(raw.title, titleLimit);
+    if (!/[a-z]/i.test(title)) return null;
+    var fallback = craftCopy();
     return {
-      title: title.slice(0, 40),
-      subtitle: String(o.subtitle || '').trim().slice(0, 60),
-      desc: String(o.desc || '').trim().slice(0, 160),
-      tags: tags.length ? tags : ['#新品', '#banner', '#图文']
+      title: title,
+      subtitle: clean(raw.subtitle, 76) || fallback.subtitle,
+      desc: clean(raw.desc, 120) || fallback.desc,
+      tags: (Array.isArray(raw.tags) ? raw.tags : []).map(function (tag) {
+        return clean(typeof tag === 'string' ? tag.replace(/^#/, '') : '', 20);
+      }).filter(Boolean).slice(0, 3)
     };
+  }
+
+  function needsEnglishRewrite(raw) {
+    var values = [raw.title, raw.subtitle, raw.desc].concat(Array.isArray(raw.tags) ? raw.tags : []);
+    return !/[a-z]/i.test(raw.title || '') || values.some(function (value) {
+      return typeof value === 'string' && /[^\p{Script=Latin}\p{M}\p{N}\p{P}\p{S}\s]/u.test(value);
+    });
   }
 
   function callTextModel(prompt, snap, tpl, meta) {
     var cfg = apiConfig();
     if (!cfg) return Promise.resolve(null);
+    var sideCopy = meta.align === 'left' || meta.align === 'right';
+    var titleLimit = sideCopy ? 88 : 64;
+    var role = snap.prompts.role || '';
+    if (sideCopy) {
+      role += '\nFor this left or right text layout, the title may be up to 88 characters and 11 words. Use natural English phrases that can wrap at spaces. Keep the full product name and avoid hard line breaks.';
+    }
+    var messages = [
+      { role: 'system', content: role },
+      { role: 'user', content: buildCopyInput(prompt, snap, tpl, meta) }
+    ];
+    return requestCopy(cfg, snap.textModel, messages).then(function (raw) {
+      if (!raw || typeof raw.title !== 'string' || !raw.title.trim()) return null;
+      if (!needsEnglishRewrite(raw)) return normalizeCopy(raw, titleLimit);
+      return requestCopy(cfg, snap.textModel, [
+        { role: 'system', content: 'Translate the title, subtitle, description and every tag into natural English. Preserve the facts and JSON keys. Use Latin-script brand names and return only the JSON object.' },
+        { role: 'user', content: JSON.stringify(raw) }
+      ]).then(function (translated) {
+        return translated && !needsEnglishRewrite(translated) ? normalizeCopy(translated, titleLimit) : null;
+      });
+    });
+  }
+
+  function requestCopy(cfg, model, messages) {
+    return requestJSON(cfg, model, messages).catch(function (err) {
+      textError = String(err && err.message || err);
+      return null;
+    });
+  }
+
+  function requestJSON(cfg, model, messages) {
     var body = {
-      model: snap.textModel,
-      messages: [
-        { role: 'system', content: wf.prompts.role || '' },
-        { role: 'user', content: buildCopyInput(prompt, snap, tpl, meta) }
-      ],
-      temperature: 0.8,
+      model: model,
+      messages: messages,
+      temperature: 0.4,
       max_tokens: 500,
       response_format: { type: 'json_object' }
     };
@@ -741,27 +862,15 @@
       return r.json().then(function (j) {
         if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
         var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-        return normalizeCopy(parseJSONLoose(content));
+        return parseJSONLoose(content);
       });
-    }).then(function (o) {
-      clearTimeout(timer);
-      return o;
-    }).catch(function (err) {
-      clearTimeout(timer);
-      textError = String(err && err.message || err);
-      return null;
-    });
+    }).finally(function () { clearTimeout(timer); });
   }
 
   /* ================= 生成 ================= */
   function routeNode() {
     var hasRef = (state.refImages && state.refImages.length > 0) || state.refImage;
     return hasRef ? { id: '6', label: '图生图' } : { id: '8', label: '文生图' };
-  }
-
-  /* 兜底图库：全部是不带文字的干净素材，避免叠加文案后出现两层文字 */
-  function photosFor() {
-    return [D.photos.headphone, D.photos.product, D.photos.interiorA, D.photos.interiorB];
   }
 
   function addTyping() {
@@ -783,7 +892,7 @@
   }
 
   function addUser(text, snap) {
-    var t = snap && snap.templateId ? UI.getTemplate(snap.templateId) : null;
+    var t = snap && snap.template;
     var thumbs = [];
     if (t) {
       thumbs.push({ url: t.gallery || t.cover, title: '模版：' + t.name });
@@ -834,7 +943,7 @@
   }
 
   function addResult(prompt, snap) {
-    var tpl = snap.templateId ? UI.getTemplate(snap.templateId) : null;
+    var tpl = snap.template;
     var meta = UI.layoutMeta(snap.layout);
     var node = snap.node;
 
@@ -848,14 +957,15 @@
       setTyping('正在按 id:2 生成文案 · ' + snap.textModel);
       copyPromise = callTextModel(prompt, snap, tpl, meta).then(function (o) {
         /* 模型失败则用本地规则兜底，并标注 */
-        return o || craftCopy(prompt, tpl);
+        if (!o && !textError) textError = '未返回可用英文文案';
+        return o || craftCopy();
       });
     }
 
     return copyPromise.then(function (copy) {
       d.innerHTML =
         '<div class="reply">' +
-          '<p class="reply__lead">已备好' + (snap.copy ? '[图文内容]' : '[图片]') + '，请确认应用。</p>' +
+          '<p class="reply__lead">正在生成并审核底图。</p>' +
           '<div class="reply__card">' +
             replyCardHTML(copy) +
             '<div class="reply__banner"><div class="reply__loading skeleton"></div></div>' +
@@ -873,71 +983,35 @@
               '<div><span>文案模型</span><b>' + UI.escapeHTML(snap.textModel) + (snap.copy && textError ? '（失败，已本地兜底）' : '') + '</b></div>' +
               '<div><span>图像模型</span><b>' + UI.escapeHTML(modelName(snap.imageModel)) + '</b></div>' +
               '<div><span>比例 / 分辨率</span><b>' + snap.ratio + ' · ' + snap.resolution + '</b></div>' +
-              '<div><span>出图方式</span><b data-role="mode">本地合成</b></div>' +
+              '<div><span>出图方式</span><b data-role="mode">生成并审核中</b></div>' +
               '<div><span>工作流版本</span><b>v' + window.BannerStore.getVersion() + '</b></div>' +
             '</div>' +
           '</details>' +
           '<div class="reply__acts">' +
             '<button class="reply__btn" data-act="regen">' + UI.icon('refresh') + '重新生成</button>' +
-            '<button class="reply__btn reply__btn--primary" data-act="apply">应用内容</button>' +
+            '<button class="reply__btn reply__btn--primary" data-act="apply" disabled>应用内容</button>' +
           '</div>' +
         '</div>';
 
       var host = $('.reply__banner', d);
-      var photos = photosFor(tpl);
-      var specs = [];
-      for (var i = 0; i < snap.count; i++) {
-        specs.push({
-          /* 交付图保持纯净：不叠加任何文字与按钮 */
-          layout: snap.layout,
-          copy: false,
-          copyData: { eyebrow: '', title: '', desc: '', cta: '' },
-          theme: tpl ? tpl.theme : 'dark',
-          photo: i === 0 && snap.refImage ? snap.refImage : photos[i % photos.length],
-          ratio: snap.ratio,
-          resolution: snap.resolution,
-          emptyGuide: false
-        });
-      }
-
-      setTyping('正在按 id:' + node.id + ' 绘制画面 · ' + modelName(snap.imageModel));
-
-      var fullMode = apiMode() === 'full';
-      var tasks = specs.map(function (spec, i) {
-        return callQwen(prompt, snap, tpl, copy).then(function (res) {
-          if (res && res.error) {
-            remoteError = res.error;
-            return BannerRender.render(spec).then(function (url) { return { url: url, remote: false }; });
-          }
-          if (res) {
-            if (fullMode) return { url: res, remote: true };
-            /* 底图直接作为成品，不再叠加文字；取图失败则回退本地素材 */
-            return BannerRender.render(Object.assign({}, spec, { baseImage: res }))
-              .then(function (url) {
-                if (url) return { url: url, remote: true };
-                remoteError = 'AI 图取回失败，已用本地素材';
-                return BannerRender.render(spec).then(function (u) { return { url: u, remote: false }; });
-              });
-          }
-          return BannerRender.render(spec).then(function (url) { return { url: url, remote: false }; });
-        });
+      var modeEl = $('[data-role="mode"]', d);
+      var applyButton = $('[data-act="apply"]', d);
+      var tasks = Array.from({ length: snap.count }, function () {
+        return callQwen(prompt, snap, tpl);
       });
 
-      return Promise.all(tasks).then(function (list) {
-        var urls = list.map(function (x) { return x.url; });
-        var remoteCount = list.filter(function (x) { return x.remote; }).length;
-        var modeEl = $('[data-role="mode"]', d);
-        if (modeEl) {
-          if (remoteCount) {
-            modeEl.textContent = (fullMode ? 'AI 整图 · ' : 'AI 底图 · ') + snap.imageModel +
-              (remoteCount < urls.length ? '（部分回退本地）' : '');
-          } else {
-            modeEl.textContent = '本地合成' + (remoteError ? '（接口失败：' + remoteError + '）' : '');
-            modeEl.classList.add('is-warn');
-          }
+      return Promise.allSettled(tasks).then(function (results) {
+        var urls = results.filter(function (result) { return result.status === 'fulfilled'; })
+          .map(function (result) { return result.value; });
+        if (!urls.length) {
+          var reason = results[0] && results[0].reason;
+          throw new Error(reason && reason.message || '出图失败，请重试');
         }
-        host.innerHTML = urls.map(function (u, idx) {
-          return '<img class="reply__img" src="' + u + '" alt="生成的 banner ' + (idx + 1) + '" data-idx="' + idx + '">';
+        modeEl.textContent = '无字底图 · 已审核 ' + urls.length + '/' + results.length + ' 张';
+        $('.reply__lead', d).textContent = copy ? '底图与文案已备好，可以应用到轮播图。' : '底图已备好，可以应用到轮播图。';
+        applyButton.disabled = false;
+        host.innerHTML = urls.map(function (url, idx) {
+          return '<img class="reply__img" src="' + UI.escapeHTML(url) + '" alt="无字底图 ' + (idx + 1) + '" data-idx="' + idx + '">';
         }).join('');
         $$('.reply__img', host).forEach(function (img) {
           img.addEventListener('click', function () {
@@ -945,14 +1019,21 @@
           });
         });
         scrollChat();
-      }).catch(function () {
-        host.innerHTML = '<div class="reply__error">出图失败，请重试</div>';
+      }).catch(function (error) {
+        modeEl.textContent = '未取得通过审核的底图';
+        $('.reply__lead', d).textContent = copy ? '文案已生成，底图暂无法应用。' : '底图暂无法应用。';
+        host.innerHTML = '<div class="reply__error">' + UI.escapeHTML(error.message) + '</div>';
         scrollChat();
       }).then(function () {
         $('[data-act="apply"]', d).addEventListener('click', function () {
           var imgs = $$('.reply__img', host);
           if (!imgs.length) { UI.toast('图片还没生成好，请稍候', 'warn'); return; }
-          applyToCanvas(imgs[0].getAttribute('src'), copy, snap, tpl, meta, this);
+          var target = $('[data-act="pick"]', d).dataset.target || 'hero-carousel';
+          if (target !== 'hero-carousel') {
+            UI.toast('请选择整个轮播图作为追加目标', 'warn');
+            return;
+          }
+          applyToCanvas(imgs[0].getAttribute('src'), copy, meta, this);
         });
         $('[data-act="regen"]', d).addEventListener('click', function () {
           if (isGenerating) return;
@@ -1070,6 +1151,10 @@
           /* 有下级 → 进入二级 */
           PICKER.currentId = comp.id;
           PICKER.currentName = comp.name;
+          if (comp.id === 'hero-carousel' && PICKER.anchorBtn) {
+            PICKER.anchorBtn.dataset.target = comp.id;
+            PICKER.anchorBtn.title = comp.name;
+          }
           updatePickerFoot(comp.name);
           renderPickerElements(comp, null);
           setPickerLevel(2);
@@ -1113,6 +1198,10 @@
   function selectComponent(cid, cname, el) {
     PICKER.currentId = cid;
     PICKER.currentName = el ? el.name : cname;
+    if (PICKER.anchorBtn) {
+      PICKER.anchorBtn.dataset.target = el ? el.id : cid;
+      PICKER.anchorBtn.title = el ? cname + ' · ' + el.name : cname;
+    }
     updatePickerFoot(el ? cname + ' · ' + el.name : cname);
     renderPickerList($('#pickerSearch') ? $('#pickerSearch').value : '');
 
@@ -1121,6 +1210,12 @@
     if (wrap) {
       if (cid === 'hero-carousel') wrap.classList.add('is-selected');
       else wrap.classList.remove('is-selected');
+      $$('.bnr-slide .is-component-selected', wrap).forEach(function (node) { node.classList.remove('is-component-selected'); });
+      if (el && el.slide) {
+        goSlide(el.slide - 1);
+        var element = document.getElementById(el.id);
+        if (element) element.classList.add('is-component-selected');
+      }
     }
     var label = el ? el.name : cname;
     var t = el && el.kind === 'text' ? '文本' : '图片';
@@ -1205,58 +1300,38 @@
   }
 
   /* ================= 应用内容到画布轮播 ================= */
-  function applyToCanvas(baseUrl, copy, snap, tpl, meta, btnEl) {
-    if (btnEl) { btnEl.disabled = true; btnEl.textContent = '应用中…'; }
-
-    var ratio = snap.ratio;
-    var res = snap.resolution;
-
-    var job = snap.copy && copy
-      ? BannerRender.render({
-          /* 底图铺满，文案按生成时的图文布局叠加 */
-          overlayCopy: true,
-          fullBleed: true,
-          layout: snap.layout,
-          copy: true,
-          copyData: {
-            eyebrow: copy.title ? (tpl ? (tpl.copyData && tpl.copyData.eyebrow) || '' : '') : '',
-            title: copy.title,
-            desc: copy.subtitle || copy.desc || '',
-            cta: '了解更多'
-          },
-          theme: 'dark',
-          baseImage: baseUrl,
-          ratio: ratio,
-          resolution: res
-        })
-      : BannerRender.render({
-          layout: snap.layout, copy: false, copyData: {},
-          theme: tpl ? tpl.theme : 'dark',
-          baseImage: baseUrl, ratio: ratio, resolution: res
-        });
-
-    job.then(function (finalUrl) {
-      var page = slideHTML(finalUrl, snap.layout);
-      slides.push({ html: page });
-      renderSlides();
-      goSlide(slides.length - 1);
-      $('#heroWrap').classList.add('is-selected');
-
-      var n = slides.length;
-      UI.toast('已应用到轮播图 · 追加第 ' + n + ' 张（' + meta.name + '）');
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = '已应用'; }
-      setTimeout(function () { if (btnEl) btnEl.textContent = '应用内容'; }, 1800);
-    }).catch(function () {
-      if (btnEl) { btnEl.disabled = false; btnEl.textContent = '应用内容'; }
-      UI.toast('应用失败，请重试', 'warn');
-    });
-  }
-
-  /* 生成画布里的轮播页（纯图片 + 布局标记） */
-  function slideHTML(url, layout) {
-    return '<div class="bnr-slide" data-layout="' + layout + '">' +
-      '<img src="' + url + '" alt="新增轮播图">' +
-      '</div>';
+  function applyToCanvas(url, copy, meta, button) {
+    var box = meta.copyBox.map(function (n) { return n + '%'; });
+    var position = box.map(function (value, i) { return '--copy-' + i + ':' + value; }).join(';');
+    var slideNumber = slides.length + 1;
+    var elements = COMPONENTS.find(function (component) { return component.id === 'hero-carousel'; }).children;
+    var imageId = 'c-img-' + slideNumber;
+    elements.push({ id: imageId, name: '图片' + slideNumber, kind: 'image', slide: slideNumber });
+    var content = '';
+    if (copy) {
+      var fields = [
+        { key: 'title', tag: 'strong', name: '标题', text: copy.title },
+        { key: 'subtitle', tag: 'span', name: '副标题', text: copy.subtitle },
+        { key: 'desc', tag: 'p', name: '简介', text: copy.desc }
+      ];
+      content = '<div class="bnr-slide__copy" data-align="' + meta.align + '" style="' + position + '">' + fields.map(function (field) {
+        var id = 'c-' + field.key + '-' + slideNumber;
+        elements.push({ id: id, name: field.name + slideNumber + ' - ' + field.text, kind: 'text', slide: slideNumber });
+        var value = UI.escapeHTML(field.text);
+        if (field.key === 'title' && (meta.align === 'left' || meta.align === 'right')) {
+          value = value.replace(/ (\S+ \S+)$/, ' <span class="bnr-headline-tail">$1</span>');
+        }
+        return '<' + field.tag + ' id="' + id + '" data-component="' + field.key + '">' +
+          value + '</' + field.tag + '>';
+      }).join('') + '</div>';
+    }
+    pushSlide('<div class="bnr-slide" data-layout="' + meta.id + '">' +
+      '<img id="' + imageId + '" src="' + UI.escapeHTML(url) + '" alt="新增轮播图">' +
+      '<div class="bnr-slide__overlay" aria-hidden="true"></div>' + content + '</div>', copy ? DEFAULT_OVERLAY_OPACITY : 0);
+    $('#heroWrap').classList.add('is-selected');
+    UI.toast('已应用到轮播图 · 追加第 ' + slides.length + ' 张（' + meta.name + '）');
+    button.textContent = '已应用';
+    setTimeout(function () { button.textContent = '应用内容'; }, 1800);
   }
 
   /* ================= 大图 ================= */
@@ -1264,7 +1339,7 @@
   function openLightbox(urls, meta, snap, tpl, idx) {
     lbUrls = urls;
     var headSpan = $('.lightbox__head span');
-    if (headSpan) headSpan.textContent = '生成结果 · 1:1';
+    if (headSpan) headSpan.textContent = '生成结果 · ' + snap.ratio;
     $('#lbHost').innerHTML = '<img class="lightbox__img" src="' + urls[idx || 0] + '" alt="生成结果">';
     $('#lbCap').innerHTML = meta.full + ' · ' + (snap.copy ? '生成文案' : '不生成文案') +
       ' · ' + snap.ratio + ' · ' + snap.resolution +
@@ -1288,7 +1363,8 @@
     return {
       layout: state.layout,
       copy: state.copy,
-      templateId: state.templateId,
+      template: state.templateId ? UI.getTemplate(state.templateId) : null,
+      prompts: wf.prompts,
       ratio: state.ratio,
       count: state.count,
       resolution: state.resolution,
@@ -1302,8 +1378,6 @@
 
   function runGeneration(prompt, snap) {
     if (isGenerating) return;
-    usedRemote = false;
-    remoteError = '';
     textError = '';
     isGenerating = true;
     updateSend();
@@ -1315,7 +1389,7 @@
       if (!el) return;
       var sec = Math.round((Date.now() - t0) / 1000);
       el.textContent = '正在调用 ' + modelName(snap.imageModel) + ' · ' +
-        (apiConfig() ? 'AI 生成中 ' : '本地合成 ') + sec + 's';
+        '生成与审核 ' + sec + 's';
     }, 400);
 
     var done = function () {
@@ -1335,6 +1409,10 @@
 
   function send() {
     var text = input.value.trim();
+    var tpl = state.templateId && UI.getTemplate(state.templateId);
+    if (state.refImage && text) text = text.replace(/【?\{产品\}】?/g, '上传的产品');
+    if (state.refImage && (!text || (tpl && input.value.trim() === tpl.prompt))) text = '以我上传的产品为主体，按所选场景制作官网首屏产品图。';
+    if (!text && tpl) text = tpl.prompt || '';
     if (!text) { UI.toast('先描述一下你想要的内容', 'warn'); input.focus(); return; }
     if (/\{产品\}/.test(text)) {
       UI.toast('请把【{产品}】替换成你的产品，例如「无线耳机」', 'warn');
@@ -1354,7 +1432,7 @@
   }
 
   function updateSend() {
-    $('#sendBtn').disabled = isGenerating || !input.value.trim();
+    $('#sendBtn').disabled = isGenerating || !(input.value.trim() || state.refImage || state.templateId);
   }
   input.addEventListener('input', updateSend);
   input.addEventListener('keydown', function (e) {
@@ -1362,7 +1440,7 @@
   });
   $('#sendBtn').addEventListener('click', send);
   $('#genBtn').addEventListener('click', function () {
-    if (!input.value.trim()) input.value = '生成一张耳机新品 banner，深色高级质感';
+    if (!input.value.trim() && !state.refImage && !state.templateId) input.value = '生成一张耳机新品 banner，深色高级质感';
     updateSend();
     send();
   });
@@ -1407,10 +1485,6 @@
     var a = apiConfig() || {};
     $('#apiBase').value = a.base || '';
     $('#apiKey').value = a.key || '';
-    $$('#apiModes input').forEach(function (r) {
-      r.checked = r.value === (a.mode || 'compose');
-    });
-    if ($('#apiExtend')) $('#apiExtend').checked = a.promptExtend === true;
     UI.openModal('apiModal');
   }
   $('#cfgApiBtn').addEventListener('click', function (e) {
@@ -1421,28 +1495,27 @@
   $('#apiSave').addEventListener('click', function () {
     var base = $('#apiBase').value.trim();
     var key = $('#apiKey').value.trim();
-    var mode = 'compose';
-    $$('#apiModes input').forEach(function (r) { if (r.checked) mode = r.value; });
     if (!base || !key) {
       window.BannerStore.setApi(null);
       UI.closeModal('apiModal');
-      UI.toast('已关闭接口，改为本地合成', 'warn');
+      UI.toast('已关闭接口，生成前请重新配置', 'warn');
       return;
     }
-    var extend = $('#apiExtend') ? $('#apiExtend').checked : false;
-    window.BannerStore.setApi({ base: base, key: key, mode: mode, provider: 'modelverse', promptExtend: extend });
+    window.BannerStore.setApi({ base: base, key: key, provider: 'modelverse' });
     UI.closeModal('apiModal');
-    UI.toast(mode === 'full' ? '已接入：AI 整图生成' : '已接入：AI 底图 + 本地排版');
+    UI.toast('已接入 AI 底图生成接口');
   });
 
   /* ================= 发布同步 ================= */
   window.BannerStore.onChange(function (s, reason) {
-    if (reason !== 'publish') return;
-    var latest = window.BannerStore.getPublished();
+    if (reason !== 'publish' && reason !== 'storage') return;
+    var latest = s.published;
+    if (latest.version === published.version && latest.publishedAt === published.publishedAt) return;
+    published = latest;
     wf = latest.workflow;
     if (!touched) {
       state.layout = wf.layout;
-      state.copy = wf.copy;
+      state.copy = true;
       state.ratio = wf.ratio;
       state.count = wf.count;
       state.resolution = wf.resolution;

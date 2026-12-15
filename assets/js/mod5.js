@@ -20,7 +20,8 @@
 
   /* 列表项：只保留 图标 + 标题 */
   function itemHTML(mode, it, i) {
-    var title = '<div class="m5__text"><h4>' + esc(it.title) + '</h4></div>';
+    var title = '<div class="m5__text"><h4>' + esc(it.title) + '</h4>' +
+      (it.subtitle ? '<p class="m5__sub">' + esc(it.subtitle) + '</p>' : '') + '</div>';
     if (mode === 'num') {
       return '<li class="m5__item"><span class="m5__num">0' + (i + 1) + '</span>' + title + '</li>';
     }

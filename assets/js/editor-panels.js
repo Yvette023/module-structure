@@ -522,11 +522,12 @@
     var body;
 
     if (s.structure === 'm5') {
-      var curLayout = s.layout;
-      var lPrefix = 'layout';
       var body = '';
 
       if (ui.m5tab === 'list') {
+        /* 内部列表：无需独立设置，统一跟随全局排版 */
+        var curLayout = s.layout;
+        var lPrefix = 'layout';
         /* 轮播列表 · 内部列表：列数设置 ➔ 图文布局 ➔ 容器对齐 ➔ 图文对齐 ➔ 宽度 ➔ 列中间距 ➔ 文字背景 */
         body += row(label('列数设置')) + select(lPrefix + '.listColumns', curLayout.listColumns || 3, [
           { v: 1, l: '1列' },
@@ -561,6 +562,25 @@
         body += fpropBgStrokeSection('文字背景', lPrefix + '.listTextBg', { hasFollowContent: false, streamlined: true });
         return body;
       }
+
+      /* 轮播列表：支持每页独立设置（独立设置开关仅在本 tab 提供） */
+      var slideIdx = Math.max(0, Math.min(ui.sel || 0, s.items.length - 1));
+      var currentSlide = s.items[slideIdx] || s.items[0] || {};
+      var isCustom = !!currentSlide.customLayout;
+      var curLayout = (isCustom && currentSlide.layout) ? currentSlide.layout : s.layout;
+      var lPrefix = isCustom ? ('items.' + slideIdx + '.layout') : 'layout';
+
+      var tipText = '开启后，下方排版仅对当前轮播图生效；关闭则跟随全局统一排版';
+
+      body += '<div class="frow fprop-custom-switch-row">' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span class="flabel fprop-switch-title" style="margin:0;font-size:12.5px;font-weight:600;color:var(--ui-text)">独立设置</span>' +
+          '<span class="fprop-info-badge" data-tip="' + esc(tipText) + '">' +
+            icon('info') +
+          '</span>' +
+        '</div>' +
+        sw('items.' + slideIdx + '.customLayout', isCustom) +
+      '</div>';
 
       /* 轮播列表 · 轮播主层：容器对齐 ➔ 文案对齐 ➔ 宽度 ➔ 文字间距 ➔ 文字背景 */
       var m5HAlign = curLayout.align || 'start';

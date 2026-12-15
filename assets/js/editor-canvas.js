@@ -731,8 +731,8 @@
     ];
 
     var inner = slides.map(function (sl, i) {
-      /* 统一使用全局 layout（已移除「独立设置」，不再兼容每页独立排版快照，避免旧存档导致设置不生效） */
-      var l = s.layout;
+      /* 支持每页独立排版（轮播列表「独立设置」开启时使用该页私有 layout，否则继承全局） */
+      var l = (sl.customLayout && sl.layout) ? sl.layout : s.layout;
 
       var hAlign = l.align || 'start';
       var vAlign = l.valign || 'center';

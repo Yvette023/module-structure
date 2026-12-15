@@ -99,15 +99,6 @@
       if (merged && merged.layout && merged.layout.listTextBg && merged.layout.listTextBg.border === 'rgba(0,0,0,0.08)') {
         merged.layout.listTextBg.border = '#ffffff';
       }
-      /* 已移除「独立设置」：清掉旧存档里每页的独立排版快照，统一走全局 layout */
-      if (merged && merged.structure === 'm5' && Array.isArray(merged.items)) {
-        merged.items.forEach(function (it) {
-          if (it && typeof it === 'object') {
-            delete it.customLayout;
-            delete it.layout;
-          }
-        });
-      }
       return merged;
     } catch (e) { return null; }
   }
@@ -322,6 +313,14 @@
         if (!p) return;
         var nextVal = !getPath(p);
         setPath(p, nextVal);
+        /* 轮播列表开启独立设置时：深拷贝全局 layout 作为初始值，避免突变 */
+        if (p.indexOf('customLayout') !== -1 && nextVal) {
+          var slideIdx = Math.max(0, Math.min(ui.sel || 0, state.items.length - 1));
+          var sl = state.items[slideIdx];
+          if (sl && (!sl.layout || typeof sl.layout !== 'object')) {
+            sl.layout = JSON.parse(JSON.stringify(state.layout));
+          }
+        }
         renderAll();
         return;
       }

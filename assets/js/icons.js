@@ -386,7 +386,13 @@
     youtube:
       '<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="4"/><path d="m10.2 9.2 5.4 2.8-5.4 2.8V9.2Z" fill="currentColor" stroke="none"/>',
     menuLevel:
-      '<path d="M4 7h16M4 17h16"/><path d="M10 12h4M7.5 12l1.8-1.8M7.5 12l1.8 1.8M16.5 12l-1.8-1.8M16.5 12l-1.8 1.8"/>'
+      '<path d="M4 7h16M4 17h16"/><path d="M10 12h4M7.5 12l1.8-1.8M7.5 12l1.8 1.8M16.5 12l-1.8-1.8M16.5 12l-1.8 1.8"/>',
+    pinterest:
+      '<circle cx="12" cy="12" r="8.6"/><path d="M10.6 17.4 13 9.4"/><path d="M10.6 12.4c-.6.5-1 1.4-1 2.3 0 1.6 1 2.7 2.3 2.7 2.4 0 4.2-2.2 4.2-4.8 0-2-1.5-3.6-3.7-3.6-2.7 0-4.5 2-4.5 4.2 0 .7.2 1.3.6 1.7"/>',
+    telegram:
+      '<path d="M20.4 4.6 3.6 11.2l4.9 1.7 1.8 5.2 2.7-3.4 4.6 3.5 2.8-13.6Z"/><path d="m8.5 12.9 9.2-6.1-5.9 7.1"/>',
+    reddit:
+      '<circle cx="12" cy="13.6" r="6.4"/><path d="M6.2 11.2c.8-.9 2-1 2.9-.2M17.8 11.2c-.8-.9-2-1-2.9-.2"/><path d="m12 7.2.8-3.4 2.8.8"/><circle cx="15.6" cy="4.6" r="1.1"/><circle cx="9.4" cy="13" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="13" r="1" fill="currentColor" stroke="none"/><path d="M9.6 16.2c1.4.9 3.4.9 4.8 0"/>'
   };
 
   window.icon = function (name, cls) {

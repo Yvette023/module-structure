@@ -190,6 +190,8 @@
       /* 头部导航：3 个可单独选中的组件 */
       base.header = {
         active: 'module',
+        /* 叶子组件选中（文本 / 社媒 / 搜索 / 语言 / 用户） */
+        leaf: '',
         /* 模块层设置 */
         scheme: '',
         cells: [
@@ -235,6 +237,36 @@
           search: true,
           language: 'no more language',
           user: true,
+          /* 叶子组件设置 */
+          textHidden: false, textLink: '',
+          langCfg: { defaultDisplay: 'icon', interaction: 'popup', content: '', fontSize: 0 },
+          socialCfg: {
+            shareMode: 'mode',
+            count: 3,
+            showText: true,
+            platforms: [
+              { key: 'facebook', name: 'Facebook', on: true },
+              { key: 'whatsapp', name: 'WhatsApp', on: true },
+              { key: 'xSocial', name: 'Twitter', on: true },
+              { key: 'linkedin', name: 'LinkedIn', on: false },
+              { key: 'pinterest', name: 'Pinterest', on: true },
+              { key: 'telegram', name: 'Telegram', on: false },
+              { key: 'reddit', name: 'Reddit', on: false },
+              { key: 'mail', name: 'Mail', on: false }
+            ]
+          },
+          searchStyle: {
+            bgOn: false, bg: '#ffffff',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0
+          },
+          userStyle: {
+            bgOn: false, bg: '#ffffff',
+            borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
+            radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0,
+            pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0
+          },
           style: {
             bgOn: false, bg: '#ffffffcc',
             borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,
@@ -248,6 +280,8 @@
           text: 'It is a condensed emotional expression of the corporate policy.',
           email: 'service@lifisher.com',
           phone: '+86-020-22139325',
+          textHidden: false, textLink: '',
+          contactHidden: false, contactLink: '',
           style: {
             bgOn: false, bg: '#ffffffcc',
             borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1,

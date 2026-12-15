@@ -43,6 +43,9 @@
   var alignDualField = function () { return ED.alignDualField.apply(null, arguments); };
   var seg = function () { return ED.seg.apply(null, arguments); };
   var sw = function () { return ED.sw.apply(null, arguments); };
+  var label = function () { return ED.label.apply(null, arguments); };
+  var row = function () { return ED.row.apply(null, arguments); };
+  var select = function () { return ED.select.apply(null, arguments); };
   var MODES = ED.MODES;
   var PRESETS = ED.PRESETS;
   var VALUES = ED.VALUES;
@@ -161,7 +164,9 @@
     if (state.structure === 'm6') {
       var h = state.header || {};
       var active = h.active || 'module';
-      if (active === 'nav') el.textContent = ui.hdrSub === 'btn' ? '按钮设置' : ui.hdrSub === 'menu' ? '菜单设置' : '顶部导航';
+      var leaf = h.leaf || '';
+      if (leaf && HDR_LEAF_TITLES[leaf]) el.textContent = HDR_LEAF_TITLES[leaf];
+      else if (active === 'nav') el.textContent = ui.hdrSub === 'btn' ? '按钮设置' : ui.hdrSub === 'menu' ? '菜单设置' : '顶部导航';
       else if (active === 'func') el.textContent = '功能';
       else if (active === 'msg') el.textContent = '消息';
       else el.textContent = '头部导航';
@@ -187,7 +192,8 @@
     pendingScrollReset = false;
     lastTab = ui.tab;
 
-    var tabs = ['design', 'motion', 'preset'];
+    var hdrLeaf = state.structure === 'm6' && state.header && HDR_LEAF_TITLES[state.header.leaf || ''] ? state.header.leaf : '';
+    var tabs = hdrLeaf ? ['design', 'preset'] : ['design', 'motion', 'preset'];
     var names = { design: '设计', motion: '动画', preset: '预设' };
     var subMode = state.structure === 'm6' && !!ui.hdrSub && ui.tab === 'design';
     setPanelTitle();
@@ -420,15 +426,6 @@
   }
 
   /* ============ 头部导航 · 组件设置面板 ============ */
-  function hdrSelBox(bind, value, opts) {
-    return '<div class="hdr-scheme">' +
-      '<select class="hdr-scheme__sel" data-bind="' + bind + '">' + opts.map(function (o) {
-        return '<option value="' + o.v + '"' + (String(value) === String(o.v) ? ' selected' : '') + '>' + o.l + '</option>';
-      }).join('') + '</select>' +
-      '<span class="hdr-scheme__chev">' + icon('chevronDown') + '</span>' +
-    '</div>';
-  }
-
   function hdrPanel() {
     var h = state.header || {};
     var active = h.active || 'module';
@@ -437,8 +434,138 @@
       if (ui.hdrSub === 'menu') return hdrNavMenuPanel();
       return hdrNavPanel();
     }
-    if (active === 'func' || active === 'msg') return hdrCellPanel(active);
+    var leaf = h.leaf || '';
+    if (active === 'func' || active === 'msg') {
+      if (leaf === 'msg-text') return hdrTextPanel('msg-text');
+      if (leaf === 'msg-contact') return hdrTextPanel('msg-contact');
+      if (leaf === 'func-text') return hdrTextPanel('func-text');
+      if (leaf === 'func-social') return hdrSocialPanel();
+      if (leaf === 'func-search') return hdrIconStylePanel('搜索', 'header.func.searchStyle');
+      if (leaf === 'func-user') return hdrIconStylePanel('用户', 'header.func.userStyle');
+      if (leaf === 'func-lang') return hdrLangPanel();
+      return hdrCellPanel(active);
+    }
+    if (leaf === 'msg-text' || leaf === 'msg-contact') return hdrTextPanel(leaf);
     return hdrModulePanel();
+  }
+
+  var HDR_LEAF_TITLES = {
+    'func-text': '文本', 'func-social': '社媒', 'func-search': '搜索',
+    'func-lang': '组件', 'func-user': '用户',
+    'msg-text': '文本', 'msg-contact': '文本'
+  };
+
+  /* ---------- 文本组件面板（图1 / 图2 / 图3） ---------- */
+  function hdrTextPanel(leafKey) {
+    var h = state.header || {};
+    var prefix = leafKey.indexOf('func') === 0 ? 'header.func' : 'header.msg';
+    var obj = h[leafKey.indexOf('func') === 0 ? 'func' : 'msg'] || {};
+    var isContact = leafKey === 'msg-contact' || leafKey === 'func-text';
+    var hidden = isContact ? (leafKey === 'func-text' ? obj.textHidden : obj.contactHidden) : obj.textHidden;
+    var hiddenBind = isContact
+      ? (leafKey === 'func-text' ? 'header.func.textHidden' : 'header.msg.contactHidden')
+      : prefix + '.textHidden';
+    var linkBind = isContact
+      ? (leafKey === 'func-text' ? 'header.func.textLink' : 'header.msg.contactLink')
+      : prefix + '.textLink';
+    var input;
+    if (isContact) {
+      input = '<input class="finput" data-bind="' + prefix + '.email" data-hdr-contact="1"' +
+        ' value="' + ED.esc((obj.email || '') + (obj.phone || '')) + '" placeholder="输入文本">';
+    } else {
+      input = '<input class="finput" data-bind="' + prefix + '.text" value="' + ED.esc(obj.text || '') + '" placeholder="输入文本">';
+    }
+    return '<div class="hdr-sec hdr-sec--last">' +
+      '<div class="hdr-texthead">' +
+        '<span>文本</span>' +
+        '<button type="button" class="hdr-eye" data-act="toggle" data-bind="' + hiddenBind + '" title="显示/隐藏">' +
+          icon(hidden ? 'eyeOff' : 'eye') +
+        '</button>' +
+      '</div>' +
+      input +
+      '<div class="hdr-linklabel">链接 <span class="hdr-label-ic">' + icon('info') + '</span></div>' +
+      '<button type="button" class="hdr-pillbtn" data-act="hdr-noop">' +
+        '<span>链接设置</span>' + icon('link') +
+      '</button>' +
+    '</div>';
+  }
+
+  /* ---------- 社媒组件面板（图4） ---------- */
+  function hdrSocialPanel() {
+    var h = state.header || {};
+    var func = h.func || {};
+    var cfg = func.socialCfg || {};
+    var platforms = cfg.platforms || [];
+    var onCount = platforms.filter(function (p) { return p.on; }).length;
+
+    var rows = platforms.map(function (p) {
+      return '<div class="hdr-socrow" draggable="true" data-hdr-social="' + p.key + '">' +
+        '<span class="hdr-socrow__drag">' + icon('drag') + '</span>' +
+        '<span class="hdr-socrow__ic">' + icon(p.key) + '</span>' +
+        '<span class="hdr-socrow__name">' + ED.esc(p.name || p.key) + '</span>' +
+        sw('header.func.socialCfg.platforms.' + platforms.indexOf(p) + '.on', p.on) +
+      '</div>';
+    }).join('');
+
+    var count = Math.max(1, Number(cfg.count) || 3);
+    return '<div class="hdr-sec">' +
+        '<button type="button" class="hdr-rowlink" data-act="hdr-noop">' +
+          '<span>图标风格</span>' + icon('chevronRight') +
+        '</button>' +
+        '<div class="frow"><span class="flabel">分享方式</span></div>' +
+        select('header.func.socialCfg.shareMode', cfg.shareMode || 'mode', [
+          { v: 'mode', l: '分享模式' }
+        ]) +
+        '<div class="frow">' +
+          '<span class="flabel">图标展示数量<span class="hdr-label-ic">' + icon('info') + '</span></span>' +
+        '</div>' +
+        '<div class="hdr-range">' +
+          '<input type="range" data-bind="header.func.socialCfg.count" data-kind="range" min="1" max="8" step="1" value="' + count + '">' +
+          '<span class="hdr-range__num"><input type="number" data-bind="header.func.socialCfg.count" min="1" max="8" value="' + count + '"></span>' +
+        '</div>' +
+        '<div class="frow">' +
+          '<span class="flabel">是否显示分享文本</span>' +
+          sw('header.func.socialCfg.showText', cfg.showText !== false) +
+        '</div>' +
+      '</div>' +
+      '<div class="hdr-sec hdr-sec--last">' +
+        '<div class="hdr-sochead">社媒数量:' + onCount + '</div>' +
+        '<div class="hdr-soclist">' + rows + '</div>' +
+      '</div>';
+  }
+
+  /* ---------- 搜索 / 用户 图标样式面板（图5 / 图7） ---------- */
+  function hdrIconStylePanel(title, prefix) {
+    return '<div class="hdr-sec hdr-sec--last">' +
+      fpropBgStrokeSection('', prefix, {
+        marginTop: 0, hasCorner: true, hasPad: true, hasShadow: false,
+        cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
+      }) +
+    '</div>';
+  }
+
+  /* ---------- 语言组件面板（图6） ---------- */
+  function hdrLangPanel() {
+    var h = state.header || {};
+    var func = h.func || {};
+    var cfg = func.langCfg || {};
+    return '<div class="hdr-sec hdr-sec--last">' +
+      '<div class="frow"><span class="flabel">默认显示</span></div>' +
+      select('header.func.langCfg.defaultDisplay', cfg.defaultDisplay || 'icon', [
+        { v: 'icon', l: '默认语言切换图标' }
+      ]) +
+      '<div class="frow"><span class="flabel">语言交互</span></div>' +
+      select('header.func.langCfg.interaction', cfg.interaction || 'popup', [
+        { v: 'popup', l: '弹窗' }
+      ]) +
+      '<div class="frow"><span class="flabel">内容<span class="hdr-label-ic">' + icon('info') + '</span></span></div>' +
+      '<input class="finput" data-bind="header.func.langCfg.content" value="' + ED.esc(cfg.content || '') + '" placeholder="">' +
+      '<div class="frow"><span class="flabel">字号<span class="hdr-label-ic">' + icon('monitor') + '</span></span></div>' +
+      '<span class="hdr-size__input hdr-size__input--wide">' +
+        '<input type="number" data-bind="header.func.langCfg.fontSize" min="0" max="99" value="' + (Number(cfg.fontSize) || 0) + '">' +
+        '<em>px</em>' +
+      '</span>' +
+    '</div>';
   }
 
   function hdrSubHead(title) {
@@ -464,62 +591,56 @@
           '</span>') +
     '</div>';
 
+    /* 统一使用「标签行 + 控件」结构，间距/文字与轮播设置项一致 */
     var logoHtml =
       '<div class="hdr-sec">' +
-        '<div class="hdr-logo-head">' +
-          '<span>Logo（建议尺寸150*60）</span>' +
+        '<div class="frow hdr-logo-head">' +
+          '<span class="flabel">Logo（建议尺寸150*60）</span>' +
           '<button type="button" class="hdr-icobtn" data-act="hdr-noop" title="Logo样式">' + icon('sliders') + '</button>' +
         '</div>' +
         preview +
-        '<button type="button" class="hdr-pillbtn" data-act="hdr-noop">' +
-          '<span>Logo风格设置</span>' + icon('wand') +
-        '</button>' +
-        '<div class="hdr-field">' +
-          '<div class="hdr-field__label">Logo效果 <span class="hdr-label-ic">' + icon('monitor') + '</span></div>' +
-          hdrSelBox('header.nav.logo.effect', logo.effect || 'custom', [
-            { v: 'custom', l: '自定义高度' },
-            { v: 'original', l: '原图' }
-          ]) +
+        '<div class="frow">' +
+          '<button type="button" class="hdr-pillbtn" data-act="hdr-noop"><span>Logo风格设置</span>' + icon('wand') + '</button>' +
         '</div>' +
-        '<div class="hdr-size">' +
-          '<span class="hdr-size__label">图片大小 <span class="hdr-label-ic">' + icon('info') + '</span></span>' +
-          '<span class="hdr-size__input"><input type="number" data-bind="header.nav.logo.height" min="8" max="200" value="' + (Number(logo.height) || 65) + '"><em>px</em></span>' +
+        '<div class="frow">' +
+          '<span class="flabel">Logo效果<span class="hdr-label-ic">' + icon('monitor') + '</span></span>' +
         '</div>' +
-        '<div class="hdr-field">' +
-          '<div class="hdr-field__label">宽度模式</div>' +
-          hdrSelBox('header.nav.logo.widthMode', logo.widthMode || 'contain', [
-            { v: 'contain', l: '版心宽度' },
-            { v: 'full', l: '全屏宽度' }
-          ]) +
+        select('header.nav.logo.effect', logo.effect || 'custom', [
+          { v: 'custom', l: '自定义高度' },
+          { v: 'original', l: '原图' }
+        ]) +
+        '<div class="frow">' +
+          '<span class="flabel">图片大小<span class="hdr-label-ic">' + icon('info') + '</span></span>' +
+          '<span class="fnum"><input type="number" data-bind="header.nav.logo.height" min="8" max="200" value="' + (Number(logo.height) || 65) + '"><span>px</span></span>' +
         '</div>' +
-        '<div class="hdr-field">' +
-          '<div class="hdr-field__head"><span>配色</span>' +
-            '<button type="button" class="hdr-icobtn" data-act="hdr-noop">' + icon('sliders') + '</button>' +
-          '</div>' +
-          hdrSelBox('header.nav.logo.color', logo.color || 'creamWhite', [
-            { v: 'creamWhite', l: '米白衣韵-白底黑字' },
-            { v: 'light', l: '浅色-白底黑字' },
-            { v: 'dark', l: '深色-黑底白字' },
-            { v: 'brand', l: '品牌色-主色强调' }
-          ]) +
+        '<div class="frow"><span class="flabel">宽度模式</span></div>' +
+        select('header.nav.logo.widthMode', logo.widthMode || 'contain', [
+          { v: 'contain', l: '版心宽度' },
+          { v: 'full', l: '全屏宽度' }
+        ]) +
+        '<div class="frow">' +
+          '<span class="flabel">配色</span>' +
+          '<button type="button" class="hdr-icobtn" data-act="hdr-noop">' + icon('sliders') + '</button>' +
         '</div>' +
-        '<div class="hdr-field">' +
-          '<div class="hdr-field__label">Logo位置 <span class="hdr-label-ic">' + icon('monitor') + '</span></div>' +
-          hdrSelBox('header.nav.logo.position', logo.position || 'midLeft', [
-            { v: 'left', l: '左侧' },
-            { v: 'midLeft', l: '中间居左' },
-            { v: 'midCenter', l: '中间居中' },
-            { v: 'right', l: '右侧' }
-          ]) +
-        '</div>' +
-        '<div class="hdr-field hdr-field--last">' +
-          '<div class="hdr-field__label">主菜单对齐</div>' +
-          '<div class="hdr-alignseg">' + seg('header.nav.logo.menuAlign', logo.menuAlign || 'left', [
-            { v: 'left', icon: 'alignBoxLeft' },
-            { v: 'center', icon: 'alignBoxCenter' },
-            { v: 'right', icon: 'alignBoxRight' }
-          ]) + '</div>' +
-        '</div>' +
+        select('header.nav.logo.color', logo.color || 'creamWhite', [
+          { v: 'creamWhite', l: '米白衣韵-白底黑字' },
+          { v: 'light', l: '浅色-白底黑字' },
+          { v: 'dark', l: '深色-黑底白字' },
+          { v: 'brand', l: '品牌色-主色强调' }
+        ]) +
+        '<div class="frow"><span class="flabel">Logo位置<span class="hdr-label-ic">' + icon('monitor') + '</span></span></div>' +
+        select('header.nav.logo.position', logo.position || 'midLeft', [
+          { v: 'left', l: '左侧' },
+          { v: 'midLeft', l: '中间居左' },
+          { v: 'midCenter', l: '中间居中' },
+          { v: 'right', l: '右侧' }
+        ]) +
+        '<div class="frow"><span class="flabel">主菜单对齐</span></div>' +
+        seg('header.nav.logo.menuAlign', logo.menuAlign || 'left', [
+          { v: 'left', icon: 'alignBoxLeft' },
+          { v: 'center', icon: 'alignBoxCenter' },
+          { v: 'right', icon: 'alignBoxRight' }
+        ], 'fseg--wide') +
       '</div>';
 
     var linksHtml =
@@ -608,7 +729,7 @@
             '<span class="hdr-gap"></span>' +
             '<button type="button" class="hdr-icobtn" data-act="hdr-noop">' + icon('sliders') + '</button>' +
           '</div>' +
-          hdrSelBox('header.nav.btn.inquiry.type', c.type || 'icon', [
+          select('header.nav.btn.inquiry.type', c.type || 'icon', [
             { v: 'icon', l: '图标按钮' },
             { v: 'text', l: '文字按钮' },
             { v: 'both', l: '图标+文字' }
@@ -741,13 +862,14 @@
   function bindHdrDrag() {
     var dragType = null, dragKey = null;
     function targetOf(e) {
-      return e.target.closest ? e.target.closest('[data-hdr-cell],[data-hdr-btn],[data-hdr-link]') : null;
+      return e.target.closest ? e.target.closest('[data-hdr-cell],[data-hdr-btn],[data-hdr-link],[data-hdr-social]') : null;
     }
     function typeOf(el) {
       if (!el) return null;
       if (el.dataset.hdrCell != null) return { type: 'cell', key: el.dataset.hdrCell };
       if (el.dataset.hdrBtn != null) return { type: 'btn', key: el.dataset.hdrBtn };
       if (el.dataset.hdrLink != null) return { type: 'link', key: el.dataset.hdrLink };
+      if (el.dataset.hdrSocial != null) return { type: 'social', key: el.dataset.hdrSocial };
       return null;
     }
     panelEl.addEventListener('dragstart', function (e) {
@@ -804,6 +926,15 @@
         var moved = list.splice(lf, 1)[0];
         list.splice(lt, 0, moved);
         h.nav.links = list;
+      } else if (dragType === 'social') {
+        if (!toKey || toKey === dragKey) { dragType = null; return; }
+        var pl = ((h.func && h.func.socialCfg && h.func.socialCfg.platforms) || []).slice();
+        var sf = -1, st = -1;
+        pl.forEach(function (p, i) { if (p.key === dragKey) sf = i; if (p.key === toKey) st = i; });
+        if (sf < 0 || st < 0) { dragType = null; return; }
+        var movedP = pl.splice(sf, 1)[0];
+        pl.splice(st, 0, movedP);
+        h.func.socialCfg.platforms = pl;
       }
       dragType = null; dragKey = null;
       renderAll();
@@ -1128,6 +1259,20 @@
         var old = String(getPath(el.dataset.bind) || '');
         v = old.length === 9 ? v + old.slice(7) : v;
       }
+      /* 联系文本（邮箱+电话合并输入）：拆分回 email / phone */
+      if (el.dataset.hdrContact) {
+        var base = el.dataset.bind.replace(/\.email$/, '');
+        var str = String(v);
+        var cut = str.indexOf('+');
+        if (cut < 0) cut = str.search(/\d/);
+        var em = cut > 0 ? str.slice(0, cut).trim() : (cut === 0 ? '' : str.trim());
+        var ph = cut >= 0 ? str.slice(cut).trim() : '';
+        setPath(base + '.email', em);
+        setPath(base + '.phone', ph);
+        renderCanvas();
+        save();
+        return;
+      }
       setPath(el.dataset.bind, v);
       renderCanvas();
       save();
@@ -1237,20 +1382,64 @@
   }
 
 
+  /* 悬停高亮：只标记最内层组件（叶子 > 组件 > 模块），避免父子名称同时出现 */
+  function bindCanvasHover() {
+    var hovered = null;
+    var raf = 0;
+    function pick(target) {
+      if (!target || !target.closest) return null;
+      return target.closest('.m6-leaf') || target.closest('.m6__comp') || target.closest('.m6__module');
+    }
+    function apply(el) {
+      if (el === hovered) return;
+      if (hovered) hovered.classList.remove('is-hover');
+      hovered = el;
+      if (hovered) hovered.classList.add('is-hover');
+      var mod = canvasEl.querySelector('.m6__module');
+      if (mod) mod.classList.toggle('m6--hovering', !!hovered);
+    }
+    canvasEl.addEventListener('mousemove', function (e) {
+      if (state.structure !== 'm6') return;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        apply(pick(e.target));
+      });
+    });
+    canvasEl.addEventListener('mouseleave', function () {
+      if (state.structure !== 'm6') return;
+      apply(null);
+    });
+  }
+
   function bindCanvas() {
     canvasEl.addEventListener('click', function (e) {
       /* 头部导航：点击组件选中（左上角显示名称 + 蓝框）；点空白/内边距选中外层模块 */
+      var lf = e.target.closest('.m6-leaf');
+      if (lf && lf.dataset.leaf) {
+        var lk = lf.dataset.leaf;
+        setPath('header.active', lk.indexOf('func') === 0 ? 'func' : 'msg');
+        setPath('header.leaf', lk);
+        ui.hdrSub = null;
+        ui.hdrPop = null;
+        pendingScrollReset = true;
+        renderAll();
+        return;
+      }
       var comp = e.target.closest('.m6__comp');
       if (comp && comp.dataset.comp) {
         setPath('header.active', comp.dataset.comp);
+        setPath('header.leaf', '');
         ui.hdrSub = null;
         ui.hdrPop = null;
+        pendingScrollReset = true;
         renderAll();
         return;
       }
       var m6mod = e.target.closest('.m6__module');
       if (m6mod) {
         setPath('header.active', 'module');
+        setPath('header.leaf', '');
         ui.hdrSub = null;
         ui.hdrPop = null;
         renderAll();
@@ -1395,6 +1584,7 @@
       ui.more = 'layout';
       ui.hdrSub = null;
       ui.hdrPop = null;
+      if (state.header) state.header.leaf = '';
       pendingScrollReset = true;
       renderAll();
       toast('已切换到「' + Canvas.LABELS[id] + '」');
@@ -1463,6 +1653,7 @@
     bindHdrDrag();
     bindHdrPopClose();
     bindCanvas();
+    bindCanvasHover();
     renderAll();
   }
 

@@ -336,10 +336,11 @@
   outline-offset: -2px;
   transition: outline-color .16s ease;
 }
-.ed-mod.m6__module:hover,
+/* 仅命中「最内层」组件：由 is-hover 精确控制，避免父子同时高亮 */
+.ed-mod.m6__module.is-hover,
 .ed-mod.m6__module.is-on { outline-color: var(--ui-blue, #1677ff); }
 .ed-mod.m6__module > .m6__name { opacity: 0; visibility: hidden; }
-.ed-mod.m6__module:hover > .m6__name,
+.ed-mod.m6__module.is-hover > .m6__name,
 .ed-mod.m6__module.is-on > .m6__name { opacity: 1; visibility: visible; }
 
 /* ---- 组件外壳：hover / 选中 ---- */
@@ -349,7 +350,7 @@
   outline-offset: -2px;
   transition: outline-color .16s ease;
 }
-.ed-mod .m6__comp:hover,
+.ed-mod .m6__comp.is-hover,
 .ed-mod .m6__comp.is-on { outline-color: var(--ui-blue, #1677ff); }
 
 /* 左上角组件名（悬停/选中显示） */
@@ -373,7 +374,7 @@
   visibility: hidden;
   transition: opacity .16s ease, visibility .16s ease;
 }
-.ed-mod .m6__comp:hover > .m6__name,
+.ed-mod .m6__comp.is-hover > .m6__name,
 .ed-mod .m6__comp.is-on > .m6__name { opacity: 1; visibility: visible; }
 
 /* ---------------- ① 顶部导航 ---------------- */
@@ -582,3 +583,35 @@
 .ed-mod .m6-nav--brand .m6-nav__logo,
 .ed-mod .m6-nav--brand .m6-nav__link,
 .ed-mod .m6-nav--brand .m6-nav__icon { color: #123a7a; }
+
+/* 头部导航 · 叶子组件（文本 / 社媒 / 搜索 / 语言 / 用户） */
+.ed-mod .m6-leaf {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition: outline-color .16s ease;
+  cursor: pointer;
+}
+.ed-mod .m6-leaf.is-hover,
+.ed-mod .m6-leaf.is-on { outline-color: var(--ui-blue, #1677ff); }
+.ed-mod .m6-leaf > .m6__name {
+  top: -21px;
+  left: -2px;
+  border-radius: 4px 4px 0 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.ed-mod .m6-leaf.is-hover > .m6__name,
+.ed-mod .m6-leaf.is-on > .m6__name { opacity: 1; visibility: visible; }
+.ed-mod .m6-leaf .m6__name .ic { width: 12px; height: 12px; }
+
+/* 悬停时只显示「鼠标所在组件」的名称：其余（含已选中）名称临时隐藏 */
+.ed-mod.m6__module.m6--hovering .m6__name { opacity: 0; visibility: hidden; }
+.ed-mod.m6__module.m6--hovering .m6__comp.is-hover > .m6__name,
+.ed-mod.m6__module.m6--hovering .m6-leaf.is-hover > .m6__name { opacity: 1; visibility: visible; }
+.ed-mod.m6__module.m6--hovering.m6__module.is-hover > .m6__name { opacity: 1; visibility: visible; }
+/* 悬停子组件时，父级（含已选中）仅保留悬停组件的线框 */
+.ed-mod.m6__module.m6--hovering.is-on:not(.is-hover) { outline-color: transparent; }
+.ed-mod.m6__module.m6--hovering .m6__comp.is-on:not(.is-hover) { outline-color: transparent; }

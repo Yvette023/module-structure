@@ -1006,38 +1006,107 @@
   /* ============ 图层面板（顶栏 layers 图标） ============ */
   var layerBtn = document.getElementById('layerBtn');
   var layerPanel = document.getElementById('layerPanel');
+  var layerFold = {};   /* 折叠状态：true = 收起 */
 
   function layerNameOf(k) {
     return { nav: '顶部导航', func: '功能', msg: '消息' }[k] || k;
+  }
+
+  /* 构建 m6 头部导航的图层树（模块 → 组件 → 子元素） */
+  function m6LayerTree(st) {
+    var h = st.header || {};
+    var nav = h.nav || {}, func = h.func || {}, msg = h.msg || {};
+    var contact = (func.email || '') + (func.phone ? '+' + func.phone : '');
+    var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
+
+    var comps = {
+      nav: {
+        label: '顶部导航', type: 'comp', key: 'nav',
+        children: [{ label: '主菜单', type: 'item', key: 'nav-menu' }]
+      },
+      func: {
+        label: '功能', type: 'comp', key: 'func',
+        children: [
+          { label: '文本', summary: contact, type: 'text', key: 'func-text' },
+          { label: '社媒', type: 'item', key: 'func-social' },
+          { label: '购物车', type: 'item', key: 'func-cart' },
+          { label: '搜索', type: 'item', key: 'func-search' },
+          { label: '组件', type: 'item', key: 'func-widget' },
+          { label: '用户', type: 'item', key: 'func-user' }
+        ]
+      },
+      msg: {
+        label: '消息-2', type: 'comp', key: 'msg',
+        children: [
+          { label: '文本', summary: msg.text || '', type: 'text', key: 'msg-text' },
+          { label: '文本', summary: (msg.email || '') + (msg.phone ? '+' + msg.phone : ''), type: 'text', key: 'msg-contact' }
+        ]
+      }
+    };
+
+    return {
+      label: '页头', type: 'group', key: 'header', children: [{
+        label: '头部导航', type: 'module', key: 'module',
+        children: order.map(function (k) { return comps[k]; }).filter(Boolean)
+      }]
+    };
+  }
+
+  var LAYER_ICONS = {
+    group: 'layers',
+    module: 'navLayout',
+    comp: 'cell',
+    item: 'plus',
+    text: 'text'
+  };
+
+  /* 递归渲染图层行 */
+  function layerRows(node, depth, active, owner) {
+    var fold = !!layerFold[node.key];
+    var hasKids = node.children && node.children.length;
+    var isOn = active === node.key || (owner && active === owner && node.type !== 'comp' && node.type !== 'module');
+    var cls = 'ed-layer__row' + (isOn ? ' is-on' : '') + (depth > 0 ? ' is-child' : '');
+    var attrKey = node.type === 'comp' || node.type === 'module' ? node.key : (owner || node.key);
+    var html = '<div class="' + cls + '" data-layer="' + attrKey + '" data-node="' + node.key + '" style="--d:' + depth + '">' +
+      '<button type="button" class="ed-layer__fold' + (hasKids ? '' : ' is-empty') + (fold ? ' is-folded' : '') + '"' +
+        (hasKids ? ' data-fold="' + node.key + '"' : '') + ' aria-label="展开/收起">' +
+        (hasKids ? icon('chevronDown') : '') +
+      '</button>' +
+      '<span class="ed-layer__ic">' + icon(LAYER_ICONS[node.type] || 'cell') + '</span>' +
+      '<span class="ed-layer__label">' + node.label + '</span>' +
+      (node.summary ? '<span class="ed-layer__summary">- ' + esc(node.summary) + '</span>' : '') +
+    '</div>';
+    if (hasKids && !fold) {
+      html += node.children.map(function (c) {
+        return layerRows(c, depth + 1, active, node.type === 'comp' || node.type === 'module' ? node.key : owner);
+      }).join('');
+    }
+    return html;
+  }
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function renderLayers() {
     var list = document.getElementById('layerList');
     if (!list) return;
     var st = ED.state;
-    var html = '';
     var active = (st.header && st.header.active) || 'module';
-    var on = active === 'module';
     if (st.structure === 'm6') {
-      html += '<button type="button" class="ed-layer__row' + (on ? ' is-on' : '') + '" data-layer="module">' +
-        '<span class="ed-layer__ic">' + icon('layers') + '</span>' +
-        '<span class="ed-layer__label">头部导航</span>' +
-        '<span class="ed-layer__type">模块</span></button>';
-      var order = (st.header.order && st.header.order.length) ? st.header.order : ['nav', 'func', 'msg'];
-      order.forEach(function (k) {
-        html += '<button type="button" class="ed-layer__row is-child' + (active === k ? ' is-on' : '') + '" data-layer="' + k + '">' +
-          '<span class="ed-layer__ic">' + icon('cell') + '</span>' +
-          '<span class="ed-layer__label">' + layerNameOf(k) + '</span>' +
-          '<span class="ed-layer__type">组件</span></button>';
-      });
+      var tree = m6LayerTree(st);
+      list.innerHTML = '<div class="ed-layer__group">' + tree.label + '</div>' +
+        tree.children.map(function (n) { return layerRows(n, 0, active); }).join('');
     } else {
       var name = (window.EdCanvas && EdCanvas.LABELS[st.structure]) || st.structure || '模块';
-      html += '<button type="button" class="ed-layer__row is-on" data-layer="module">' +
-        '<span class="ed-layer__ic">' + icon('layers') + '</span>' +
-        '<span class="ed-layer__label">' + name + '</span>' +
-        '<span class="ed-layer__type">模块</span></button>';
+      list.innerHTML = '<div class="ed-layer__group">页头</div>' +
+        '<div class="ed-layer__row is-on" data-layer="module" style="--d:0">' +
+          '<span class="ed-layer__fold is-empty"></span>' +
+          '<span class="ed-layer__ic">' + icon('layers') + '</span>' +
+          '<span class="ed-layer__label">' + name + '</span>' +
+        '</div>';
     }
-    list.innerHTML = html;
   }
 
   function setLayerOpen(open) {
@@ -1056,6 +1125,15 @@
     setLayerOpen(false);
   });
   layerPanel.addEventListener('click', function (e) {
+    /* 折叠箭头 */
+    var foldBtn = e.target.closest('[data-fold]');
+    if (foldBtn) {
+      e.stopPropagation();
+      var k = foldBtn.dataset.fold;
+      layerFold[k] = !layerFold[k];
+      renderLayers();
+      return;
+    }
     var row = e.target.closest('[data-layer]');
     if (!row) return;
     var key = row.dataset.layer;
@@ -1063,7 +1141,16 @@
       if (!ED.state.header) ED.state.header = {};
       ED.state.header.active = key;
       ED.renderAll();
+      renderLayers();
     } else {
       setLayerOpen(false);
     }
   });
+
+  /* 折叠面板（标题栏 K 按钮） */
+  var layerCloseBtn = document.getElementById('layerCloseBtn');
+  if (layerCloseBtn) {
+    layerCloseBtn.addEventListener('click', function () {
+      layerPanel.classList.toggle('is-narrow');
+    });
+  }

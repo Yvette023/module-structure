@@ -883,7 +883,8 @@
 
     /* 单个组件外壳：hover / 选中时显示蓝框 + 左上角组件名 */
     function comp(key, name, inner, extra, styleCss) {
-      var on = active === key ? ' is-on' : '';
+      /* 选中叶子组件时，父组件不再显示选中框 */
+      var on = (active === key && !h.leaf) ? ' is-on' : '';
       return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
         (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
         '<span class="m6__name">' + esc(name) + '</span>' +
@@ -909,6 +910,26 @@
       if (h) css += 'justify-content:' + (map[h] || 'flex-start') + ';';
       if (v) css += 'align-items:' + (map[v] || 'flex-start') + ';';
       return css;
+    }
+
+    /* 叶子组件：hover / 选中时显示蓝框 + 左上角名称标签 */
+    function leaf(key, name, ic, inner, cls, hidden, styleCss) {
+      if (hidden) return '';
+      var on = h.leaf === key ? ' is-on' : '';
+      return '<span class="m6-leaf' + on + (cls ? ' ' + cls : '') + '" data-leaf="' + key + '"' +
+        (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
+        '<span class="m6__name">' + icon(ic) + esc(name) + '</span>' +
+        inner +
+      '</span>';
+    }
+    function leafStyleCss(st) {
+      if (!st) return '';
+      return style({
+        background: st.bgOn ? st.bg : '',
+        'border-radius': (st.bgOn || st.borderOn) ? radiusCSS(s, st, 'radius') : '',
+        padding: padCSS(s, st, 'pad'),
+        border: st.borderOn ? dimVal(s, st.borderWidth != null ? st.borderWidth : 1) + ' ' + (st.borderStyle || 'solid') + ' ' + (st.border || '#d0d5dd') : ''
+      });
     }
 
     /* 外层模块：默认选中，40px 左右内边距由 containerStyle 提供 */
@@ -964,31 +985,52 @@
     '</div>';
 
     /* ② 功能 */
+    var socCfg = func.socialCfg || {};
+    var socPlatforms = socCfg.platforms || [
+      { key: 'facebook', on: true }, { key: 'whatsapp', on: true },
+      { key: 'xSocial', on: true }, { key: 'pinterest', on: true }
+    ];
+    var socOn = socPlatforms.filter(function (p) { return p.on; });
+    var socCount = Math.max(1, Number(socCfg.count) || 3);
+    var socShown = socOn.slice(0, socCount);
+    var socMore = socOn.length > socCount ? '<span class="m6-func__social">' + icon('more') + '</span>' : '';
+    var socHTML = (socCfg.showText !== false
+      ? '<span class="m6-func__share">' + esc(func.shareLabel || 'Share with:') + '</span>' : '') +
+      '<span class="m6-func__socials">' +
+        socShown.map(function (p) {
+          return '<span class="m6-func__social">' + icon(p.key) + '</span>';
+        }).join('') + socMore +
+      '</span>';
+
+    var langCfg = func.langCfg || {};
+    var langText = langCfg.content || func.language || 'no more language';
+    var langStyle = Number(langCfg.fontSize) > 0 ? 'font-size:' + Number(langCfg.fontSize) + 'px;' : '';
+
+    var searchStyleCss = leafStyleCss(func.searchStyle);
+    var userStyleCss = leafStyleCss(func.userStyle);
+
     var funcInner = '<div class="m6-func" style="' + alignCss(func.alignH, func.alignV) + '">' +
-      '<div class="m6-func__left">' +
+      leaf('func-text', '文本', 'text',
         '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(func.email || '') + '</b></span>' +
-        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(func.phone || '') + '</b></span>' +
-      '</div>' +
+        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(func.phone || '') + '</b></span>',
+        'm6-func__left', func.textHidden) +
       '<div class="m6-func__right">' +
-        '<span class="m6-func__share">' + esc(func.shareLabel || 'Share with:') + '</span>' +
-        '<span class="m6-func__socials">' +
-          (func.socials || []).map(function (n) {
-            return '<span class="m6-func__social">' + icon(n === 'xSocial' ? 'xSocial' : n) + '</span>';
-          }).join('') +
-        '</span>' +
-        (func.search ? '<span class="m6-func__icon">' + icon('search') + '</span>' : '') +
-        '<span class="m6-func__lang">' + esc(func.language || 'no more language') + '</span>' +
-        (func.user ? '<span class="m6-func__icon">' + icon('user') + '</span>' : '') +
+        leaf('func-social', '社媒', 'users', socHTML, '', false) +
+        leaf('func-search', '搜索', 'search', icon('search'), 'm6-func__icon',
+          !func.search, searchStyleCss) +
+        leaf('func-lang', '组件', 'globe', esc(langText), 'm6-func__lang', false, langStyle) +
+        leaf('func-user', '用户', 'user', icon('user'), 'm6-func__icon',
+          !func.user, userStyleCss) +
       '</div>' +
     '</div>';
 
     /* ③ 消息 */
     var msgInner = '<div class="m6-msg" style="' + alignCss(msg.alignH, msg.alignV) + '">' +
-      '<p class="m6-msg__text">' + esc(msg.text || '') + '</p>' +
-      '<div class="m6-msg__contact">' +
+      leaf('msg-text', '文本', 'text', esc(msg.text || ''), 'm6-msg__text', msg.textHidden) +
+      leaf('msg-contact', '文本', 'text',
         '<span class="m6-func__item">' + icon('mail') + '<b>' + esc(msg.email || '') + '</b></span>' +
-        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(msg.phone || '') + '</b></span>' +
-      '</div>' +
+        '<span class="m6-func__item">' + icon('phone') + '<b>' + esc(msg.phone || '') + '</b></span>',
+        'm6-msg__contact', msg.contactHidden) +
     '</div>';
 
     /* 模块层：配色方案 + 容器对齐 + 单元格宽度 */

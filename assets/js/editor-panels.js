@@ -300,10 +300,12 @@
 
     var curUnit = (ED.state && ED.state.unit) || 'px';
 
-    var sHtml = '<div class="fprop-streamlined-group">' +
-      '<div class="frow" style="margin-top:' + (opts.marginTop != null ? opts.marginTop : 16) + 'px;margin-bottom:6px">' +
-        '<span class="flabel" style="font-weight:600;color:#101828;font-size:13px">' + title + '</span>' +
-      '</div>';
+    var sHtml = '<div class="fprop-streamlined-group' + (title ? '' : ' fprop-streamlined-group--notitle') + '">' +
+      (title
+        ? '<div class="frow" style="margin-top:' + (opts.marginTop != null ? opts.marginTop : 16) + 'px;margin-bottom:6px">' +
+            '<span class="flabel" style="font-weight:600;color:#101828;font-size:13px">' + title + '</span>' +
+          '</div>'
+        : '');
 
     // 1. 背景（左侧 74px: 勾选框 + 背景；右侧: 色块药丸卡片 + 调色板）
     sHtml += '<div class="fprop-align-row">' +

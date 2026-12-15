@@ -70,6 +70,7 @@
       showMobile: { title: true, subtitle: true, intro: true, list: true, button: true },
       showOrder: ['subtitle', 'title', 'intro', 'list', 'button'],
       listOrder: ['icon', 'title', 'intro'],
+      listShow: { icon: true, title: true, intro: true },
       layout: {
         mode: MODES[structure || 'm5'].def,
         columns: structure === 'm4' ? 3 : 2,

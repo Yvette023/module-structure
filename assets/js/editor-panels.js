@@ -825,15 +825,21 @@
     subtitle: '副标题', title: '标题', intro: '简介', list: '内部列表', button: '按钮',
     icon: '图片'
   };
-  function sortRow(listKey, key, withSwitch, prefix, s) {
-    var on = s[key] !== false;
+  function sortRow(listKey, key, withSwitch, bindPrefix, on) {
     return '<div class="frow sortable-row" draggable="true" data-sort-list="' + listKey + '" data-sort-key="' + key + '">' +
       '<span class="sortable-main">' +
         '<span class="sortable-handle" title="拖动排序">' + icon('list') + '</span>' +
         '<span class="flabel">' + (SORT_LABELS[key] || key) + '</span>' +
       '</span>' +
-      (withSwitch ? sw(prefix + '.' + key, on) : '') +
+      (withSwitch ? sw(bindPrefix + '.' + key, on !== false) : '') +
     '</div>';
+  }
+
+  /* 存档里的排序数组可能缺项（历史版本），补齐后再渲染 */
+  function completeOrder(list, all) {
+    var out = (Array.isArray(list) ? list : []).filter(function (k) { return all.indexOf(k) >= 0; });
+    all.forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
   }
 
   function showPanel() {
@@ -853,18 +859,19 @@
     var isM5 = state.structure === 'm5';
     var isInner = isM5 && ui.m5tab === 'list';
 
-    /* 内部列表 Tab：图片(图标) / 标题 / 简介 可拖动排序 */
+    /* 内部列表 Tab：图片(图标) / 标题 / 简介 可拖动排序 + 显隐开关 */
     if (isInner) {
-      var lo = state.listOrder || ['icon', 'title', 'intro'];
+      var lo = state.listOrder = completeOrder(state.listOrder, ['icon', 'title', 'intro']);
+      var ls = state.listShow || (state.listShow = { icon: true, title: true, intro: true });
       return switchRow + lo.map(function (k) {
-        return sortRow('listOrder', k, false, prefix, s);
+        return sortRow('listOrder', k, true, 'listShow', ls[k]);
       }).join('');
     }
 
     /* 轮播列表 Tab：按 showOrder 拖动排序，并带各端显隐开关 */
-    var so = state.showOrder || ['subtitle', 'title', 'intro', 'list', 'button'];
+    var so = state.showOrder = completeOrder(state.showOrder, ['subtitle', 'title', 'intro', 'list', 'button']);
     var rows = so.map(function (k) {
-      return sortRow('showOrder', k, true, prefix, s);
+      return sortRow('showOrder', k, true, prefix, s[k]);
     }).join('');
     return switchRow + rows;
   }

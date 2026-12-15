@@ -783,14 +783,16 @@
       function m5Item(it, j) {
         /* 列表项内部顺序：图片(图标) / 标题 / 简介，按 listOrder 排列 */
         var lo = (l.listOrder || s.listOrder || ['icon', 'title', 'intro']).slice();
-        var iconHtml = '<span class="m5__icon" style="' + icStyle + '">' + icon(it.icon || 'sparkle') + '</span>';
+        /* 图片(图标)/标题/简介 的显隐（显示设置 → 内部列表） */
+        var showMap = s.listShow || { icon: true, title: true, intro: true };
+        var iconHtml = showMap.icon === false ? '' : '<span class="m5__icon" style="' + icStyle + '">' + icon(it.icon || 'sparkle') + '</span>';
         var textHtml = '';
         var iconFirst = lo.indexOf('icon') === 0;
         for (var q = 0; q < lo.length; q++) {
           var k = lo[q];
           if (k === 'icon') continue;
-          if (k === 'title' && it.title) textHtml += '<h4>' + esc(it.title) + '</h4>';
-          else if (k === 'intro' && it.subtitle) textHtml += '<p class="m5__sub">' + esc(it.subtitle) + '</p>';
+          if (k === 'title' && it.title && showMap.title !== false) textHtml += '<h4>' + esc(it.title) + '</h4>';
+          else if (k === 'intro' && it.subtitle && showMap.intro !== false) textHtml += '<p class="m5__sub">' + esc(it.subtitle) + '</p>';
         }
         var textBlock = textHtml ? '<div class="m5__text">' + textHtml + '</div>' : '';
         var inner = iconFirst ? iconHtml + textBlock : textBlock + iconHtml;

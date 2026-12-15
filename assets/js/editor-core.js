@@ -173,8 +173,8 @@
     var tabs = ['design', 'motion', 'preset'];
     var names = { design: '设计', motion: '动画', preset: '预设' };
     var body;
-    if (ui.tab === 'motion') body = motionPanel();
-    else if (ui.tab === 'preset') body = presetPanel();
+    if (ui.tab === 'motion') body = '<div class="ed-pane">' + motionPanel() + '</div>';
+    else if (ui.tab === 'preset') body = '<div class="ed-pane">' + presetPanel() + '</div>';
     else {
       if (state.structure === 'm1') {
         /* 主内容 tab 只保留「更多内容设置」；列表 tab 才有 视频/文本/按钮/链接 */

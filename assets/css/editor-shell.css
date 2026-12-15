@@ -3252,3 +3252,6 @@ select::-ms-expand {
 .hdr-celladd:hover { background: #eef3fd; }
 .hdr-celladd__ic { display: grid; place-items: center; }
 .hdr-celladd__ic .ic { width: 16px; height: 16px; }
+
+/* ---- 动画 / 预设 Tab 内容：左右内边距与「设计」Tab 一致 ---- */
+.ed-pane { padding: 0 14px; }

@@ -1130,11 +1130,7 @@
   layerBtn.addEventListener('click', function () {
     setLayerOpen(layerPanel.hidden);
   });
-  document.addEventListener('click', function (e) {
-    if (!layerPanel || layerPanel.hidden) return;
-    if (e.target.closest('#layerPanel') || e.target.closest('#layerBtn')) return;
-    setLayerOpen(false);
-  });
+  /* 图层已嵌入画布，不再「点击外部自动关闭」：只通过顶栏图层图标或标题栏按钮收起 */
   layerPanel.addEventListener('click', function (e) {
     /* 阻止冒泡到 document，避免重绘后 target 脱离 DOM 触发「点击外部关闭」 */
     e.stopPropagation();

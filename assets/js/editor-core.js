@@ -78,9 +78,10 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      if (!s || !s.structure || !s.items || !s.items.length) return null;
-      /* 进入项目时默认选中「轮播列表」：非 m5 的旧存档不还原 */
-      if (s.structure !== 'm5') return null;
+      if (!s || !s.structure) return null;
+      /* 头部导航没有列表项，不强制要求 items */
+      if (s.structure !== 'm6' && (!s.items || !s.items.length)) return null;
+      /* 首次进入默认「轮播列表」；有存档则恢复上次的结构（刷新保持当前模块） */
       var base = defaults(s.structure);
       var merged = deepMerge(base, s);
       if (merged && merged.img && (merged.img.border === '#111418' || merged.img.border === '#2a2f38' || merged.img.border === '#000000')) {
@@ -1605,9 +1606,14 @@
       ui.more = 'layout';
       ui.hdrSub = null;
       ui.hdrPop = null;
+      ui.layerSel = null;
       if (state.header) state.header.leaf = '';
       pendingScrollReset = true;
       renderAll();
+      /* 头部导航：自动展开图层；其他结构先不展开 */
+      if (typeof window.setLayerPanelOpen === 'function') {
+        window.setLayerPanelOpen(id === 'm6');
+      }
       toast('已切换到「' + Canvas.LABELS[id] + '」');
     });
 
@@ -1676,6 +1682,10 @@
     bindCanvas();
     bindCanvasHover();
     renderAll();
+    /* 进入即恢复上次结构；若为头部导航，自动展开图层 */
+    if (typeof window.setLayerPanelOpen === 'function') {
+      window.setLayerPanelOpen(state.structure === 'm6');
+    }
   }
 
 

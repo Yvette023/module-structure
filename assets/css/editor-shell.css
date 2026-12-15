@@ -3699,19 +3699,17 @@ select::-ms-expand {
 }
 
 /* ---- 图层面板（顶栏 layers 图标，画布左侧浮层） ---- */
+/* 图层面板：嵌入画布左侧，占布局宽度，不悬浮 */
 .ed-layer {
-  position: fixed;
-  top: 56px;
-  left: 0;
-  bottom: 0;
+  position: relative;
+  flex: 0 0 268px;
   width: 268px;
   min-height: 0;
   display: flex;
   flex-direction: column;
   background: #fff;
   border-right: 1px solid var(--ui-line);
-  box-shadow: 20px 0 40px -34px rgba(16, 22, 34, .4);
-  z-index: 25;
+  z-index: 1;
 }
 .ed-layer[hidden] { display: none !important; }
 .ed-layer__head {
@@ -3729,7 +3727,7 @@ select::-ms-expand {
 .ed-layer__info .ic { width: 14px; height: 14px; stroke-width: 1.5; }
 .ed-layer__collapse { width: 26px; height: 26px; transform: rotate(90deg); }
 .ed-layer__collapse .ic { width: 16px; height: 16px; }
-.ed-layer.is-narrow { width: 0; overflow: hidden; border-right: 0; }
+.ed-layer.is-narrow { flex: 0 0 0; width: 0; overflow: hidden; border-right: 0; }
 .ed-layer__body {
   flex: 1 1 auto;
   min-height: 0;

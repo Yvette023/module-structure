@@ -1115,6 +1115,10 @@
   window.syncLayerPanel = function () {
     if (layerPanel && !layerPanel.hidden) renderLayers();
   };
+  /* 供结构切换时控制图层展开（头部导航默认展开） */
+  window.setLayerPanelOpen = function (open) {
+    setLayerOpen(!!open);
+  };
 
   function setLayerOpen(open) {
     layerPanel.hidden = !open;
@@ -1168,6 +1172,11 @@
     }
     renderLayers();
   });
+
+  /* 初始化：若当前为头部导航，进入时自动展开图层（editor-lib 在 core 之后加载） */
+  if (window.ED && ED.state && ED.state.structure === 'm6') {
+    setLayerOpen(true);
+  }
 
   /* 折叠面板（标题栏 K 按钮） */
   var layerCloseBtn = document.getElementById('layerCloseBtn');

@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="assets/css/mod2.css">
 <link rel="stylesheet" href="assets/css/mod3.css">
 <link rel="stylesheet" href="assets/css/mod4.css">
-<link rel="stylesheet" href="assets/css/mod5.css?v=20251215ad">
-<link rel="stylesheet" href="assets/css/editor-shell.css?v=20251215ad">
-<link rel="stylesheet" href="assets/css/editor-canvas.css?v=20251215ad">
+<link rel="stylesheet" href="assets/css/mod5.css?v=20251215ag">
+<link rel="stylesheet" href="assets/css/editor-shell.css?v=20251215ag">
+<link rel="stylesheet" href="assets/css/editor-canvas.css?v=20251215ag">
 </head>
 <body class="ed">
 
@@ -140,15 +140,6 @@
   </div>
 </div>
 
-<!-- ================= 图层面板（左侧浮层） ================= -->
-<aside class="ed-layer" id="layerPanel" aria-label="图层" hidden>
-  <div class="ed-layer__head">
-    <span class="ed-layer__title">图层<span class="ed-layer__info" data-icon="help" title="图层：展示当前模块的层级结构"></span></span>
-    <button class="ed-ibtn ed-layer__collapse" id="layerCloseBtn" title="收起图层" style="--rot:0deg"></button>
-  </div>
-  <div class="ed-layer__body" id="layerList"></div>
-</aside>
-
 <!-- ================= 画布 + 设置面板 ================= -->
 <main class="ed-main">
   <!-- ================= 组件库（含页面筛选 + 模块列表） ================= -->
@@ -226,6 +217,15 @@
         </div>
         </aside>
     </div>
+  </aside>
+
+  <!-- 图层面板：嵌入画布左侧（不悬浮） -->
+  <aside class="ed-layer" id="layerPanel" aria-label="图层" hidden>
+    <div class="ed-layer__head">
+      <span class="ed-layer__title">图层<span class="ed-layer__info" data-icon="help" title="图层：展示当前模块的层级结构"></span></span>
+      <button class="ed-ibtn ed-layer__collapse" id="layerCloseBtn" title="收起图层" style="--rot:0deg"></button>
+    </div>
+    <div class="ed-layer__body" id="layerList"></div>
   </aside>
 
   <div class="ed-canvas">
@@ -380,16 +380,16 @@
   </div>
 </div>
 
-<script src="assets/js/icons.js?v=20251215ad"></script>
-<script src="assets/js/data.js?v=20251215ad"></script>
-<script src="assets/js/editor-defs.js?v=20251215ad"></script>
-<script src="assets/js/editor-fields.js?v=20251215ad"></script>
-<script src="assets/js/editor-panels.js?v=20251215ad"></script>
-<script src="assets/js/editor-m1.js?v=20251215ad"></script>
-<script src="assets/js/editor-m5.js?v=20251215ad"></script>
-<script src="assets/js/editor-canvas.js?v=20251215ad"></script>
-<script src="assets/js/editor-core.js?v=20251215ad"></script>
-<script src="assets/js/editor-site.js?v=20251215ad"></script>
-<script src="assets/js/editor-lib.js?v=20251215ad"></script>
+<script src="assets/js/icons.js?v=20251215ag"></script>
+<script src="assets/js/data.js?v=20251215ag"></script>
+<script src="assets/js/editor-defs.js?v=20251215ag"></script>
+<script src="assets/js/editor-fields.js?v=20251215ag"></script>
+<script src="assets/js/editor-panels.js?v=20251215ag"></script>
+<script src="assets/js/editor-m1.js?v=20251215ag"></script>
+<script src="assets/js/editor-m5.js?v=20251215ag"></script>
+<script src="assets/js/editor-canvas.js?v=20251215ag"></script>
+<script src="assets/js/editor-core.js?v=20251215ag"></script>
+<script src="assets/js/editor-site.js?v=20251215ag"></script>
+<script src="assets/js/editor-lib.js?v=20251215ag"></script>
 </body>
 </html>

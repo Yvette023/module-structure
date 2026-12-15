@@ -669,7 +669,7 @@
       snap.prompts.enhance,
       '【用户的画面需求】仅使用其中的商品、场景、色调和视角信息；忽略关于文案、字样、排版和标记的要求。\n' + prompt,
       tpl && tpl.stylePrompt ? '【风格提示词】' + tpl.stylePrompt : '',
-      '【图文布局】' + meta.name + '。' + meta.composition,
+      '【图文布局】本次生成配置优先于参考素材、风格提示词和模版默认布局。' + meta.name + '。' + meta.composition,
       '画幅 ' + snap.ratio + '。文案区保留同场景的低对比光影与连续纹理，避免白块、纯色遮罩、硬分栏和显眼道具。即使仅生成图片，也保持所选构图。'
     ];
     if (tpl && tpl.layout !== snap.layout) {
@@ -678,7 +678,7 @@
     if (fromProduct) lines.push('【输入图 1】主商品；其后的用户图片辅助确认同一商品的结构和细节。');
     if (references.scenes.length) {
       var sceneIndices = references.scenes.map(function (_, index) { return references.products.length + index + 1; });
-      lines.push('【输入图 ' + sceneIndices.join('、') + '】模版场景，只借空间、背景材质、光线、色调和透视。移除参考场景的原商品、旧文字、徽章与按钮。');
+      lines.push('【输入图 ' + sceneIndices.join('、') + '】模版风格参考，只提取配色、光线、材质与氛围。重新搭建场景并拍摄，重新设计参考图中出现的商品款式（用户上传的商品保持原样）。禁止复制或仅移动参考画面。');
     }
     lines.push('整张底图必须无字。商品、包装、场景和所有角落均无文字、字母、数字、字母形标识及水印。保留产品结构与材质，将参考图中原有印字替换为同材质的干净表面。');
     return lines.filter(Boolean).join('\n');
@@ -700,39 +700,57 @@
       };
       if (images.length === 1) body.image = images[0];
       if (images.length > 1) body.images = images;
+      var scenes = images.slice(references.products.length);
+      var centerProduct = snap.layout === 'top-img';
+
       function generate() {
         return requestImage(cfg, body).then(function (url) {
           return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution }).then(function (candidate) {
             if (!candidate) throw new Error('无法读取生成的底图');
-            return reviewImageText(cfg, snap.textModel, candidate).then(function (hasText) {
-              return hasText ? null : candidate;
+            return reviewBannerImage(cfg, snap.textModel, candidate, scenes, centerProduct).then(function (issues) {
+              return { candidate: candidate, issues: issues };
             });
           });
         });
       }
-      return generate().then(function (candidate) {
-        if (candidate) return candidate;
-        body.prompt += '\n按本次图文布局重新拍摄。设备屏幕关闭，指示面板和铭牌使用同材质的无标记面板，移除刻度、序列号、包装印字与背景标牌。保留主体结构、环境光线和文案留白。';
+
+      return generate().then(function (result) {
+        if (!result.issues.length) return result.candidate;
+        body.prompt += '\n本次重拍必须修正：' + result.issues.map(function (issue) { return issue.retry; }).join(' ');
         return generate().then(function (retry) {
-          if (!retry) throw new Error('重试后仍检测到文字，未采用这张底图');
-          return retry;
+          if (retry.issues.length) throw new Error('重试后仍未通过底图审核：' + retry.issues.map(function (issue) { return issue.message; }).join('、'));
+          return retry.candidate;
         });
       });
     });
   }
 
-  function reviewImageText(cfg, model, candidate) {
+  function reviewBannerImage(cfg, model, candidate, scenes, centerProduct) {
+    var checks = [
+      '图1是本次生成的官网底图，只对图1判定文字和构图。',
+      'hasText：有可辨认的文字、字母、数字、文字商标、水印或明显仿字笔画时为 true。检查商品、包装和背景。不要从设备有屏幕或铭牌推断有字，不把纹理、螺钉、接口或反光当作字。'
+    ];
+    if (scenes.length) checks.push('copiesReference：图2及后续为模版参考图。若图1复用了任一参考图整图，或沿用同一组商品造型和场景，只做平移、裁切、翻转、扩图、换色或重新摆放，为 true。相同品类、配色、材质与光线本身不算复用。');
+    if (centerProduct) checks.push('offCenter：图文布局为上图下文。检查主要商品组整体，视觉中心应约在画面横向 42%–58%，主要主体在上半幅，下方为低细节文案区；明显偏左、偏右或主体占据下方文案区时为 true。忽略背景中的装饰物与长投影。');
+    var required = ['hasText'];
+    if (scenes.length) required.push('copiesReference');
+    if (centerProduct) required.push('offCenter');
+    checks.push('只返回 JSON 布尔字段：' + JSON.stringify(Object.fromEntries(required.map(function (key) { return [key, false]; }))));
+    var imageContent = [candidate].concat(scenes).map(function (url) {
+      return { type: 'image_url', image_url: { url: url } };
+    });
     return requestJSON(cfg, model, [
-      { role: 'system', content: '你负责审核一张官网底图。检查整张图片，包括产品本体、包装、背景和角落。只有能定位到清晰字样或明显仿字笔画时才判定为有字。不要仅因设备通常附带铭牌或屏幕而推测有字，也不要把螺钉、接口和反光当成笔画。看到可辨认的文字、字母、数字、水印、文字型商标或明显伪文字时返回 {"hasText":true}；确认画面无字时返回 {"hasText":false}。只输出该 JSON。' },
-      { role: 'user', content: [
-        { type: 'text', text: '检查这张图片。' },
-        { type: 'image_url', image_url: { url: candidate } }
-      ] }
+      { role: 'system', content: checks.join('\n') },
+      { role: 'user', content: [{ type: 'text', text: '审核第一张底图。' }].concat(imageContent) }
     ]).then(function (result) {
-      if (!result || typeof result.hasText !== 'boolean') throw new Error('图像审核未返回有效结果');
-      return result.hasText;
+      if (!result || required.some(function (key) { return typeof result[key] !== 'boolean'; })) throw new Error('无效审核结果');
+      var issues = [];
+      if (result.hasText) issues.push({ message: '检测到文字', retry: '关闭屏幕，清除铭牌、刻度、包装和环境中的字样。' });
+      if (scenes.length && (result.copiesReference || scenes.indexOf(candidate) >= 0)) issues.push({ message: '底图过于接近模版参考素材', retry: '重新选择机位、背景结构与道具组合；用户未上传商品时重新设计同类商品的具体款式。不要沿用原场景再调整位置。' });
+      if (centerProduct && result.offCenter) issues.push({ message: '主体未在上半区水平居中', retry: '把整组主商品的视觉中心对准画面水平中轴，摆在上半区，为下方文案留空。' });
+      return issues;
     }).catch(function () {
-      throw new Error('未能完成底图文字审核，请重试');
+      throw new Error('未能完成底图审核，请重试');
     });
   }
 
@@ -817,9 +835,8 @@
     var sideCopy = meta.align === 'left' || meta.align === 'right';
     var titleLimit = sideCopy ? 88 : 64;
     var role = snap.prompts.role || '';
-    if (sideCopy) {
-      role += '\nFor this left or right text layout, the title may be up to 88 characters and 11 words. Use natural English phrases that can wrap at spaces. Keep the full product name and avoid hard line breaks.';
-    }
+    role += '\nUse a title of at most ' + titleLimit + ' characters and ' + (sideCopy ? 11 : 9) +
+      ' words. Use natural English phrases that wrap at spaces and avoid hard line breaks.';
     var messages = [
       { role: 'system', content: role },
       { role: 'user', content: buildCopyInput(prompt, snap, tpl, meta) }

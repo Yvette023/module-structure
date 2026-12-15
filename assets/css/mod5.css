@@ -67,6 +67,8 @@
 }
 .m5__body.is-follow-content {
   margin: clamp(14px, 2vw, 32px);
+  /* 跟随版心时宽度含外边距，避免 width:100% + margin 溢出导致内容被裁切 */
+  width: min(var(--m5-w, 54%), calc(100% - 2 * clamp(14px, 2vw, 32px)));
 }
 .m5__body.is-free-content {
   margin: 0;

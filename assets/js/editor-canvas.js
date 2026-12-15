@@ -809,9 +809,17 @@
         listWrap +
         btnHTML(s, 'm5__cta', { onImage: true }) +
       '</div>';
+      /* 图片风格（圆角/背景/描边/内边距）应用到整幅背景图 */
+      var gImg = s.img || {};
+      var mediaStyleStr = style({
+        'border-radius': radiusCSS(s, gImg, 'radius'),
+        background: gImg.bgOn ? gImg.bg : 'transparent',
+        border: gImg.borderOn ? (gImg.borderWidth || 1) + 'px ' + (gImg.borderStyle || 'solid') + ' ' + (gImg.border || '#d0d5dd') : '0',
+        padding: padCSS(s, gImg, 'pad')
+      });
       return '<li class="m5__slide" data-idx="' + i + '">' +
         '<div class="m5__frame">' +
-          '<figure class="m5__media">' +
+          '<figure class="m5__media" style="' + mediaStyleStr + '">' +
             '<img src="' + esc(imgSrc) + '" alt="' + esc(s.seo.alt && s.seo.altText ? s.seo.altText : '') + '"' +
               (s.seo.titleAttr ? ' title="' + esc(s.seo.titleText) + '"' : '') +
               ' style="' + imgStyle(s) + ';height:100%" loading="lazy" decoding="async">' +

@@ -394,8 +394,9 @@
 .m5__item.is-dir-bt { flex-direction: column-reverse; }
 .m5__item.is-dir-lr { flex-direction: row; }
 .m5__item.is-dir-rl { flex-direction: row-reverse; }
+/* 横向布局文字块不再撑满剩余空间，使 图标+文字 能作为整体按 左/中/右 移动 */
 .m5__item.is-dir-lr .m5__text,
-.m5__item.is-dir-rl .m5__text { width: auto; flex: 1 1 auto; min-width: 0; }
+.m5__item.is-dir-rl .m5__text { width: auto; flex: 0 1 auto; min-width: 0; max-width: 100%; }
 .m5__item.is-dir-lr .m5__text h4,
 .m5__item.is-dir-rl .m5__text h4 { text-align: left; }
 
@@ -423,13 +424,14 @@
 .m5 .m5__list.is-item-center .m5__item.is-dir-bt { align-items: center; }
 .m5 .m5__list.is-item-right .m5__item.is-dir-tb,
 .m5 .m5__list.is-item-right .m5__item.is-dir-bt { align-items: flex-end; }
-/* 横向布局（左图右文 / 右图左文）：水平=主轴 */
-.m5 .m5__list.is-item-left .m5__item.is-dir-lr,
-.m5 .m5__list.is-item-left .m5__item.is-dir-rl { justify-content: flex-start; }
-.m5 .m5__list.is-item-center .m5__item.is-dir-lr,
+/* 横向布局（左图右文）：水平=主轴 */
+.m5 .m5__list.is-item-left .m5__item.is-dir-lr { justify-content: flex-start; }
+.m5 .m5__list.is-item-center .m5__item.is-dir-lr { justify-content: center; }
+.m5 .m5__list.is-item-right .m5__item.is-dir-lr { justify-content: flex-end; }
+/* 横向布局（右图左文）：row-reverse 主轴方向翻转，左/右需取反 */
+.m5 .m5__list.is-item-left .m5__item.is-dir-rl { justify-content: flex-end; }
 .m5 .m5__list.is-item-center .m5__item.is-dir-rl { justify-content: center; }
-.m5 .m5__list.is-item-right .m5__item.is-dir-lr,
-.m5 .m5__list.is-item-right .m5__item.is-dir-rl { justify-content: flex-end; }
+.m5 .m5__list.is-item-right .m5__item.is-dir-rl { justify-content: flex-start; }
 
 /* ---- 图文垂直对齐：图标 vs 文字块 上/中/下 ---- */
 /* 横向布局（左图右文 / 右图左文）：垂直=交叉轴 */

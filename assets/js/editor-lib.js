@@ -1061,10 +1061,11 @@
   };
 
   /* 递归渲染图层行 */
-  function layerRows(node, depth, active, owner) {
+  function layerRows(node, depth, selKey, owner) {
     var fold = !!layerFold[node.key];
     var hasKids = node.children && node.children.length;
-    var isOn = active === node.key || (owner && active === owner && node.type !== 'comp' && node.type !== 'module');
+    /* 只高亮当前选中的那一个节点，避免整组泛蓝 */
+    var isOn = node.key === selKey;
     var cls = 'ed-layer__row' + (isOn ? ' is-on' : '') + (depth > 0 ? ' is-child' : '');
     var attrKey = node.type === 'comp' || node.type === 'module' ? node.key : (owner || node.key);
     var html = '<div class="' + cls + '" data-layer="' + attrKey + '" data-node="' + node.key + '" style="--d:' + depth + '">' +
@@ -1078,7 +1079,7 @@
     '</div>';
     if (hasKids && !fold) {
       html += node.children.map(function (c) {
-        return layerRows(c, depth + 1, active, node.type === 'comp' || node.type === 'module' ? node.key : owner);
+        return layerRows(c, depth + 1, selKey, node.type === 'comp' || node.type === 'module' ? node.key : owner);
       }).join('');
     }
     return html;
@@ -1094,10 +1095,11 @@
     if (!list) return;
     var st = ED.state;
     var active = (st.header && st.header.active) || 'module';
+    var selKey = ED.ui.layerSel || active;
     if (st.structure === 'm6') {
       var tree = m6LayerTree(st);
       list.innerHTML = '<div class="ed-layer__group">' + tree.label + '</div>' +
-        tree.children.map(function (n) { return layerRows(n, 0, active); }).join('');
+        tree.children.map(function (n) { return layerRows(n, 0, selKey); }).join('');
     } else {
       var name = (window.EdCanvas && EdCanvas.LABELS[st.structure]) || st.structure || '模块';
       list.innerHTML = '<div class="ed-layer__group">页头</div>' +
@@ -1125,10 +1127,11 @@
     setLayerOpen(false);
   });
   layerPanel.addEventListener('click', function (e) {
+    /* 阻止冒泡到 document，避免重绘后 target 脱离 DOM 触发「点击外部关闭」 */
+    e.stopPropagation();
     /* 折叠箭头 */
     var foldBtn = e.target.closest('[data-fold]');
     if (foldBtn) {
-      e.stopPropagation();
       var k = foldBtn.dataset.fold;
       layerFold[k] = !layerFold[k];
       renderLayers();
@@ -1136,15 +1139,15 @@
     }
     var row = e.target.closest('[data-layer]');
     if (!row) return;
-    var key = row.dataset.layer;
+    var key = row.dataset.layer;       /* 所属模块/组件 */
+    var nodeKey = row.dataset.node || key;
+    ED.ui.layerSel = nodeKey;
     if (ED.state.structure === 'm6') {
       if (!ED.state.header) ED.state.header = {};
       ED.state.header.active = key;
       ED.renderAll();
-      renderLayers();
-    } else {
-      setLayerOpen(false);
     }
+    renderLayers();
   });
 
   /* 折叠面板（标题栏 K 按钮） */

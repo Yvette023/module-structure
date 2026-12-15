@@ -545,10 +545,12 @@
   font-size: 12px;
 }
 
-/* ---- 头部导航：组件宽度模式（版心左右留 40px / 全屏撑满） ---- */
-.ed-mod .m6__cell { box-sizing: border-box; }
-.ed-mod .m6__cell.is-contain { padding-left: 40px; padding-right: 40px; }
-.ed-mod .m6__cell.is-full { padding-left: 0; padding-right: 0; }
+/* ---- 头部导航：组件宽度模式 ----
+   版心宽度：组件自身左右内边距 40px（选中框仍然撑满整行）
+   全屏宽度：内边距 0，宽度撑满 ---- */
+.ed-mod .m6__cell { box-sizing: border-box; padding-left: 0; padding-right: 0; }
+.ed-mod .m6__cell.is-contain > .m6__comp { padding-left: 40px; padding-right: 40px; }
+.ed-mod .m6__cell.is-full > .m6__comp { padding-left: 0; padding-right: 0; }
 
 /* 顶部导航 · Logo 图片、配色、右侧按钮 */
 .ed-mod .m6-nav__logo-img { display: block; max-width: 100%; object-fit: contain; }

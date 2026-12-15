@@ -895,10 +895,15 @@
     /* 单元格样式 → 内联 CSS */
     function cellStyleCss(st) {
       if (!st) return '';
+      /* 内边距为 0 时不写内联，交给「宽度模式」的 40px 规则 */
+      var padVals = (st.padMode || 'uni') === 'ind'
+        ? [st.padT, st.padR, st.padB, st.padL]
+        : [st.pad, st.pad, st.pad, st.pad];
+      var hasPad = padVals.some(function (v) { return Number(v) > 0; });
       return style({
         background: st.bgOn ? st.bg : '',
         'border-radius': (st.bgOn || st.borderOn) ? radiusCSS(s, st, 'radius') : '',
-        padding: padCSS(s, st, 'pad'),
+        padding: hasPad ? padCSS(s, st, 'pad') : '',
         border: st.borderOn ? dimVal(s, st.borderWidth != null ? st.borderWidth : 1) + ' ' + (st.borderStyle || 'solid') + ' ' + (st.border || '#d0d5dd') : '',
         'box-shadow': st.shadow && st.shadow.on ? shadowCss(st.shadow) : ''
       });
@@ -1062,6 +1067,8 @@
       var wPct = mode === 'custom'
         ? (Math.max(1, Math.min(12, Number(c.customCols) || 12)) / 12) * 100
         : 100 / (Math.max(1, Math.min(3, Number(c.cols) || 1)));
+      /* 全屏宽度：忽略列数，宽度撑满 */
+      if (c.widthMode === 'full') wPct = 100;
       wPct = Math.max(8, Math.min(100, wPct));
       var wm = c.widthMode === 'full' ? ' is-full' : ' is-contain';
       return '<div class="m6__cell' + wm + '" style="width:' + (Math.round(wPct * 100) / 100) + '%;">' + inner + '</div>';

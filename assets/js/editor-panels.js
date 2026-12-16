@@ -574,7 +574,7 @@
           { v: 'center', icon: 'alignBoxMiddle' },
           { v: 'bottom', icon: 'alignBoxBottom' }
         ], 'fseg--wide');
-        body += row(label('宽度') + widthTipBadge()) + range(lPrefix + '.listWidth', curLayout.listWidth != null ? curLayout.listWidth : 100, 30, 100, 1, '%');
+        body += row('<span class="flabel">宽度' + widthTipBadge() + '</span>') + range(lPrefix + '.listWidth', curLayout.listWidth != null ? curLayout.listWidth : 100, 30, 100, 1, '%');
         body += dimCtl({ label: '列中间距', field: lPrefix + '.listGap', modeBind: lPrefix + '.listGapMode', type: 'gap', min: 0, max: 48 });
         body += fpropBgStrokeSection('文字背景', lPrefix + '.listTextBg', { hasFollowContent: false, streamlined: true });
         return body;
@@ -617,7 +617,7 @@
       body += row(label('文案对齐')) + seg(lPrefix + '.textAlign', curLayout.textAlign || 'left', [
         { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
       ], 'fseg--wide');
-      body += row(label('宽度') + widthTipBadge()) + range(lPrefix + '.contentWidth', curLayout.contentWidth || curLayout.width || 54, 30, 100, 1, '%');
+      body += row('<span class="flabel">宽度' + widthTipBadge() + '</span>') + range(lPrefix + '.contentWidth', curLayout.contentWidth || curLayout.width || 54, 30, 100, 1, '%');
       body += dimCtl({ label: '文字间距', field: lPrefix + '.gap', modeBind: lPrefix + '.gapMode', type: 'gap', min: 0, max: 48 });
       body += fpropBgStrokeSection('文字背景', lPrefix + '.textBg', { hasFollowContent: true, streamlined: true });
       return body;
@@ -829,7 +829,7 @@
 
   /* 宽度提示（!）：宽度固定使用 % 单位，避免内部溢出外层 */
   function widthTipBadge() {
-    return '<span class="fprop-info-badge" data-tip="宽度仅支持 % 单位：内部内容按外层百分比自适应，不会超出外层；若改用其他单位，内部宽度可能溢出外层轮播列表。">' +
+    return '<span class="fprop-info-badge" data-tip="宽度仅支持 % 单位，按外层百分比自适应，不会超出外层。">' +
       icon('info') + '</span>';
   }
 

@@ -848,59 +848,61 @@
     var c = cells[idx] || { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' };
     var comp = h[key] || {};
     var sub = comp.subCells || [{ w: 50 }, { w: 50 }];
-    var compLabel = key === 'func' ? '功能' : '消息';
+    var fold = ui.hdrFold || {};
 
     /* 宽度模式 */
     var widthHtml =
-      '<div class="hdr-sec">' +
-        '<div class="hdr-sec__title">宽度模式</div>' +
-        '<div class="hdr-scheme">' +
-          '<select class="hdr-scheme__sel" data-bind="header.cells.' + idx + '.widthMode">' +
-            '<option value="contain"' + ((c.widthMode || 'contain') === 'contain' ? ' selected' : '') + '>版心宽度</option>' +
-            '<option value="full"' + (c.widthMode === 'full' ? ' selected' : '') + '>全屏宽度</option>' +
-          '</select>' +
-          '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
-        '</div>' +
+      '<div class="hdr-sec__title">宽度模式</div>' +
+      '<div class="hdr-scheme">' +
+        '<select class="hdr-scheme__sel" data-bind="header.cells.' + idx + '.widthMode">' +
+          '<option value="contain"' + ((c.widthMode || 'contain') === 'contain' ? ' selected' : '') + '>版心宽度</option>' +
+          '<option value="full"' + (c.widthMode === 'full' ? ' selected' : '') + '>全屏宽度</option>' +
+        '</select>' +
+        '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
       '</div>';
 
-    /* 布局（单元格）：默认 2 个 50%，可添加 */
+    /* 布局（单元格）：默认 2 个 50%，可折叠、可添加 */
+    var cellsOpen = fold.cells !== true;
     var cellsHtml = '<div class="hdr-sec">' +
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">布局（单元格）</span>' +
-        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="cells" aria-expanded="true">' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="cells" aria-expanded="' + cellsOpen + '">' +
           icon('chevronDown') +
         '</button>' +
       '</div>' +
-      '<div class="hdr-cells-sub">' +
-        sub.map(function (sc, i) {
-          return '<div class="hdr-cell hdr-cell--static">' +
-            '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
-            '<span class="hdr-cell__name">单元格' + (i + 1) + '</span>' +
-            '<span class="hdr-cell__w">' +
-              '<select data-bind="header.' + key + '.subCells.' + i + '.w">' +
-                [100, 75, 66, 50, 33, 25].map(function (w) {
-                  return '<option value="' + w + '"' + (Number(sc.w) === w ? ' selected' : '') + '>' + w + '%</option>';
-                }).join('') +
-              '</select>' +
-              '<span class="hdr-cell__chev">' + icon('chevronDown') + '</span>' +
-            '</span>' +
-          '</div>';
-        }).join('') +
-        '<button type="button" class="hdr-celladd" data-act="hdr-subcelladd" data-key="' + key + '">' +
-          '<span class="hdr-celladd__ic" data-icon="plus"></span><span>添加单元格</span>' +
-        '</button>' +
-      '</div>' +
+      (cellsOpen
+        ? '<div class="hdr-cells-sub">' +
+            sub.map(function (sc, i) {
+              return '<div class="hdr-cell hdr-cell--static">' +
+                '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
+                '<span class="hdr-cell__name">单元格' + (i + 1) + '</span>' +
+                '<span class="hdr-cell__w">' +
+                  '<select data-bind="header.' + key + '.subCells.' + i + '.w">' +
+                    [100, 75, 66, 50, 33, 25].map(function (w) {
+                      return '<option value="' + w + '"' + (Number(sc.w) === w ? ' selected' : '') + '>' + w + '%</option>';
+                    }).join('') +
+                  '</select>' +
+                  '<span class="hdr-cell__chev">' + icon('chevronDown') + '</span>' +
+                '</span>' +
+              '</div>';
+            }).join('') +
+            '<button type="button" class="hdr-celladd" data-act="hdr-subcelladd" data-key="' + key + '">' +
+              '<span class="hdr-celladd__ic" data-icon="plus"></span><span>添加单元格</span>' +
+            '</button>' +
+          '</div>'
+        : '') +
     '</div>';
 
-    /* 模块背景 */
+    /* 模块背景（可折叠） */
+    var bgOpen = fold.bg === true;
     var bgHtml = '<div class="hdr-sec hdr-sec--last">' +
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
-        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="bg" aria-expanded="false">' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="bg" aria-expanded="' + bgOpen + '">' +
           icon('chevronDown') +
         '</button>' +
       '</div>' +
-      (ui.hdrFold && ui.hdrFold.bg
+      (bgOpen
         ? '<div class="hdr-bg-body">' +
             fpropBgStrokeSection('', 'header.' + key + '.style', {
               marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
@@ -1262,7 +1264,12 @@
         return;
       }
       if (act === 'hdr-fold') {
-        ui.open.hdrNavBg = !(ui.open.hdrNavBg !== false);
+        if (el.dataset.id === 'navBg') {
+          ui.open.hdrNavBg = !(ui.open.hdrNavBg !== false);
+        } else if (el.dataset.key) {
+          ui.hdrFold = ui.hdrFold || {};
+          ui.hdrFold[el.dataset.key] = !ui.hdrFold[el.dataset.key];
+        }
         renderPanel();
         return;
       }
@@ -1306,12 +1313,7 @@
         return;
       }
       /* 功能/消息组件：折叠 + 添加单元格 */
-      if (act === 'hdr-fold') {
-        ui.hdrFold = ui.hdrFold || {};
-        ui.hdrFold[el.dataset.key] = !ui.hdrFold[el.dataset.key];
-        renderPanel();
-        return;
-      }
+
       if (act === 'hdr-subcelladd') {
         var sk = el.dataset.key;
         if (!state.header) state.header = {};

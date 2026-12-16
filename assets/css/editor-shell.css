@@ -3690,6 +3690,9 @@ select::-ms-expand {
 .hdr-menurow__act { display: grid; place-items: center; color: var(--ui-text-2); }
 .hdr-menurow__act .ic { width: 16px; height: 16px; }
 
+/* 功能 / 消息：布局（单元格）子容器 */
+.hdr-cells-sub { display: flex; flex-direction: column; gap: 8px; }
+
 /* 功能 / 消息：属性布局 里的单元格行（静态，不拖动） */
 .hdr-cell--static,
 .hdr-cell--static:hover {

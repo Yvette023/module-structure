@@ -196,7 +196,9 @@
     /* 叶子组件 / 页脚版权：只保留「设计 / 预设」两个 tab */
     var hdrLeaf = isCompMod() && state.header && HDR_LEAF_TITLES[state.header.leaf || ''] ? state.header.leaf
       : (state.structure === 'm7' && (state.header || {}).active === 'copyright' ? 'copyright' : '');
-    var tabs = hdrLeaf ? ['design', 'preset'] : ['design', 'motion', 'preset'];
+    var hdrComp = isCompMod() && state.header &&
+      (state.header.active === 'func' || state.header.active === 'msg');
+    var tabs = (hdrLeaf || hdrComp) ? ['design', 'preset'] : ['design', 'motion', 'preset'];
     var names = { design: '设计', motion: '动画', preset: '预设' };
     var subMode = isCompMod() && !!ui.hdrSub && ui.tab === 'design';
     setPanelTitle();
@@ -844,50 +846,74 @@
     if (idx < 0) idx = key === 'func' ? 1 : 2;
     var cells = h.cells || [];
     var c = cells[idx] || { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' };
-    var mode = c.colMode || 'cols';
-    var curCols = mode === 'custom' ? (Number(c.customCols) || 12) : Math.round(12 / (Number(c.cols) || 1));
-    var widthOpts = [
-      { v: 12, l: '100%' }, { v: 9, l: '75%' }, { v: 8, l: '66.66%' },
-      { v: 6, l: '50%' }, { v: 4, l: '33.33%' }, { v: 3, l: '25%' }
-    ];
     var comp = h[key] || {};
+    var sub = comp.subCells || [{ w: 50 }, { w: 50 }];
+    var compLabel = key === 'func' ? '功能' : '消息';
 
-    var layoutHtml =
+    /* 宽度模式 */
+    var widthHtml =
       '<div class="hdr-sec">' +
-        '<div class="hdr-sec__title">属性布局</div>' +
-        '<div class="hdr-cell hdr-cell--static">' +
-          '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
-          '<span class="hdr-cell__name">单元格</span>' +
-          '<span class="hdr-cell__w">' +
-            '<select data-bind="header.cells.' + idx + '.customCols" data-hdr-wmode="' + idx + '">' +
-              widthOpts.map(function (o) {
-                return '<option value="' + o.v + '"' + (curCols === o.v ? ' selected' : '') + '>' + o.l + '</option>';
-              }).join('') +
-            '</select>' +
-            '<span class="hdr-cell__chev">' + icon('chevronDown') + '</span>' +
-          '</span>' +
+        '<div class="hdr-sec__title">宽度模式</div>' +
+        '<div class="hdr-scheme">' +
+          '<select class="hdr-scheme__sel" data-bind="header.cells.' + idx + '.widthMode">' +
+            '<option value="contain"' + ((c.widthMode || 'contain') === 'contain' ? ' selected' : '') + '>版心宽度</option>' +
+            '<option value="full"' + (c.widthMode === 'full' ? ' selected' : '') + '>全屏宽度</option>' +
+          '</select>' +
+          '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
         '</div>' +
       '</div>';
 
-    var styleHtml =
-      fpropBgStrokeSection('布局样式', 'header.' + key + '.style', {
-        marginTop: 0,
-        hasCorner: true,
-        hasPad: true,
-        hasShadow: true,
-        cornerLabel: '圆角',
-        padLabel: '内边距',
-        maxRadius: 64, maxPad: 200
-      }) +
-      alignDualField('对齐',
-        'header.' + key + '.alignH', comp.alignH,
-        [{ v: 'start', icon: 'alignBoxLeft' }, { v: 'center', icon: 'alignBoxCenter' }, { v: 'end', icon: 'alignBoxRight' }],
-        'header.' + key + '.alignV', comp.alignV,
-        [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
-      );
+    /* 布局（单元格）：默认 2 个 50%，可添加 */
+    var cellsHtml = '<div class="hdr-sec">' +
+      '<div class="hdr-sec__head">' +
+        '<span class="hdr-sec__title" style="margin:0">布局（单元格）</span>' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="cells" aria-expanded="true">' +
+          icon('chevronDown') +
+        '</button>' +
+      '</div>' +
+      '<div class="hdr-cells-sub">' +
+        sub.map(function (sc, i) {
+          return '<div class="hdr-cell hdr-cell--static">' +
+            '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
+            '<span class="hdr-cell__name">单元格' + (i + 1) + '</span>' +
+            '<span class="hdr-cell__w">' +
+              '<select data-bind="header.' + key + '.subCells.' + i + '.w">' +
+                [100, 75, 66, 50, 33, 25].map(function (w) {
+                  return '<option value="' + w + '"' + (Number(sc.w) === w ? ' selected' : '') + '>' + w + '%</option>';
+                }).join('') +
+              '</select>' +
+              '<span class="hdr-cell__chev">' + icon('chevronDown') + '</span>' +
+            '</span>' +
+          '</div>';
+        }).join('') +
+        '<button type="button" class="hdr-celladd" data-act="hdr-subcelladd" data-key="' + key + '">' +
+          '<span class="hdr-celladd__ic" data-icon="plus"></span><span>添加单元格</span>' +
+        '</button>' +
+      '</div>' +
+    '</div>';
 
-    return layoutHtml + '<div class="hdr-sec hdr-sec--last">' + styleHtml + '</div>';
+    /* 模块背景 */
+    var bgHtml = '<div class="hdr-sec hdr-sec--last">' +
+      '<div class="hdr-sec__head">' +
+        '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="bg" aria-expanded="false">' +
+          icon('chevronDown') +
+        '</button>' +
+      '</div>' +
+      (ui.hdrFold && ui.hdrFold.bg
+        ? '<div class="hdr-bg-body">' +
+            fpropBgStrokeSection('', 'header.' + key + '.style', {
+              marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
+              cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
+            }) +
+          '</div>'
+        : '') +
+    '</div>';
+
+    return '<div class="hdr-sec">' + widthHtml + '</div>' + cellsHtml + bgHtml;
   }
+
+
 
   /* ============ 底部页脚 · 模块层设置 ============ */
   function ftModulePanel() {
@@ -1277,6 +1303,22 @@
       if (act === 'ft-copy-fold') {
         ui.open.ftCopyright = !(ui.open.ftCopyright !== false);
         renderPanel();
+        return;
+      }
+      /* 功能/消息组件：折叠 + 添加单元格 */
+      if (act === 'hdr-fold') {
+        ui.hdrFold = ui.hdrFold || {};
+        ui.hdrFold[el.dataset.key] = !ui.hdrFold[el.dataset.key];
+        renderPanel();
+        return;
+      }
+      if (act === 'hdr-subcelladd') {
+        var sk = el.dataset.key;
+        if (!state.header) state.header = {};
+        if (!state.header[sk]) state.header[sk] = {};
+        if (!state.header[sk].subCells) state.header[sk].subCells = [{ w: 50 }, { w: 50 }];
+        state.header[sk].subCells.push({ w: 50 });
+        renderAll();
         return;
       }
       /* 组件布局弹窗 */

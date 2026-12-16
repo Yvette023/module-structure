@@ -241,6 +241,7 @@
           }
         },
         func: {
+          subCells: [{ w: 50 }, { w: 50 }],
           email: 'Service@lifisher.com',
           phone: '+86-020-22139325',
           shareLabel: 'Share with:',
@@ -288,6 +289,7 @@
           alignH: '', alignV: '',
         },
         msg: {
+          subCells: [{ w: 50 }, { w: 50 }],
           text: 'It is a condensed emotional expression of the corporate policy.',
           email: 'service@lifisher.com',
           phone: '+86-020-22139325',

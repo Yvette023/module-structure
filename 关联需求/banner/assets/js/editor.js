@@ -670,10 +670,15 @@
       '【用户的画面需求】仅使用其中的商品、场景、色调和视角信息；忽略关于文案、字样、排版和标记的要求。\n' + prompt,
       tpl && tpl.stylePrompt ? '【风格提示词】' + tpl.stylePrompt : '',
       '【图文布局】本次生成配置优先于参考素材、风格提示词和模版默认布局。' + meta.name + '。' + meta.composition,
-      '画幅 ' + snap.ratio + '。文案区保留同场景的低对比光影与连续纹理，避免白块、纯色遮罩、硬分栏和显眼道具。即使仅生成图片，也保持所选构图。'
+      '【整幅画面】以同一机位一次拍成、从边到边铺满的 ' + snap.ratio + ' 实景照片。留白是实景中细节较少的区域。让同一背景表面的材质、透视、细微纹理和光影自然跨过文案区边界，平滑延伸到画幅边缘。用减少道具和柔化光线留白，禁止使用纯色条带、色块、拼接、硬切线、遮罩或独立文字面板。即使仅生成图片，也保持所选构图。'
     ];
     if (tpl && tpl.layout !== snap.layout) {
       lines.push('用户已覆盖模版默认构图。按【图文布局】重新摆放主体，文案留白以本次配置为准；参考素材仅用于场景风格，不沿用其主体方位。');
+    }
+    if (snap.layout === 'top-img') {
+      lines.push('【下方留白】用同一场景的地面作为前景，从产品陈列区下方连续延伸到画幅底边。保留同材质的细微纹理、自然透视与渐弱的阴影。展台应收在画面内，真实边缘只存在于局部，任何台沿、墙地分界或光影变化都不能在文案区上缘形成从左到右的横向硬线。');
+    } else if (snap.layout === 'bottom-img') {
+      lines.push('【上方留白】让背景墙、天空或远景自然延伸至画幅顶边，纹理和光线平滑过渡，避免横贯画面的顶部色带。');
     }
     if (fromProduct) lines.push('【输入图 1】主商品；其后的用户图片辅助确认同一商品的结构和细节。');
     if (references.scenes.length) {
@@ -711,7 +716,7 @@
           n: 1,
           prompt_extend: false,
           watermark: false,
-          negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，text, lettering, numerals, typographic logos, watermarks'
+          negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，纯色色带，横向硬切，拼接缝，文字面板，text, lettering, watermarks, solid color bars, hard horizontal seams, split panels'
         };
         if (inputImages.length === 1) body.image = inputImages[0];
         if (inputImages.length > 1) body.images = inputImages;

@@ -829,7 +829,7 @@
 
   /* 宽度提示（!）：宽度固定使用 % 单位，避免内部溢出外层 */
   function widthTipBadge() {
-    return '<span class="fprop-info-badge" data-tip="宽度仅支持 % 单位，按外层百分比自适应，不会超出外层。">' +
+    return '<span class="fprop-info-badge" data-tip="建议使用%单位，避免内部列表内容超出外层">' +
       icon('info') + '</span>';
   }
 

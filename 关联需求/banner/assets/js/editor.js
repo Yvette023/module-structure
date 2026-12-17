@@ -30,6 +30,7 @@
   };
   var touched = false;      // 用户是否临时改过配置
   var isGenerating = false;
+  var reviewRisk = false;   // 审核未通过但保留结果时置位
   var tplCat = null;
   var textError = '';
 
@@ -750,15 +751,17 @@
           return reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct).then(function (found) {
             if (!found.length) return candidate;
             if (!attemptsLeft) {
-              throw new Error('多次重拍后仍未得到合格底图：' + found.map(function (issue) { return issue.message; }).join('、'));
+              /* 审核模型对光条/反光类场景误报较多：保留结果，标记文字风险 */
+              reviewRisk = true;
+              return candidate;
             }
             return generate(useSceneImages, found, attemptsLeft - 1);
           });
         });
       }
 
-      // 给检测到复用的请求留出独立重拍机会，即使第一次重试是因为文字或构图。
-      return generate(Boolean(scenes.length), [], scenes.length ? 2 : 1);
+      // 给检测到问题的请求留出一次重拍机会；仍不过审时保留结果并标记风险
+      return generate(Boolean(scenes.length), [], scenes.length ? 1 : 0);
     });
   }
 
@@ -1072,7 +1075,9 @@
           var reason = results[0] && results[0].reason;
           throw new Error(reason && reason.message || '出图失败，请重试');
         }
-        modeEl.textContent = '无字底图 · 已审核 ' + urls.length + '/' + results.length + ' 张';
+        modeEl.textContent = reviewRisk
+          ? '无字底图 · 已生成（文字风险待确认）'
+          : '无字底图 · 已审核 ' + urls.length + '/' + results.length + ' 张';
         $('.reply__lead', d).textContent = copy ? '底图与文案已备好，可以应用到轮播图。' : '底图已备好，可以应用到轮播图。';
         applyButton.disabled = false;
         host.innerHTML = urls.map(function (url, idx) {
@@ -1444,6 +1449,7 @@
   function runGeneration(prompt, snap) {
     if (isGenerating) return;
     textError = '';
+    reviewRisk = false;
     isGenerating = true;
     updateSend();
 

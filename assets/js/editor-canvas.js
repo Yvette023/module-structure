@@ -213,11 +213,27 @@
     else if (bc.align === 'right') st += 'margin-left:auto;';
     if (bc.fontSize) st += 'font-size:' + Number(bc.fontSize) + 'px;';
     if (bc.color) st += 'color:' + bc.color + ';';
+    if (bc.fontFamily) st += 'font-family:' + bc.fontFamily + ';';
+    if (bc.fontWeight) {
+      st += 'font-weight:' + ({ regular: 400, medium: 500, bold: 700 }[bc.fontWeight] || 400) + ';';
+    }
+    if (bc.letterSpacing != null && Number(bc.letterSpacing) !== 0) st += 'letter-spacing:' + Number(bc.letterSpacing) + 'em;';
+    if (bc.lineHeight != null) st += 'line-height:' + Number(bc.lineHeight) + ';';
     if (bc.bgOn) st += 'background:' + bc.bg + ';';
-    if (bc.borderOn) st += 'border:' + (bc.borderWidth || 1) + 'px solid ' + (bc.border || '#14161a') + ';';
+    if (bc.borderOn) {
+      st += 'border:' + (bc.borderWidth || 1) + 'px ' + (bc.borderStyle || 'solid') + ' ' + (bc.border || '#14161a') + ';';
+    }
     if (bc.radius) st += 'border-radius:' + Number(bc.radius) + 'px;';
-    if (bc.pad) st += 'padding:' + Number(bc.pad) + 'px;';
+    if ((bc.padMode || 'uni') === 'ind') {
+      st += 'padding:' + [bc.padT, bc.padR, bc.padB, bc.padL].map(function (v) { return Number(v || 0) + 'px'; }).join(' ') + ';';
+    } else if (bc.pad) {
+      st += 'padding:' + Number(bc.pad) + 'px;';
+    }
     if (bc.shadow && bc.shadow.on) st += 'box-shadow:' + shadowCss(bc.shadow) + ';';
+    if (bc.textShadow && bc.textShadow.on) {
+      st += 'text-shadow:' + (Number(bc.textShadow.x) || 0) + 'px ' + (Number(bc.textShadow.y) || 0) + 'px ' +
+        (Number(bc.textShadow.blur) || 0) + 'px rgba(0,0,0,' + (Number(bc.textShadow.spread) ? 1 : .32) + ');';
+    }
 
     /* 图标风格设置（弹窗） */
     var icc = b.iconCfg || {};

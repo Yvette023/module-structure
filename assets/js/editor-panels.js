@@ -185,8 +185,8 @@
     var head = '<div class="btnrow">' +
       '<button type="button" class="btniconbox" data-act="btn-pop" data-kind="icon" data-bind="' + bind + '"' +
         ' title="图标风格设置">' + boxGlyph + '</button>' +
-      '<button type="button" class="btnico" data-act="btn-pop" data-kind="btn" data-bind="' + bind + '"' +
-        ' title="按钮风格设置">' + icon('sliders') + '</button>' +
+      '<button type="button" class="btnico" data-act="btn-pop" data-kind="icon" data-bind="' + bind + '"' +
+        ' title="图标风格">' + icon('picture') + '</button>' +
       '<div class="fselect-field btnrow__sel">' +
         '<select class="fselect-input" data-bind="' + bind + '.icon">' +
           [['left', '图标居左'], ['none', '无图标'], ['right', '图标居右']].map(function (o) {
@@ -199,8 +199,8 @@
 
     var textRow = '<div class="btnrow btnrow--text">' +
       '<input class="finput btnrow__input" data-bind="' + bind + '.text" value="' + esc(b.text) + '" placeholder="按钮文字">' +
-      '<button type="button" class="btnico" data-act="btn-suggest" data-bind="' + bind + '.text"' +
-        ' title="智能推荐文案">' + icon('wand') + '</button>' +
+      '<button type="button" class="btnico" data-act="btn-pop" data-kind="btn" data-bind="' + bind + '"' +
+        ' title="按钮风格">' + icon('sliders') + '</button>' +
     '</div>';
 
     var schemeRow = '<div class="btnrow btnrow--scheme">' +
@@ -268,45 +268,120 @@
     return primary + second;
   }
 
-  /* 图标风格设置 / 按钮风格设置 弹窗（点击图标展示框 / 风格图标打开） */
+  /* 图标风格设置 / 按钮风格设置 弹窗 */
+  function shadowRow(title, prefix) {
+    var sh = ED.getPath(prefix) || {};
+    var on = !!sh.on;
+    return row(label(title) + sw(prefix + '.on', on)) +
+      (on
+        ? '<div class="btnpop__shadow">' +
+            num(prefix + '.x', sh.x || 0) + num(prefix + '.y', sh.y || 0) +
+            num(prefix + '.blur', sh.blur || 0) + num(prefix + '.spread', sh.spread || 0) +
+          '</div>' +
+          '<div class="fshadow__cap"><span>X</span><span>Y</span><span>模糊</span><span>扩散</span></div>'
+        : '');
+  }
+
+  function iconStyleBody(bind) {
+    var b = ED.getPath(bind) || {};
+    var p = bind + '.iconCfg';
+    var cfg = ED.getPath(p) || {};
+    var body = '';
+    body += row(label('图标'));
+    body += '<div class="btnpop__glyphs">' + ['arrow', 'chevron', 'sparkle', 'check', 'none'].map(function (g) {
+      return '<button type="button" class="btnpop__glyph' + ((b.iconStyle || 'arrow') === g ? ' is-on' : '') +
+        '" data-act="btn-glyph" data-bind="' + bind + '.iconStyle" data-v="' + g + '" title="' + BTN_ICON_LABEL[g] + '">' +
+        (g === 'none' ? icon('sliders') : icon(g)) + '</button>';
+    }).join('') + '</div>';
+    body += row(label('图文间距') + '<span class="fhint">' + (cfg.gap != null ? cfg.gap : 0.5) + ' rem</span>');
+    body += '<div class="frow">' + range(p + '.gap', cfg.gap != null ? cfg.gap : 0.5, 0, 4, 0.1, 'rem') + '</div>';
+    body += row(label('图标大小')) + '<div class="frow">' + range(p + '.size', cfg.size != null ? cfg.size : 0.5, 0.1, 3, 0.1, 'em') + '</div>';
+    body += row(label('图标颜色')) + color(p + '.color', cfg.color || '#14161a');
+    body += fpropBgStrokeSection('', p, {
+      marginTop: 10, hasCorner: true, hasPad: true, hasShadow: true,
+      cornerLabel: '圆角', padLabel: '内边距', maxRadius: 40, maxPad: 40
+    });
+    return body;
+  }
+
+  function btnStyleBody(bind) {
+    var p = bind + '.btnCfg';
+    var cfg = ED.getPath(p) || {};
+    var body = '';
+
+    /* 按钮对齐 */
+    body += row(label('按钮对齐')) + seg(p + '.align', cfg.align || 'left', [
+      { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
+    ], 'fseg--wide');
+
+    /* 内边距（统一 / 独立） */
+    body += '<div class="btnpop__sec">' +
+      dimCtl({ label: '内边距', field: p + '.pad', modeBind: p + '.padMode', type: 'box', min: 0, max: 48 }) +
+    '</div>';
+
+    /* 文本 / 背景 切换（装饰） */
+    body += '<div class="btnpop__tabs">' +
+      '<button type="button" class="is-on" title="文本">' + icon('text') + '</button>' +
+      '<button type="button" title="背景">' + icon('image') + '</button>' +
+    '</div>';
+
+    /* 文本 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__sec-t">文本' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+      '<div class="btnpop__toolbar">' +
+        '<span>¶</span><b>B</b><i>I</i><u>U</u><span>Aa' + icon('chevronDown') + '</span>' +
+      '</div>' +
+      select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
+        { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },
+        { v: 'Georgia', l: 'Georgia' }, { v: 'Times', l: 'Times New Roman' }
+      ]) +
+      '<div class="btnpop__dual">' +
+        num(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 15, 'px', 8, 64) +
+        seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
+          { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
+        ], 'btnpop__weight') +
+      '</div>' +
+      '<div class="btnpop__dual">' +
+        num(p + '.letterSpacing', cfg.letterSpacing != null ? cfg.letterSpacing : 0, 'em', 0, 4) +
+        num(p + '.lineHeight', cfg.lineHeight != null ? cfg.lineHeight : 1.8, 'em', 0.8, 4) +
+      '</div>' +
+      row(label('颜色')) + color(p + '.color', cfg.color || '#ffffff') +
+    '</div>';
+
+    /* 背景 / 描边 / 圆角 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__sec-t">背景' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+      fpropBgStrokeSection('', p, {
+        marginTop: 0, hasCorner: true, hasPad: false, hasShadow: false,
+        cornerLabel: '圆角', maxRadius: 40
+      }) +
+    '</div>';
+
+    /* 投影：文本投影 + 背景投影 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__sec-t">投影' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+      shadowRow('文本投影', p + '.textShadow') +
+      shadowRow('背景投影', p + '.shadow') +
+    '</div>';
+    return body;
+  }
+
   function btnPopPanel() {
     var ui = ED.ui;
     if (!ui.btnPop) return '';
     var bind = ui.btnPop.bind || 'text.button';
     var kind = ui.btnPop.kind || 'icon';
-    var b = ED.getPath(bind) || {};
-    var p = bind + (kind === 'icon' ? '.iconCfg' : '.btnCfg');
-    var cfg = ED.getPath(p) || {};
-    var title = kind === 'icon' ? '图标风格设置' : '按钮风格设置';
-    var body = '';
-
-    if (kind === 'icon') {
-      /* 图标选择 */
-      body += row(label('图标'));
-      body += '<div class="btnpop__glyphs">' + ['arrow', 'chevron', 'sparkle', 'check', 'none'].map(function (g) {
-        return '<button type="button" class="btnpop__glyph' + ((b.iconStyle || 'arrow') === g ? ' is-on' : '') +
-          '" data-act="btn-glyph" data-bind="' + bind + '.iconStyle" data-v="' + g + '" title="' + BTN_ICON_LABEL[g] + '">' +
-          (g === 'none' ? icon('sliders') : icon(g)) + '</button>';
-      }).join('') + '</div>';
-      body += row(label('图文间距') + '<span class="fhint">' + (cfg.gap != null ? cfg.gap : 0.5) + ' rem</span>');
-      body += '<div class="frow">' + range(p + '.gap', cfg.gap != null ? cfg.gap : 0.5, 0, 4, 0.1, 'rem') + '</div>';
-      body += row(label('图标大小')) + '<div class="frow">' + range(p + '.size', cfg.size != null ? cfg.size : 1, 0.5, 3, 0.1, 'em') + '</div>';
-      body += row(label('图标颜色')) + color(p + '.color', cfg.color || '#14161a');
-    } else {
-      body += row(label('按钮对齐')) + seg(p + '.align', cfg.align || 'left', [
-        { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
-      ], 'fseg--wide');
-      body += row(label('字体大小')) + '<div class="frow">' + range(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 14, 10, 28, 1, 'px') + '</div>';
-      body += row(label('文字颜色')) + color(p + '.color', cfg.color || '#14161a');
-    }
-    body += fpropBgStrokeSection('', p, {
-      marginTop: 10, hasCorner: true, hasPad: true, hasShadow: true,
-      cornerLabel: '圆角', padLabel: '内边距', maxRadius: 40, maxPad: 40
-    });
+    var title = kind === 'icon' ? '图标风格' : '按钮风格';
+    var body = kind === 'icon' ? iconStyleBody(bind) : btnStyleBody(bind);
 
     return '<div class="btnpop">' +
-      '<div class="btnpop__head"><span class="btnpop__title">' + title + '</span>' +
-        '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button></div>' +
+      '<div class="btnpop__head">' +
+        '<span class="btnpop__title">' + icon(kind === 'icon' ? 'picture' : 'sliders', 'btnpop__icon') + title + '</span>' +
+        '<span style="display:flex;align-items:center;gap:2px">' +
+          '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button>' +
+          '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">' + icon('eyeOff') + '</button>' +
+        '</span>' +
+      '</div>' +
       '<div class="btnpop__body">' + body + '</div>' +
     '</div>';
   }

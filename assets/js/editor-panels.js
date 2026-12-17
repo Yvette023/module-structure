@@ -319,31 +319,24 @@
       dimCtl({ label: '内边距', field: p + '.pad', modeBind: p + '.padMode', type: 'box', min: 0, max: 48 }) +
     '</div>';
 
-    /* 文本 / 背景 切换（装饰） */
-    body += '<div class="btnpop__tabs">' +
-      '<button type="button" class="is-on" title="文本">' + icon('text') + '</button>' +
-      '<button type="button" title="背景">' + icon('image') + '</button>' +
-    '</div>';
-
     /* 文本 */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">文本' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
-      '<div class="btnpop__toolbar">' +
-        '<span>¶</span><b>B</b><i>I</i><u>U</u><span>Aa' + icon('chevronDown') + '</span>' +
-      '</div>' +
-      select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
+      row(label('字体')) + select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },
         { v: 'Georgia', l: 'Georgia' }, { v: 'Times', l: 'Times New Roman' }
       ]) +
-      '<div class="btnpop__dual">' +
-        num(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 15, 'px', 8, 64) +
-        seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
-          { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
-        ], 'btnpop__weight') +
+      row(label('字号') + '<span class="btnpop__unit">px</span>') + '<div class="frow">' +
+        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.fontSize" data-px="1" min="8" max="64" value="' + esc(cfg.fontSize != null ? cfg.fontSize : 15) + '"></span>' +
       '</div>' +
-      '<div class="btnpop__dual">' +
-        num(p + '.letterSpacing', cfg.letterSpacing != null ? cfg.letterSpacing : 0, 'em', 0, 4) +
-        num(p + '.lineHeight', cfg.lineHeight != null ? cfg.lineHeight : 1.8, 'em', 0.8, 4) +
+      row(label('字重')) + seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
+        { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
+      ], 'fseg--wide') +
+      row(label('字间距') + '<span class="btnpop__unit">em</span>') + '<div class="frow">' +
+        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.letterSpacing" step="0.1" min="0" max="4" value="' + esc(cfg.letterSpacing != null ? cfg.letterSpacing : 0) + '"></span>' +
+      '</div>' +
+      row(label('行高') + '<span class="btnpop__unit">em</span>') + '<div class="frow">' +
+        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.lineHeight" step="0.1" min="0.8" max="4" value="' + esc(cfg.lineHeight != null ? cfg.lineHeight : 1.8) + '"></span>' +
       '</div>' +
       row(label('颜色')) + color(p + '.color', cfg.color || '#ffffff') +
     '</div>';
@@ -376,11 +369,8 @@
 
     return '<div class="btnpop">' +
       '<div class="btnpop__head">' +
-        '<span class="btnpop__title">' + icon(kind === 'icon' ? 'picture' : 'sliders', 'btnpop__icon') + title + '</span>' +
-        '<span style="display:flex;align-items:center;gap:2px">' +
-          '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button>' +
-          '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">' + icon('eyeOff') + '</button>' +
-        '</span>' +
+        '<span class="btnpop__title">' + title + '</span>' +
+        '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button>' +
       '</div>' +
       '<div class="btnpop__body">' + body + '</div>' +
     '</div>';

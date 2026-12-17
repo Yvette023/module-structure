@@ -198,7 +198,11 @@
       : (state.structure === 'm7' && (state.header || {}).active === 'copyright' ? 'copyright' : '');
     var hdrComp = isCompMod() && state.header &&
       (state.header.active === 'func' || state.header.active === 'msg');
-    var tabs = (hdrLeaf || hdrComp) ? ['design', 'preset'] : ['design', 'motion', 'preset'];
+    /* 头部导航整体没有动画：模块 / 顶部导航 / 功能 / 消息 都只保留两个 tab */
+    var twoTabs = !!hdrLeaf || !!hdrComp || state.structure === 'm6';
+    var tabs = twoTabs ? ['design', 'preset'] : ['design', 'motion', 'preset'];
+    /* 若当前停留在已消失的动画 tab，回退到设计 */
+    if (tabs.indexOf(ui.tab) < 0) ui.tab = 'design';
     var names = { design: '设计', motion: '动画', preset: '预设' };
     var subMode = isCompMod() && !!ui.hdrSub && ui.tab === 'design';
     setPanelTitle();
@@ -362,6 +366,18 @@
     var defs = compDefs();
     return (h.order && h.order.length) ? h.order : defs.map(function (c) { return c.key; });
   }
+  /* 配色方案 → 实际背景色（用于「模块背景」回显；渐变取中段色） */
+  function schemeEchoHex() {
+    var sc = (state.header || {}).scheme || 'light';
+    if (sc === 'dark') return '#14161A';
+    if (sc === 'gradient') return '#F6F2EA';
+    return '#FFFFFF';
+  }
+  /* m6 的模块背景回显：模块自身总是生效；子模块仅在「子模块背景跟随」开启时生效，
+     但视觉上都呈现配色色，所以统一回显配色颜色 */
+  function hdrBgEcho() {
+    return state.structure === 'm6' ? schemeEchoHex() : '';
+  }
 
   function hdrModulePanel() {
     var h = state.header || {};
@@ -421,6 +437,7 @@
               cornerLabel: '圆角',
               padLabel: '内边距',
               maxRadius: 64, maxPad: 200,
+              bgEcho: hdrBgEcho(),
               beforePad: layoutField
             }) +
           '</div>'
@@ -764,7 +781,8 @@
           ? '<div class="hdr-bg-body">' +
               fpropBgStrokeSection('', 'header.nav.style', {
                 marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
-                cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
+                cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200,
+                bgEcho: hdrBgEcho()
               }) +
               fpropBgStrokeSection('主菜单背景', 'header.nav.menuStyle', {
                 marginTop: 16, hasCorner: true, hasPad: true, hasShadow: true,
@@ -962,7 +980,8 @@
         ? '<div class="hdr-bg-body">' +
             fpropBgStrokeSection('', 'header.' + key + '.style', {
               marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
-              cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
+              cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200,
+              bgEcho: hdrBgEcho()
             }) +
           '</div>'
         : '') +
@@ -1475,6 +1494,13 @@
         if (!p) return;
         var nextVal = !getPath(p);
         setPath(p, nextVal);
+        /* 开启「背景」且该行处于配色回显态：沿用回显色，避免瞬间变白 */
+        if (nextVal && /\.bgOn$/.test(p)) {
+          var pill = el.closest('.fprop-align-row') && el.closest('.fprop-align-row').querySelector('[data-echo]');
+          if (pill && pill.dataset.echo) {
+            setPath(p.replace(/\.bgOn$/, '.bg'), '#' + pill.dataset.echo);
+          }
+        }
         /* 轮播列表开启独立设置时：深拷贝全局 layout 作为初始值，避免突变 */
         if (p.indexOf('customLayout') !== -1 && nextVal) {
           var slideIdx = Math.max(0, Math.min(ui.sel || 0, state.items.length - 1));

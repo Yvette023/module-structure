@@ -4141,3 +4141,6 @@ select::-ms-expand {
 }
 .m6-sync-row { margin-top: 10px; }
 .m6-sync-row .flabel { gap: 6px; }
+
+/* 「模块背景」跟随配色时的回显态：正常显示颜色，不额外加装饰（避免视觉干扰） */
+.fprop-color-pill.is-echo { cursor: pointer; }

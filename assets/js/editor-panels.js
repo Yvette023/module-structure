@@ -279,6 +279,11 @@
     var bgOn = !!bgObj.bgOn;
     var borderOn = !!bgObj.borderOn;
     var bgHex = String(bgObj.bg || '#ffffff').replace('#', '').toUpperCase();
+    /* 回显：自身未开启背景时，显示实际生效的颜色（如配色方案继承来的颜色）
+       仅影响 UI 展示，不写入 state；用户改色时才会真正覆盖 */
+    var echoHex = (!bgOn && opts.bgEcho) ? String(opts.bgEcho).replace('#', '').toUpperCase() : '';
+    var bgShown = bgOn || !!echoHex;
+    var bgShownHex = bgOn ? bgHex : (echoHex || bgHex);
     var borderHex = String(bgObj.border || '#d0d5dd').replace('#', '').toUpperCase();
     var borderStyle = bgObj.borderStyle || 'solid';
     var borderWidth = bgObj.borderWidth != null ? bgObj.borderWidth : 1;
@@ -311,19 +316,21 @@
     sHtml += '<div class="fprop-align-row">' +
       '<div class="fprop-align-label">' +
         '<div class="fprop-check" data-act="toggle" data-bind="' + prefix + '.bgOn">' +
-          icon(bgOn ? 'checkCircleFilled' : 'circleEmpty') +
+          icon(bgShown ? 'checkCircleFilled' : 'circleEmpty') +
           '<span>背景</span>' +
         '</div>' +
       '</div>' +
       '<div class="fprop-align-content">' +
-        '<div class="fprop-color-pill" title="点击选择背景色">' +
-          '<span class="fcolor-chip' + (!bgOn ? ' fcolor-chip--checker' : '') + '" style="' + (bgOn ? 'background-color:#' + bgHex : '') + '"></span>' +
-          '<span class="fcolor-text' + (!bgOn ? ' fcolor-text--empty' : '') + '">' + (bgOn ? bgHex : '未设置') + '</span>' +
-          '<input type="color" data-bind="' + prefix + '.bg" data-kind="color" value="#' + (bgHex.length === 6 ? bgHex : 'FFFFFF') + '">' +
+        '<div class="fprop-color-pill' + (echoHex ? ' is-echo' : '') + '"' +
+          (echoHex ? ' data-echo="' + echoHex + '"' : '') +
+          ' title="' + (echoHex ? '当前跟随配色方案，点击可自定义颜色' : '点击选择背景色') + '">' +
+          '<span class="fcolor-chip' + (!bgShown ? ' fcolor-chip--checker' : '') + '" style="' + (bgShown ? 'background-color:#' + bgShownHex : '') + '"></span>' +
+          '<span class="fcolor-text' + (!bgShown ? ' fcolor-text--empty' : '') + '">' + (bgShown ? bgShownHex : '未设置') + '</span>' +
+          '<input type="color" data-bind="' + prefix + '.bg" data-kind="color" value="#' + (bgShownHex.length === 6 ? bgShownHex : 'FFFFFF') + '">' +
         '</div>' +
         '<label class="fprop-btn-palette" title="打开调色板">' +
           icon('palette') +
-          '<input type="color" data-bind="' + prefix + '.bg" data-kind="color" value="#' + (bgHex.length === 6 ? bgHex : 'FFFFFF') + '">' +
+          '<input type="color" data-bind="' + prefix + '.bg" data-kind="color" value="#' + (bgShownHex.length === 6 ? bgShownHex : 'FFFFFF') + '">' +
         '</label>' +
       '</div>' +
     '</div>';

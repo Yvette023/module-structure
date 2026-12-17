@@ -1066,7 +1066,8 @@
     var cellList = (h.cells && h.cells.length) ? h.cells : [{ w: 100 }, { w: 100 }, { w: 100 }];
     var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
     var COMP_MAP = {
-      nav: ['顶部导航', navInner, 'm6__comp--nav', ''],
+      /* 顶部导航组件背景走 header.nav.style（对应「模块背景」里的背景/描边） */
+      nav: ['顶部导航', navInner, 'm6__comp--nav', cellStyleCss(nav.style)],
       func: ['功能', funcInner, 'm6__comp--func', cellStyleCss(func.style)],
       msg: ['消息', msgInner, 'm6__comp--msg', cellStyleCss(msg.style)]
     };

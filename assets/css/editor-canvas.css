@@ -324,7 +324,8 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  background: #fff;
+  /* 不写背景：让模块/容器的背景色能透出来（否则会盖住「模块背景」设置） */
+  background: transparent;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, Arial, sans-serif;
   color: #2b2f36;
 }

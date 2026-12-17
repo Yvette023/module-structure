@@ -397,7 +397,7 @@
       'header.containerAlignV', h.containerAlignV,
       [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
     );
-    var bgHtml = '<div class="hdr-sec hdr-sec--last">' +
+    var bgHtml = '<div class="hdr-sec hdr-sec--last" data-fold-key="moduleBg">' +
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
         '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="moduleBg" aria-expanded="' + bgOpen + '">' +
@@ -746,7 +746,7 @@
       '</div>';
 
     var bgHtml =
-      '<div class="hdr-sec hdr-sec--last">' +
+      '<div class="hdr-sec hdr-sec--last" data-fold-key="navBg">' +
         '<div class="hdr-sec__head">' +
           '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
           '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="navBg" aria-expanded="' + bgOpen + '">' +
@@ -912,7 +912,7 @@
 
     /* 布局（单元格）：默认 2 个 50%，可折叠、可添加 */
     var cellsOpen = fold.cells !== true;
-    var cellsHtml = '<div class="hdr-sec">' +
+    var cellsHtml = '<div class="hdr-sec" data-fold-key="cells">' +
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">布局（单元格）</span>' +
         '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="cells" aria-expanded="' + cellsOpen + '">' +
@@ -944,7 +944,7 @@
 
     /* 模块背景（可折叠） */
     var bgOpen = fold.bg === true;
-    var bgHtml = '<div class="hdr-sec hdr-sec--last">' +
+    var bgHtml = '<div class="hdr-sec hdr-sec--last" data-fold-key="bg">' +
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
         '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="bg" aria-expanded="' + bgOpen + '">' +
@@ -1341,13 +1341,30 @@
         return;
       }
       if (act === 'hdr-fold') {
+        var foldKey = el.dataset.key || el.dataset.id;
+        var nowOpen;
         if (el.dataset.id === 'navBg') {
           ui.open.hdrNavBg = !(ui.open.hdrNavBg !== false);
-        } else if (el.dataset.key) {
+          nowOpen = ui.open.hdrNavBg;
+        } else if (foldKey) {
           ui.hdrFold = ui.hdrFold || {};
-          ui.hdrFold[el.dataset.key] = !ui.hdrFold[el.dataset.key];
+          ui.hdrFold[foldKey] = !ui.hdrFold[foldKey];
+          nowOpen = ui.hdrFold[foldKey];
         }
         renderPanel();
+        /* 展开后把该区块滚入可视区，避免看起来「滚不下去」 */
+        if (nowOpen && foldKey) {
+          requestAnimationFrame(function () {
+            var box = panelEl.querySelector('.ed-scroll');
+            var sec = panelEl.querySelector('[data-fold-key="' + foldKey + '"]');
+            if (!box || !sec) return;
+            var boxRect = box.getBoundingClientRect();
+            var secRect = sec.getBoundingClientRect();
+            if (secRect.bottom > boxRect.bottom - 8) {
+              box.scrollTop += (secRect.bottom - boxRect.bottom) + 16;
+            }
+          });
+        }
         return;
       }
       if (act === 'hdr-noop') {

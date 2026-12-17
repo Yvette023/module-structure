@@ -361,8 +361,7 @@
 
   function hdrModulePanel() {
     var h = state.header || {};
-    var cells = h.cells || [];
-    var order = (h.order && h.order.length ? h.order : HDR_COMPS.map(function (c) { return c.key; }));
+    var fold = ui.hdrFold || {};
 
     /* 配色方案 */
     var schemeOpts = [
@@ -383,91 +382,38 @@
         '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
       '</div>';
 
-    /* 组件布局：每行一个黑色按钮，hover 变拖拽手柄；点击打开设置弹窗 */
-    function labelOf(key) {
-      var hit = HDR_COMPS.filter(function (c) { return c.key === key; })[0];
-      return hit ? hit.label : key;
-    }
-    function cellOf(c) {
-      c = c || {};
-      var mode = c.colMode || 'cols';
-      var cols = Number(c.cols) || 1;
-      var custom = Number(c.customCols) || 12;
-      var w = mode === 'custom' ? Math.round(custom / 12 * 100) : Math.round(100 / cols);
-      return { mode: mode, cols: cols, customCols: custom, widthMode: c.widthMode || 'contain', w: Math.max(8, Math.min(100, w)) };
-    }
-    var popKey = ui.hdrPop ? ui.hdrPop.key : null;
-    var popTab = (ui.hdrPop && ui.hdrPop.tab) || 'cols';
-
-    var itemsHtml = order.map(function (key, i) {
-      var c = cellOf(cells[i]);
-      var open = popKey === key ? ' is-open' : '';
-      var pop = '';
-      if (open) {
-        var colsOpts = [1, 2, 3].map(function (n) {
-          return '<button type="button" class="hdr-colbtn' + (c.mode === 'cols' && c.cols === n ? ' is-on' : '') +
-            '" data-act="hdr-col" data-key="' + key + '" data-n="' + n + '">' + n + ' 列</button>';
-        }).join('');
-        var wmOpts = [['contain', '版心宽度'], ['full', '全屏宽度']].map(function (o) {
-          return '<button type="button" class="hdr-wmbtn' + (c.widthMode === o[0] ? ' is-on' : '') +
-            '" data-act="hdr-wm" data-key="' + key + '" data-v="' + o[0] + '">' +
-            '<b>' + o[1] + '</b></button>';
-        }).join('');
-        pop = '<div class="hdr-pop">' +
-          '<div class="hdr-pop__tabs">' +
-            '<button type="button" class="' + (popTab === 'cols' ? 'is-on' : '') + '" data-act="hdr-ptab" data-tab="cols">列数选择</button>' +
-            '<button type="button" class="' + (popTab === 'custom' ? 'is-on' : '') + '" data-act="hdr-ptab" data-tab="custom">自定义列</button>' +
-            '<button type="button" class="' + (popTab === 'width' ? 'is-on' : '') + '" data-act="hdr-ptab" data-tab="width">宽度模式</button>' +
-          '</div>' +
-          '<div class="hdr-pop__body">' +
-            (popTab === 'cols'
-              ? '<div class="hdr-pop__grid">' + colsOpts + '</div>'
-              : popTab === 'custom'
-                ? '<div class="hdr-pop__range">' +
-                    '<input type="range" min="1" max="12" step="1" value="' + c.customCols + '" data-hdr-custom="' + key + '">' +
-                    '<span class="hdr-pop__val">' + c.customCols + '</span>' +
-                  '</div>'
-                : '<div class="hdr-pop__wm">' + wmOpts + '</div>') +
-          '</div>' +
-        '</div>';
-      }
-      return '<div class="hdr-cell' + open + '" draggable="true" data-hdr-cell="' + key + '" data-idx="' + i + '">' +
-        '<span class="hdr-cell__btn">' +
-          '<span class="hdr-cell__ic">' + icon('cell') + '</span>' +
-          '<span class="hdr-cell__drag" title="拖动排序">' + icon('drag') + '</span>' +
-        '</span>' +
-        '<span class="hdr-cell__name" data-act="hdr-open" data-key="' + key + '" title="点击设置列数与宽度模式">' + labelOf(key) + '</span>' +
-        '<span class="hdr-cell__w">' + c.w + '%<span class="hdr-cell__chev" data-icon="chevronDown"></span></span>' +
-        pop +
-      '</div>';
-    }).join('');
-
-    var cellsHtml =
-      '<div class="hdr-sec__title">组件布局</div>' +
-      '<div class="hdr-cells">' + itemsHtml + '</div>';
-
-    /* 模块背景（无外层折叠标题，仅保留内部设置）；容器布局放在内边距上方 */
+    /* 模块背景（可折叠收起，默认折叠；设置项与功能的「模块背景」一致） */
+    var bgOpen = fold.moduleBg === true;
     var layoutField = alignDualField('容器布局',
       'header.containerAlignH', h.containerAlignH,
       [{ v: 'start', icon: 'alignBoxLeft' }, { v: 'center', icon: 'alignBoxCenter' }, { v: 'end', icon: 'alignBoxRight' }],
       'header.containerAlignV', h.containerAlignV,
       [{ v: 'start', icon: 'alignBoxTop' }, { v: 'center', icon: 'alignBoxMiddle' }, { v: 'end', icon: 'alignBoxBottom' }]
     );
-    var bgHtml =
-      fpropBgStrokeSection('模块背景', 'container', {
-        marginTop: 0,
-        hasCorner: true,
-        hasPad: true,
-        hasShadow: true,
-        cornerLabel: '圆角',
-        padLabel: '内边距',
-        maxRadius: 64, maxPad: 200,
-        beforePad: layoutField
-      });
+    var bgHtml = '<div class="hdr-sec hdr-sec--last">' +
+      '<div class="hdr-sec__head">' +
+        '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
+        '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="moduleBg" aria-expanded="' + bgOpen + '">' +
+          icon('chevronDown') +
+        '</button>' +
+      '</div>' +
+      (bgOpen
+        ? '<div class="hdr-bg-body">' +
+            fpropBgStrokeSection('', 'container', {
+              marginTop: 0,
+              hasCorner: true,
+              hasPad: true,
+              hasShadow: true,
+              cornerLabel: '圆角',
+              padLabel: '内边距',
+              maxRadius: 64, maxPad: 200,
+              beforePad: layoutField
+            }) +
+          '</div>'
+        : '') +
+    '</div>';
 
-    return '<div class="hdr-sec">' + schemeHtml + '</div>' +
-      '<div class="hdr-sec">' + cellsHtml + '</div>' +
-      '<div class="hdr-sec hdr-sec--last">' + bgHtml + '</div>';
+    return '<div class="hdr-sec">' + schemeHtml + '</div>' + bgHtml;
   }
 
   /* ============ 头部导航 · 组件设置面板 ============ */
@@ -630,7 +576,7 @@
     var h = state.header || {};
     var nav = h.nav || {};
     var logo = nav.logo || {};
-    var bgOpen = ui.open.hdrNavBg !== false;
+    var bgOpen = (ui.hdrFold && ui.hdrFold.navBg) === true;
 
     var preview = '<div class="hdr-logo-preview">' +
       (logo.img
@@ -705,12 +651,15 @@
 
     var bgHtml =
       '<div class="hdr-sec hdr-sec--last">' +
-        '<button type="button" class="hdr-foldrow" data-act="hdr-fold" data-id="navBg">' +
-          icon('gear') + '<span>模块背景</span>' + icon('chevronDown', 'hdr-foldrow__chev' + (bgOpen ? ' is-open' : '')) +
-        '</button>' +
+        '<div class="hdr-sec__head">' +
+          '<span class="hdr-sec__title" style="margin:0">模块背景</span>' +
+          '<button type="button" class="hdr-sec__fold" data-act="hdr-fold" data-key="navBg" aria-expanded="' + bgOpen + '">' +
+            icon('chevronDown') +
+          '</button>' +
+        '</div>' +
         (bgOpen
-          ? '<div class="hdr-bgbody">' +
-              fpropBgStrokeSection('', 'container', {
+          ? '<div class="hdr-bg-body">' +
+              fpropBgStrokeSection('', 'header.nav.style', {
                 marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
                 cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
               }) +

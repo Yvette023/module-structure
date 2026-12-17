@@ -180,13 +180,13 @@
     var iconStyle = b.iconStyle || 'arrow';
     var glyph = iconStyle === 'none' ? icon('sliders') : icon(iconStyle);
 
+    var showGlyph = b.icon !== 'none';
+    var boxGlyph = showGlyph ? glyph : icon('plus');
     var head = '<div class="btnrow">' +
-      (withAddTile
-        ? '<button type="button" class="btnadd" data-act="toggle" data-bind="' + bind + '.on" title="新增 / 移除按钮">' +
-            icon('plus') + '</button>'
-        : '') +
-      '<button type="button" class="btnico" data-act="btn-icon" data-bind="' + bind + '.iconStyle"' +
-        ' title="图标样式：' + BTN_ICON_LABEL[iconStyle] + '">' + glyph + '</button>' +
+      '<button type="button" class="btniconbox" data-act="btn-pop" data-kind="icon" data-bind="' + bind + '"' +
+        ' title="图标风格设置">' + boxGlyph + '</button>' +
+      '<button type="button" class="btnico" data-act="btn-pop" data-kind="btn" data-bind="' + bind + '"' +
+        ' title="按钮风格设置">' + icon('sliders') + '</button>' +
       '<div class="fselect-field btnrow__sel">' +
         '<select class="fselect-input" data-bind="' + bind + '.icon">' +
           [['left', '图标居左'], ['none', '无图标'], ['right', '图标居右']].map(function (o) {
@@ -228,24 +228,16 @@
      opts: { title, foldKey, withAddTile, enabled, switchBind, switchOn } */
   function buttonGroup(bind, b, opts) {
     opts = opts || {};
-    var foldKey = opts.foldKey || bind;
-    var fold = ED.ui.btnFold || {};
-    var folded = !!fold[foldKey];
     var on = opts.enabled !== false;
 
     var head = '<div class="btnrow btnrow--group">' +
       '<span class="btnrow__head">' +
-        '<button type="button" class="btnrow__fold' + (folded ? ' is-folded' : '') + '"' +
-          ' data-act="btn-fold" data-key="' + foldKey + '" title="展开/收起">' +
-          icon('chevronDown') +
-        '</button>' +
         '<span class="flabel btnrow__gname">' + (opts.title || '') + '</span>' +
       '</span>' +
       (opts.switchBind ? sw(opts.switchBind, !!opts.switchOn) : '') +
     '</div>';
 
     if (!on) return head;
-    if (folded) return head;
     return head + buttonBlock(bind, b, !!opts.withAddTile);
   }
 
@@ -259,16 +251,14 @@
     var b2 = state.text.button2 || {};
 
     var primary = buttonGroup('text.button', b, {
-      title: '主按钮',
-      foldKey: 'btn1',
+      title: '按钮1',
       withAddTile: true,
       enabled: true
     });
 
     var secondOn = opts.secondAlways ? true : !!b2.on;
     var second = buttonGroup('text.button2', b2, {
-      title: '次按钮',
-      foldKey: 'btn2',
+      title: '按钮2',
       withAddTile: false,
       enabled: secondOn,
       switchBind: opts.secondAlways ? null : 'text.button2.on',
@@ -276,6 +266,49 @@
     });
 
     return primary + second;
+  }
+
+  /* 图标风格设置 / 按钮风格设置 弹窗（点击图标展示框 / 风格图标打开） */
+  function btnPopPanel() {
+    var ui = ED.ui;
+    if (!ui.btnPop) return '';
+    var bind = ui.btnPop.bind || 'text.button';
+    var kind = ui.btnPop.kind || 'icon';
+    var b = ED.getPath(bind) || {};
+    var p = bind + (kind === 'icon' ? '.iconCfg' : '.btnCfg');
+    var cfg = ED.getPath(p) || {};
+    var title = kind === 'icon' ? '图标风格设置' : '按钮风格设置';
+    var body = '';
+
+    if (kind === 'icon') {
+      /* 图标选择 */
+      body += row(label('图标'));
+      body += '<div class="btnpop__glyphs">' + ['arrow', 'chevron', 'sparkle', 'check', 'none'].map(function (g) {
+        return '<button type="button" class="btnpop__glyph' + ((b.iconStyle || 'arrow') === g ? ' is-on' : '') +
+          '" data-act="btn-glyph" data-bind="' + bind + '.iconStyle" data-v="' + g + '" title="' + BTN_ICON_LABEL[g] + '">' +
+          (g === 'none' ? icon('sliders') : icon(g)) + '</button>';
+      }).join('') + '</div>';
+      body += row(label('图文间距') + '<span class="fhint">' + (cfg.gap != null ? cfg.gap : 0.5) + ' rem</span>');
+      body += '<div class="frow">' + range(p + '.gap', cfg.gap != null ? cfg.gap : 0.5, 0, 4, 0.1, 'rem') + '</div>';
+      body += row(label('图标大小')) + '<div class="frow">' + range(p + '.size', cfg.size != null ? cfg.size : 1, 0.5, 3, 0.1, 'em') + '</div>';
+      body += row(label('图标颜色')) + color(p + '.color', cfg.color || '#14161a');
+    } else {
+      body += row(label('按钮对齐')) + seg(p + '.align', cfg.align || 'left', [
+        { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
+      ], 'fseg--wide');
+      body += row(label('字体大小')) + '<div class="frow">' + range(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 14, 10, 28, 1, 'px') + '</div>';
+      body += row(label('文字颜色')) + color(p + '.color', cfg.color || '#14161a');
+    }
+    body += fpropBgStrokeSection('', p, {
+      marginTop: 10, hasCorner: true, hasPad: true, hasShadow: true,
+      cornerLabel: '圆角', padLabel: '内边距', maxRadius: 40, maxPad: 40
+    });
+
+    return '<div class="btnpop">' +
+      '<div class="btnpop__head"><span class="btnpop__title">' + title + '</span>' +
+        '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button></div>' +
+      '<div class="btnpop__body">' + body + '</div>' +
+    '</div>';
   }
 
   function linkSection() {
@@ -1008,6 +1041,7 @@
 
 
   ED.BANNER_PRESETS = BANNER_PRESETS;
+  ED.btnPopPanel = btnPopPanel;
   ED.STRIP = STRIP;
   ED.itemsSection = itemsSection;
   ED.videoSection = videoSection;

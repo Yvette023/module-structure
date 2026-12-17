@@ -191,7 +191,7 @@
 
   /* 单个按钮：主按钮=实心，次按钮=描边 */
   function oneBtn(s, b, opts, isSub) {
-    var key = b.scheme || 'red-white';
+    var key = b.scheme || 'dark';
     var pal = BTN_PAL[key] || BTN_PAL['red-white'];
     var lightBg = !isDark(s.container.bgOn ? s.container.bg : '#ffffff');
     /* 浅色容器上的白字描边按钮会看不见，自动换成深色（浮在图片上时跳过） */
@@ -206,8 +206,35 @@
       st = 'background:' + pal.bg + ';color:' + pal.fg + ';' +
         (pal.border !== '0' ? 'border:1px solid ' + pal.border + ';' : 'border:0;');
     }
+
+    /* 按钮风格设置（弹窗）覆盖 */
+    var bc = b.btnCfg || {};
+    if (bc.align === 'center') st += 'margin-left:auto;margin-right:auto;';
+    else if (bc.align === 'right') st += 'margin-left:auto;';
+    if (bc.fontSize) st += 'font-size:' + Number(bc.fontSize) + 'px;';
+    if (bc.color) st += 'color:' + bc.color + ';';
+    if (bc.bgOn) st += 'background:' + bc.bg + ';';
+    if (bc.borderOn) st += 'border:' + (bc.borderWidth || 1) + 'px solid ' + (bc.border || '#14161a') + ';';
+    if (bc.radius) st += 'border-radius:' + Number(bc.radius) + 'px;';
+    if (bc.pad) st += 'padding:' + Number(bc.pad) + 'px;';
+    if (bc.shadow && bc.shadow.on) st += 'box-shadow:' + shadowCss(bc.shadow) + ';';
+
+    /* 图标风格设置（弹窗） */
+    var icc = b.iconCfg || {};
+    var ics = '';
+    if (icc.gap != null) st += 'gap:' + Number(icc.gap) + 'rem;';
+    if (icc.size) ics += 'font-size:' + Number(icc.size) + 'em;';
+    if (icc.color) ics += 'color:' + icc.color + ';';
+    if (icc.bgOn) ics += 'background:' + icc.bg + ';';
+    if (icc.borderOn) ics += 'border:' + (icc.borderWidth || 1) + 'px solid ' + (icc.border || '#14161a') + ';';
+    if (icc.radius) ics += 'border-radius:' + Number(icc.radius) + 'px;';
+    if (icc.pad) ics += 'padding:' + Number(icc.pad) + 'px;';
+    if (icc.shadow && icc.shadow.on) ics += 'box-shadow:' + shadowCss(icc.shadow) + ';';
+
     var iconName = b.iconStyle || 'arrow';
-    var glyph = (b.icon !== 'none' && iconName !== 'none') ? icon(iconName) : '';
+    var glyph = (b.icon !== 'none' && iconName !== 'none')
+      ? '<span class="ed-btn__ic"' + (ics ? ' style="' + ics + '"' : '') + '>' + icon(iconName) + '</span>'
+      : '';
     var icL = b.icon === 'left' ? glyph : '';
     var icR = b.icon === 'right' ? glyph : '';
     return '<a class="ed-btn ed-btn--' + type + '" style="' + st + '" href="' + esc(b.link || '#') + '">' +

@@ -81,6 +81,12 @@
       if (!s || !s.structure) return null;
       /* 头部导航没有列表项，不强制要求 items */
       if (s.structure !== 'm6' && s.structure !== 'm7' && (!s.items || !s.items.length)) return null;
+      /* 旧存档迁移：双按钮默认配色改为黑白（red-white → 按钮1黑底白字 / 按钮2白底黑字描边） */
+      if (s && s.text && !s._bwMigrated) {
+        if (s.text.button && s.text.button.scheme === 'red-white') s.text.button.scheme = 'dark';
+        if (s.text.button2 && s.text.button2.scheme === 'red-white') s.text.button2.scheme = 'white';
+        s._bwMigrated = true;
+      }
       /* 首次进入默认「轮播列表」；有存档则恢复上次的结构（刷新保持当前模块） */
       var base = defaults(s.structure);
       var merged = deepMerge(base, s);
@@ -299,7 +305,8 @@
             names[t] + '</button>';
         }).join('') + '</div>') +
         body +
-      '</div>';
+      '</div>' +
+      (ui.btnPop ? ED.btnPopPanel() : '');
 
     /* 面板标题：显示当前选中对象 */
     var titleEl = document.querySelector('.ed-panel__title');
@@ -1513,10 +1520,22 @@
         return;
       }
       /* 按钮设置：切换图标样式（箭头/折角/星标/对勾/无） */
-      if (act === 'btn-fold') {
-        ui.btnFold = ui.btnFold || {};
-        ui.btnFold[el.dataset.key] = !ui.btnFold[el.dataset.key];
+      if (act === 'btn-pop') {
+        var pb = el.dataset.bind || 'text.button';
+        var pk = el.dataset.kind || 'icon';
+        if (ui.btnPop && ui.btnPop.bind === pb && ui.btnPop.kind === pk) ui.btnPop = null;
+        else ui.btnPop = { bind: pb, kind: pk };
         renderPanel();
+        return;
+      }
+      if (act === 'btn-pop-close') {
+        ui.btnPop = null;
+        renderPanel();
+        return;
+      }
+      if (act === 'btn-glyph') {
+        setPath(el.dataset.bind, el.dataset.v);
+        renderAll();
         return;
       }
       if (act === 'btn-icon') {

@@ -740,3 +740,64 @@
   .ed-mod .m7__cellwrap:not(.m7__cellwrap--copy) { width: 50% !important; }
   .ed-mod .m7__cellwrap--copy { width: 100% !important; }
 }
+
+/* =========================================================
+   头部导航 · 配色方案（3 个主题）
+   light    白底黑字
+   dark     黑底白字
+   gradient 浅渐变色背景 + 黑字
+   ========================================================= */
+.ed-mod.m6-scheme,
+.ed-mod .m6-scheme { background: #ffffff; color: #1f2328; }
+.ed-mod.m6-scheme--light,
+.ed-mod .m6-scheme--light { background: #ffffff; color: #1f2328; }
+.ed-mod.m6-scheme--dark,
+.ed-mod .m6-scheme--dark { background: #14161a; color: #f4f2ee; }
+.ed-mod.m6-scheme--gradient,
+.ed-mod .m6-scheme--gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f2ea 52%, #e9e3d7 100%);
+  color: #1f2328;
+}
+
+/* 深色主题下的文字与描边 */
+.ed-mod .m6-scheme--dark .m6-nav__logo,
+.ed-mod .m6-scheme--dark .m6-nav__link,
+.ed-mod .m6-scheme--dark .m6-nav__icon { color: #f2f3f5; }
+.ed-mod .m6-scheme--dark .m6-nav__mark,
+.ed-mod .m6-scheme--dark .m6-nav__mark i { border-color: rgba(255, 255, 255, .55); }
+.ed-mod .m6-scheme--dark .m6__comp--nav,
+.ed-mod .m6-scheme--dark .m6__comp--func { border-bottom-color: rgba(255, 255, 255, .12); }
+.ed-mod .m6-scheme--dark .m6-func__item,
+.ed-mod .m6-scheme--dark .m6-func__item b,
+.ed-mod .m6-scheme--dark .m6-func__share,
+.ed-mod .m6-scheme--dark .m6-func__lang,
+.ed-mod .m6-scheme--dark .m6-msg__text { color: #c9ccd2; }
+.ed-mod .m6-scheme--dark .m6-func__item .ic,
+.ed-mod .m6-scheme--dark .m6-func__icon { color: #e6e8ec; }
+.ed-mod .m6-scheme--dark .m6-func__social { background: rgba(255, 255, 255, .1); color: #f2f3f5; }
+/* 深色主题：导航文字与功能项颜色（作用于模块自身及其后代） */
+.ed-mod.m6-scheme--dark .m6-nav__logo,
+.ed-mod .m6-scheme--dark .m6-nav__logo,
+.ed-mod.m6-scheme--dark .m6-nav__link,
+.ed-mod .m6-scheme--dark .m6-nav__link,
+.ed-mod.m6-scheme--dark .m6-nav__icon,
+.ed-mod .m6-scheme--dark .m6-nav__icon { color: #f2f3f5; }
+
+.ed-mod.m6-scheme--dark .m6-func__item,
+.ed-mod .m6-scheme--dark .m6-func__item,
+.ed-mod.m6-scheme--dark .m6-func__item b,
+.ed-mod .m6-scheme--dark .m6-func__item b,
+.ed-mod.m6-scheme--dark .m6-func__share,
+.ed-mod .m6-scheme--dark .m6-func__share,
+.ed-mod.m6-scheme--dark .m6-func__lang,
+.ed-mod .m6-scheme--dark .m6-func__lang,
+.ed-mod.m6-scheme--dark .m6-msg__text,
+.ed-mod .m6-scheme--dark .m6-msg__text { color: #c9ccd2; }
+
+.ed-mod.m6-scheme--dark .m6-func__social,
+.ed-mod .m6-scheme--dark .m6-func__social { background: #ffffff; color: #14161a; }
+
+.ed-mod.m6-scheme--dark .m6__comp--nav,
+.ed-mod .m6-scheme--dark .m6__comp--nav,
+.ed-mod.m6-scheme--dark .m6__comp--func,
+.ed-mod .m6-scheme--dark .m6__comp--func { border-bottom-color: #2a2d33; }

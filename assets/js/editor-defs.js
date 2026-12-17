@@ -203,8 +203,10 @@
         /* 图层隐藏 / 删除（key → true） */
         hidden: {},
         deleted: {},
-        /* 模块层设置 */
-        scheme: '',
+        /* 模块层设置：配色方案（light 白底黑字 / dark 黑底白字 / gradient 浅渐变黑字）
+           syncChild：开启后子模块（顶部导航/功能/消息）背景同时跟随配色 */
+        scheme: 'light',
+        syncChild: false,
         schemeColors: {
           home: { def: 'creamWhite', transparent: 'creamWhite' },
           inner: { def: 'creamWhite', transparent: 'creamWhite' }
@@ -315,6 +317,8 @@
         }
       };
       base.container.bg = '#ffffff';
+      /* 背景交给「配色方案」，模块背景需要时手动开启即可覆盖 */
+      base.container.bgOn = false;
       /* 外层模块：左右留白由每个组件的「宽度模式」控制，容器内边距归 0 */
       base.container.pad = 0;
       base.container.padMode = 'uni';

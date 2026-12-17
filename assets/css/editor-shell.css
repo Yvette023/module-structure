@@ -4117,3 +4117,27 @@ select::-ms-expand {
 .hdr-sc2 + .hdr-sc2 { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ui-line-2); }
 .hdr-sc2__h { font-size: 13px; font-weight: 600; color: #101828; margin-bottom: 12px; }
 .hdr-sc2__label { font-size: 12.5px; color: var(--ui-text-2); margin: 10px 0 8px; }
+
+/* 头部导航 · 配色方案色块 + 子模块跟随配色行 */
+.hdr-scheme { position: relative; }
+.hdr-scheme__sel--swatch { padding-left: 58px; }
+.hdr-scheme__swatch {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, .12);
+  background: #fff;
+  pointer-events: none;
+  z-index: 1;
+}
+.hdr-scheme__swatch.is-light { background: #ffffff; }
+.hdr-scheme__swatch.is-dark { background: #14161a; }
+.hdr-scheme__swatch.is-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #f6f2ea 52%, #e9e3d7 100%);
+}
+.m6-sync-row { margin-top: 10px; }
+.m6-sync-row .flabel { gap: 6px; }

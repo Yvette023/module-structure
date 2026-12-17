@@ -367,26 +367,33 @@
     var h = state.header || {};
     var fold = ui.hdrFold || {};
 
-    /* 配色方案 */
+    /* 配色方案：3 个主题色（白底黑字 / 黑底白字 / 浅渐变黑字） */
     var schemeOpts = [
-      { v: '', l: '请选择配色方案' },
-      { v: 'light', l: '浅色 · 白底深字' },
-      { v: 'cream', l: '米色 · 暖调' },
-      { v: 'dark', l: '深色 · 黑底白字' },
-      { v: 'brand', l: '品牌色 · 主色强调' }
+      { v: 'light', l: '白底黑字' },
+      { v: 'dark', l: '黑底白字' },
+      { v: 'gradient', l: '浅渐变色背景黑字' }
     ];
+    var curScheme = ['light', 'dark', 'gradient'].indexOf(h.scheme) >= 0 ? h.scheme : 'light';
     var schemeHtml =
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">配色方案</span>' +
         '<button type="button" class="hdr-icobtn" data-act="hdr-scheme" title="更多配色方案设置">' + icon('sliders') + '</button>' +
       '</div>' +
       '<div class="hdr-scheme">' +
-        '<select class="hdr-scheme__sel" data-bind="header.scheme">' +
+        '<span class="hdr-scheme__swatch is-' + curScheme + '"></span>' +
+        '<select class="hdr-scheme__sel hdr-scheme__sel--swatch" data-bind="header.scheme">' +
           schemeOpts.map(function (o) {
-            return '<option value="' + o.v + '"' + (String(h.scheme || '') === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+            return '<option value="' + o.v + '"' + (curScheme === o.v ? ' selected' : '') + '>' + o.l + '</option>';
           }).join('') +
         '</select>' +
         '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
+      '</div>' +
+      /* 子模块背景是否跟随配色 */
+      '<div class="frow m6-sync-row">' +
+        '<span class="flabel">子模块跟随配色' +
+          '<span class="fprop-info-badge" data-tip="开启后，子模块背景色同时跟随配色">' + icon('info') + '</span>' +
+        '</span>' +
+        sw('header.syncChild', !!h.syncChild) +
       '</div>';
 
     /* 模块背景（可折叠收起，默认折叠；设置项与功能的「模块背景」一致） */

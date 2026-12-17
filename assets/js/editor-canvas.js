@@ -96,7 +96,8 @@
     var c = s.container;
     var bStyle = c.borderStyle || 'solid';
     return style({
-      background: c.bgOn ? c.bg : 'transparent',
+      /* 关闭时不写内联 background，让配色方案（class）的背景能生效 */
+      background: c.bgOn ? c.bg : '',
       'border-radius': radiusCSS(s, c, 'radius'),
       padding: padCSS(s, c, 'pad'),
       border: c.borderOn ? dimVal(s, c.borderWidth != null ? c.borderWidth : 1) + ' ' + bStyle + ' ' + c.border : '0',
@@ -110,7 +111,8 @@
     var c = s.card;
     var bStyle = c.borderStyle || 'solid';
     return style({
-      background: c.bgOn ? c.bg : 'transparent',
+      /* 关闭时不写内联 background，让配色方案（class）的背景能生效 */
+      background: c.bgOn ? c.bg : '',
       'border-radius': radiusCSS(s, c, 'radius'),
       padding: padCSS(s, c, 'pad'),
       border: c.borderOn ? dimVal(s, c.borderWidth != null ? c.borderWidth : 1) + ' ' + bStyle + ' ' + c.border : '0',
@@ -887,11 +889,11 @@
     function isDeleted(k) { return !!deletedMap[k]; }
 
     /* 单个组件外壳：hover / 选中时显示蓝框 + 左上角组件名 */
-    function comp(key, name, inner, extra, styleCss) {
+    function comp(key, name, inner, extra, styleCss, cls) {
       if (isHidden(key) || isDeleted(key)) return '';
       /* 选中叶子组件时，父组件不再显示选中框 */
       var on = (active === key && !h.leaf) ? ' is-on' : '';
-      return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + '" data-comp="' + key + '"' +
+      return '<div class="m6__comp' + on + (extra ? ' ' + extra : '') + (cls ? ' ' + cls : '') + '" data-comp="' + key + '"' +
         (styleCss ? ' style="' + styleCss + '"' : '') + '>' +
         '<span class="m6__name">' + esc(name) + '</span>' +
         inner +
@@ -1048,17 +1050,14 @@
         'm6-msg__contact', msg.contactHidden) +
     '</div>';
 
-    /* 模块层：配色方案 + 容器对齐 + 单元格宽度 */
-    var schemeMap = {
-      light: { bg: '#ffffff', color: '#2b2f36' },
-      cream: { bg: '#faf7f2', color: '#3a352e' },
-      dark: { bg: '#121417', color: '#f2f3f5' },
-      brand: { bg: '#f4f8ff', color: '#123a7a' }
-    };
-    var sch = schemeMap[h.scheme] || null;
-    var schemeStyle = sch
-      ? ';background:' + sch.bg + ';color:' + sch.color + ';'
-      : '';
+    /* 模块层：配色方案（3 个主题）+ 容器对齐 + 单元格宽度
+       light / dark / gradient 用 class 驱动：内联的「模块背景」仍然可覆盖 */
+    var SCHEMES = ['light', 'dark', 'gradient'];
+    var scheme = SCHEMES.indexOf(h.scheme) >= 0 ? h.scheme : 'light';
+    var schemeCls = ' m6-scheme m6-scheme--' + scheme;
+    /* 子模块是否跟随配色 */
+    var syncChild = !!h.syncChild;
+    var childCls = syncChild ? schemeCls : '';
     var alignH = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignH] || 'flex-start';
     var alignV = { start: 'flex-start', center: 'center', end: 'flex-end' }[h.containerAlignV] || 'flex-start';
 
@@ -1067,9 +1066,9 @@
     var order = (h.order && h.order.length) ? h.order : ['nav', 'func', 'msg'];
     var COMP_MAP = {
       /* 顶部导航组件背景走 header.nav.style（对应「模块背景」里的背景/描边） */
-      nav: ['顶部导航', navInner, 'm6__comp--nav', cellStyleCss(nav.style)],
-      func: ['功能', funcInner, 'm6__comp--func', cellStyleCss(func.style)],
-      msg: ['消息', msgInner, 'm6__comp--msg', cellStyleCss(msg.style)]
+      nav: ['顶部导航', navInner, 'm6__comp--nav', cellStyleCss(nav.style), childCls],
+      func: ['功能', funcInner, 'm6__comp--func', cellStyleCss(func.style), childCls],
+      msg: ['消息', msgInner, 'm6__comp--msg', cellStyleCss(msg.style), childCls]
     };
     function cellWrap(i, inner) {
       var c = cellList[i] || {};
@@ -1088,7 +1087,7 @@
     var cellsHTML = order.map(function (key, i) {
       var def = COMP_MAP[key];
       if (!def) return cellWrap(i, '<div class="m6__cell-empty">单元' + (i + 1) + '</div>');
-      var inner = comp(key, def[0], def[1], def[2], def[3]);
+      var inner = comp(key, def[0], def[1], def[2], def[3], def[4]);
       return inner ? cellWrap(i, inner) : '';
     }).join('');
 
@@ -1099,7 +1098,7 @@
       }).join('');
     }
 
-    return '<div class="ed-mod m6__module' + modOn + '" data-comp="module" style="' + containerStyle(s) + schemeStyle + '">' +
+    return '<div class="ed-mod m6__module' + modOn + schemeCls + '" data-comp="module" style="' + containerStyle(s) + '">' +
       '<span class="m6__name">' + esc('头部导航') + '</span>' +
       '<div class="m6" style="align-items:' + alignH + ';justify-content:' + alignV + ';">' +
         cellsHTML +

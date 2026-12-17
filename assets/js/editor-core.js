@@ -290,7 +290,7 @@
     }
     panelEl.innerHTML =
       '<div class="ed-scroll">' +
-        (subMode ? '' : '<div class="ed-tabs">' + tabs.map(function (t) {
+        (subMode ? '' : '<div class="ed-tabs" style="grid-template-columns:repeat(' + tabs.length + ',1fr)">' + tabs.map(function (t) {
           return '<button class="ed-tab' + (ui.tab === t ? ' is-on' : '') + '" data-act="tab" data-id="' + t + '">' +
             names[t] + '</button>';
         }).join('') + '</div>') +

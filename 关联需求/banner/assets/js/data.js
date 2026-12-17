@@ -87,6 +87,10 @@
     }
   ];
 
+  /* 图片角色声明：参考图固定在图1，用户产品图从图2起。随模版提示词一起预填到输入框，
+     让图像节点不必猜「哪张是产品图、哪张是风格图」。 */
+  var ROLE_DECL = '【图片角色】图1是模版风格参考图，图2及以后是用户上传的产品图；没有上传产品图时，本次输入只有图1。';
+
   /* 参考图提供场景，公开提示词提供无上传图时的示例主体。 */
   var TEMPLATES = [
     {
@@ -155,7 +159,7 @@
   ].map(function (template) {
     var asset = 'assets/img/banner-templates/' + template.id.slice('showcase-'.length);
     var cover = asset + '-cover.jpg';
-    return Object.assign({
+    var merged = Object.assign({
       sub: 'banner模块',
       category: 'banner模块',
       status: '已发布',
@@ -170,6 +174,8 @@
       usage: 0,
       favorite: 0
     }, template);
+    merged.prompt = ROLE_DECL + '\n\n' + merged.prompt;
+    return merged;
   });
 
   /* 图像模型：ModelVerse 网关（Qwen Image 3.0 系列，实测可用） */

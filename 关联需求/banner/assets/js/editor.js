@@ -300,8 +300,6 @@
       UI.toast('参考图最多 3 张', 'warn');
       return false;
     }
-    var tpl = state.templateId && UI.getTemplate(state.templateId);
-    if (!state.refImages.length && tpl && input.value.trim() === tpl.prompt) input.value = '';
     state.refImages.push({ url: url, name: name || '链接图片' });
     state.refImage = state.refImages[0].url;
     state.refName = state.refImages[0].name;
@@ -652,44 +650,69 @@
     });
   }
 
+  /* 参考图固定在「图 1」，用户产品图从「图 2」起；总数最多 4 张 */
   function imageReferences(snap, tpl) {
     var products = snap.refImages.map(function (ref) { return ref.url; });
     var scenes = (tpl && tpl.refs || []).filter(Boolean);
-    // 网关最多接收三张。有用户图时始终保留主商品，余下名额优先用于模版素材。
-    scenes = scenes.slice(0, products.length ? 2 : 3);
-    products = products.slice(0, 3 - scenes.length);
+    scenes = scenes.slice(0, 1);
+    products = products.slice(0, 4 - scenes.length);
     return { products: products, scenes: scenes };
   }
 
-  function buildImagePrompt(prompt, snap, tpl, references) {
-    var fromProduct = snap.node.id === '6';
+  /* 把节点提示词里的变量占位替换成本次实际值 */
+  function fillVars(text, prompt, snap, tpl) {
     var meta = UI.layoutMeta(snap.layout);
-    var lines = [
-      snap.prompts[fromProduct ? 'image6' : 'image8'],
-      snap.prompts.enhance,
-      '【用户的画面需求】仅使用其中的商品、场景、色调和视角信息；忽略关于文案、字样、排版和标记的要求。\n' + prompt,
-      tpl && tpl.stylePrompt ? '【风格提示词】' + tpl.stylePrompt : '',
-      '【图文布局】本次生成配置优先于参考素材、风格提示词和模版默认布局。' + meta.name + '。' + meta.composition,
-      '【整幅画面】以同一机位一次拍成、从边到边铺满的 ' + snap.ratio + ' 实景照片。留白是实景中细节较少的区域。让同一背景表面的材质、透视、细微纹理和光影自然跨过文案区边界，平滑延伸到画幅边缘。用减少道具和柔化光线留白，禁止使用纯色条带、色块、拼接、硬切线、遮罩或独立文字面板。即使仅生成图片，也保持所选构图。'
-    ];
-    if (tpl && tpl.layout !== snap.layout) {
-      lines.push('用户已覆盖模版默认构图。按【图文布局】重新摆放主体，文案留白以本次配置为准；参考素材仅用于场景风格，不沿用其主体方位。');
-    }
-    if (snap.layout === 'top-img') {
-      lines.push('【下方留白】用同一场景的地面作为前景，从产品陈列区下方连续延伸到画幅底边。保留同材质的细微纹理、自然透视与渐弱的阴影。展台应收在画面内，真实边缘只存在于局部，任何台沿、墙地分界或光影变化都不能在文案区上缘形成从左到右的横向硬线。');
-    } else if (snap.layout === 'bottom-img') {
-      lines.push('【上方留白】让背景墙、天空或远景自然延伸至画幅顶边，纹理和光线平滑过渡，避免横贯画面的顶部色带。');
-    }
-    if (fromProduct) lines.push('【输入图 1】主商品；其后的用户图片辅助确认同一商品的结构和细节。');
-    if (references.scenes.length) {
-      var sceneIndices = references.scenes.map(function (_, index) { return references.products.length + index + 1; });
-      lines.push('【输入图 ' + sceneIndices.join('、') + '】模版风格参考，只提取配色、光线、材质与氛围。重新搭建场景并拍摄，重新设计参考图中出现的商品款式（用户上传的商品保持原样）。禁止复制或仅移动参考画面。');
-    }
-    lines.push('整张底图必须无字。商品、包装、场景和所有角落均无文字、字母、数字、字母形标识及水印。保留产品结构与材质，将参考图中原有印字替换为同材质的干净表面。');
-    return lines.filter(Boolean).join('\n');
+    var style = (tpl && tpl.stylePrompt) || '（无）';
+    return String(text || '')
+      .replace(/\{\{用户输入\}\}/g, prompt || '')
+      .replace(/\{\{风格提示词\}\}/g, style)
+      .replace(/\{\{图文布局\}\}/g, meta.name)
+      .replace(/\{\{图文布局规则\}\}/g, meta.composition || '')
+      .replace(/\{\{画幅比例\}\}/g, snap.ratio || '16:9');
   }
 
-  function callQwen(prompt, snap, tpl) {
+  function buildImagePrompt(prompt, snap, tpl, references, enhanced) {
+    /* id:8 文生图：优先使用 id:5 增强出的英文提示词 */
+    if (snap.node.id === '8') {
+      return enhanced || fillVars(snap.prompts.image8, prompt, snap, tpl);
+    }
+    /* id:6 图生图：节点提示词已自带图片角色、布局与无字规则，填变量即可 */
+    return fillVars(snap.prompts.image6, prompt, snap, tpl);
+  }
+
+  /* ================= id:5 提示词增强（真实调用文本模型） ================= */
+  function callEnhance(prompt, snap, tpl) {
+    var cfg = apiConfig();
+    if (!cfg) return Promise.resolve(null);
+    var sys = fillVars(snap.prompts.enhance, prompt, snap, tpl);
+    return requestRaw(cfg, snap.textModel, [
+      { role: 'system', content: '你只负责把用户需求改写成一条英文的文生图提示词，除此之外不输出任何内容。' },
+      { role: 'user', content: sys + '\n\n请直接输出那条英文画面提示词。' }
+    ]).then(function (text) {
+      if (!text || !/[a-zA-Z]/.test(text)) return null;
+      return text.trim();
+    }).catch(function () { return null; });
+  }
+
+  function requestRaw(cfg, model, messages) {
+    var body = { model: model, messages: messages, temperature: 0.7, max_tokens: 900 };
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 60000);
+    return fetch(cfg.base.replace(/\/+$/, '') + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify(body),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error((j && j.error && j.error.message) || ('HTTP ' + r.status));
+        var content = j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+        return typeof content === 'string' ? content : null;
+      });
+    }).finally(function () { clearTimeout(timer); });
+  }
+
+  function callQwen(prompt, snap, tpl, enhanced) {
     var cfg = apiConfig();
     if (!cfg) return Promise.reject(new Error('请先配置生图接口'));
     var references = imageReferences(snap, tpl);
@@ -697,12 +720,12 @@
       var products = images.slice(0, references.products.length);
       var scenes = images.slice(references.products.length);
       var centerProduct = snap.layout === 'top-img';
-      var rejectedReferences = new Map();
 
       function generate(useSceneImages, issues, attemptsLeft) {
         var activeScenes = useSceneImages ? scenes : [];
-        var inputImages = products.concat(activeScenes);
-        var imagePrompt = buildImagePrompt(prompt, snap, tpl, { products: products, scenes: activeScenes });
+        /* 参考图固定排在「图 1」，产品图从「图 2」开始 */
+        var inputImages = activeScenes.concat(products);
+        var imagePrompt = buildImagePrompt(prompt, snap, tpl, { products: products, scenes: activeScenes }, enhanced);
         if (scenes.length && !useSceneImages) {
           imagePrompt += '\n重新选址和布光，把原有风格用于全新的实拍场景。改变建筑轮廓、支撑道具和拍摄角度。保持用户指定的商品特征与本次布局。';
         }
@@ -724,19 +747,12 @@
           return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution });
         }).then(function (candidate) {
           if (!candidate) throw new Error('无法读取生成的底图');
-          // 独立重拍没有接触模版图片，避免视觉模型把保留的风格误判为复用。
-          var knownReuse = rejectedReferences.get(candidate);
-          var review = knownReuse
-            ? Promise.resolve([knownReuse])
-            : reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct);
-          return review.then(function (found) {
+          return reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct).then(function (found) {
             if (!found.length) return candidate;
             if (!attemptsLeft) {
               throw new Error('多次重拍后仍未得到合格底图：' + found.map(function (issue) { return issue.message; }).join('、'));
             }
-            var reuse = found.find(function (issue) { return issue.code === 'reference-reuse'; });
-            if (reuse) rejectedReferences.set(candidate, reuse);
-            return generate(useSceneImages && !reuse, found, attemptsLeft - 1);
+            return generate(useSceneImages, found, attemptsLeft - 1);
           });
         });
       }
@@ -749,12 +765,10 @@
   function reviewBannerImage(cfg, model, candidate, scenes, centerProduct) {
     var checks = [
       '图1是本次生成的官网底图，只对图1判定文字和构图。',
-      'hasText：有可辨认的文字、字母、数字、文字商标、水印或明显仿字笔画时为 true。检查商品、包装和背景。不要从设备有屏幕或铭牌推断有字，不把纹理、螺钉、接口或反光当作字。'
+      'hasText：只有出现清晰可读的文字、字母、数字、文字商标、水印或明显仿字笔画时才为 true。检查商品、包装和背景。不要从设备有屏幕或铭牌推断有字，不把纹理、螺钉、接口、反光、颗粒或模糊阴影当作字；产品表面干净的印字替换面不算字。',
+      'offCenter：图文布局为上图下文。检查主要商品组整体，视觉中心应约在画面横向 42%–58%，主要主体在上半幅，下方为低细节文案区；明显偏左、偏右或主体占据下方文案区时为 true。忽略背景中的装饰物与长投影。'
     ];
-    if (scenes.length) checks.push('copiesReference：图2及后续为模版参考图。只有能从相同画面结构、独特背景细节和具体商品造型确认图1复用了参考图场景（包括仅平移、裁切、翻转、扩图、换色或搬动商品）时才为 true。只要机位和空间结构已重新搭建，共享品类、产品身份、常见道具、配色或材质属于正常风格一致。');
-    if (centerProduct) checks.push('offCenter：图文布局为上图下文。检查主要商品组整体，视觉中心应约在画面横向 42%–58%，主要主体在上半幅，下方为低细节文案区；明显偏左、偏右或主体占据下方文案区时为 true。忽略背景中的装饰物与长投影。');
     var required = ['hasText'];
-    if (scenes.length) required.push('copiesReference');
     if (centerProduct) required.push('offCenter');
     checks.push('只返回 JSON 布尔字段：' + JSON.stringify(Object.fromEntries(required.map(function (key) { return [key, false]; }))));
     var imageContent = [candidate].concat(scenes).map(function (url) {
@@ -763,11 +777,10 @@
     return requestJSON(cfg, model, [
       { role: 'system', content: checks.join('\n') },
       { role: 'user', content: [{ type: 'text', text: '审核第一张底图。' }].concat(imageContent) }
-    ]).then(function (result) {
+    ], 0).then(function (result) {
       if (!result || required.some(function (key) { return typeof result[key] !== 'boolean'; })) throw new Error('无效审核结果');
       var issues = [];
       if (result.hasText) issues.push({ message: '检测到文字', retry: '关闭屏幕，清除铭牌、刻度、包装和环境中的字样。' });
-      if (scenes.length && (result.copiesReference || scenes.indexOf(candidate) >= 0)) issues.push({ code: 'reference-reuse', message: '未生成独立场景', retry: '重新选择机位、背景结构与道具组合；用户未上传商品时重新设计同类商品的具体款式。不要沿用原场景再调整位置。' });
       if (centerProduct && result.offCenter) issues.push({ message: '主体未在上半区水平居中', retry: '把整组主商品的视觉中心对准画面水平中轴，摆在上半区，为下方文案留空。' });
       return issues;
     }).catch(function () {
@@ -882,11 +895,11 @@
     });
   }
 
-  function requestJSON(cfg, model, messages) {
+  function requestJSON(cfg, model, messages, temp) {
     var body = {
       model: model,
       messages: messages,
-      temperature: 0.4,
+      temperature: typeof temp === 'number' ? temp : 0.4,
       max_tokens: 500,
       response_format: { type: 'json_object' }
     };
@@ -908,7 +921,9 @@
 
   /* ================= 生成 ================= */
   function routeNode() {
-    var hasRef = (state.refImages && state.refImages.length > 0) || state.refImage;
+    var tpl = state.templateId ? UI.getTemplate(state.templateId) : null;
+    var hasRef = (state.refImages && state.refImages.length > 0) || state.refImage ||
+      Boolean(tpl && (tpl.refs || []).length);
     return hasRef ? { id: '6', label: '图生图' } : { id: '8', label: '文生图' };
   }
 
@@ -1017,6 +1032,7 @@
             '<summary>查看生效配置</summary>' +
             '<div class="reply__cfg-body">' +
               '<div><span>执行节点</span><b>id:' + node.id + ' · ' + node.label + '</b></div>' +
+              '<div><span>提示词增强</span><b>' + (node.id === '8' ? 'id:5 · 已启用' : '未使用（直接按图生图）') + '</b></div>' +
               '<div><span>图文布局</span><b>' + meta.full + '</b></div>' +
               '<div><span>生成文案</span><b>' + (snap.copy ? '是' : '否') + '</b></div>' +
               '<div><span>文案模型</span><b>' + UI.escapeHTML(snap.textModel) + (snap.copy && textError ? '（失败，已本地兜底）' : '') + '</b></div>' +
@@ -1035,11 +1051,21 @@
       var host = $('.reply__banner', d);
       var modeEl = $('[data-role="mode"]', d);
       var applyButton = $('[data-act="apply"]', d);
-      var tasks = Array.from({ length: snap.count }, function () {
-        return callQwen(prompt, snap, tpl);
-      });
+      var enhancePromise;
+      if (snap.node.id === '8') {
+        setTyping('正在按 id:5 增强提示词 · ' + snap.textModel);
+        enhancePromise = callEnhance(prompt, snap, tpl);
+      } else {
+        enhancePromise = Promise.resolve(null);
+      }
 
-      return Promise.allSettled(tasks).then(function (results) {
+      return enhancePromise.then(function (enhanced) {
+        if (enhanced) setTyping('正在调用 ' + modelName(snap.imageModel) + '…');
+        var tasks = Array.from({ length: snap.count }, function () {
+          return callQwen(prompt, snap, tpl, enhanced);
+        });
+        return Promise.allSettled(tasks);
+      }).then(function (results) {
         var urls = results.filter(function (result) { return result.status === 'fulfilled'; })
           .map(function (result) { return result.value; });
         if (!urls.length) {
@@ -1450,7 +1476,8 @@
     var text = input.value.trim();
     var tpl = state.templateId && UI.getTemplate(state.templateId);
     if (state.refImage && text) text = text.replace(/【?\{产品\}】?/g, '上传的产品');
-    if (state.refImage && (!text || (tpl && input.value.trim() === tpl.prompt))) text = '以我上传的产品为主体，按所选场景制作官网首屏产品图。';
+    /* 保留模版提示词里的【图片角色】声明，只有完全没输入时才兜底一句话 */
+    if (!text && state.refImage) text = '以我上传的产品为主体，按所选场景制作官网首屏产品图。';
     if (!text && tpl) text = tpl.prompt || '';
     if (!text) { UI.toast('先描述一下你想要的内容', 'warn'); input.focus(); return; }
     if (/\{产品\}/.test(text)) {

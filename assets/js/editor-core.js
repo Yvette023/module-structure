@@ -390,7 +390,7 @@
       '</div>' +
       /* 子模块背景是否跟随配色 */
       '<div class="frow m6-sync-row">' +
-        '<span class="flabel">子模块跟随配色' +
+        '<span class="flabel">子模块背景跟随' +
           '<span class="fprop-info-badge" data-tip="开启后，子模块背景色同时跟随配色">' + icon('info') + '</span>' +
         '</span>' +
         sw('header.syncChild', !!h.syncChild) +

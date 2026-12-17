@@ -773,7 +773,7 @@
           n: 1,
           prompt_extend: false,
           watermark: false,
-          negative_prompt: '文字，汉字，英文字母，数字，百分比，尺寸标注，印字，标签文字，包装说明，水印，签名，按钮，菜单，图标，界面，弹窗，字幕，屏幕文字，版式，纯色色带，横向硬切，拼接缝，文字面板，拼贴，双联画，分屏，原图返回，text, lettering, letters, numbers, percentage, caption, subtitle, watermark, signature, label, logo, UI, interface, button, menu, icon, screen text, pseudo-text, solid color bars, hard horizontal seams, split panels, collage, split screen, duplicated input, identical to input'
+          negative_prompt: '文字，汉字，英文字母，数字，百分比，尺寸标注，印字，标签文字，包装说明，水印，签名，按钮，菜单，图标，界面，弹窗，字幕，屏幕文字，版式，伪文字，纯色色带，横向硬切，垂直接缝，拼接缝，文字面板，拼贴，双联画，分屏，原图返回，重复产品，两个产品，text, lettering, letters, numbers, percentage, caption, subtitle, watermark, signature, label, logo, UI, interface, button, menu, icon, screen text, pseudo-text, solid color bars, hard horizontal seams, vertical seam, split panels, collage, split screen, duplicated input, identical to input, duplicated product'
         };
         if (inputImages.length === 1) body.image = inputImages[0];
         if (inputImages.length > 1) body.images = inputImages;

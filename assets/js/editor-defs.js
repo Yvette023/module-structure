@@ -205,6 +205,10 @@
         deleted: {},
         /* 模块层设置 */
         scheme: '',
+        schemeColors: {
+          home: { def: 'creamWhite', transparent: 'creamWhite' },
+          inner: { def: 'creamWhite', transparent: 'creamWhite' }
+        },
         cells: [
           { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' },
           { colMode: 'cols', cols: 1, customCols: 12, widthMode: 'contain' },

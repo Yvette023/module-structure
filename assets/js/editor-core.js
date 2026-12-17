@@ -378,7 +378,7 @@
     var schemeHtml =
       '<div class="hdr-sec__head">' +
         '<span class="hdr-sec__title" style="margin:0">配色方案</span>' +
-        '<button type="button" class="hdr-icobtn" data-act="hdr-scheme" title="配色方案设置">' + icon('palette') + '</button>' +
+        '<button type="button" class="hdr-icobtn" data-act="hdr-scheme" title="更多配色方案设置">' + icon('sliders') + '</button>' +
       '</div>' +
       '<div class="hdr-scheme">' +
         '<select class="hdr-scheme__sel" data-bind="header.scheme">' +
@@ -423,30 +423,51 @@
     return '<div class="hdr-sec">' + schemeHtml + '</div>' + bgHtml;
   }
 
-  /* 头部导航 · 配色方案二级页面（调色板图标进入） */
-  var HDR_SCHEME_CARDS = [
-    { v: 'light', l: '浅色', desc: '白底深字', c1: '#ffffff', c2: '#2b2f36' },
-    { v: 'cream', l: '米色', desc: '暖调', c1: '#faf7f2', c2: '#3a352e' },
-    { v: 'dark', l: '深色', desc: '黑底白字', c1: '#121417', c2: '#f2f3f5' },
-    { v: 'brand', l: '品牌色', desc: '主色强调', c1: '#f4f8ff', c2: '#123a7a' }
+  /* 头部导航 · 配色方案二级页面（滑杆图标进入「更多配色方案设置」） */
+  var HDR_COLOR_OPTS = [
+    { v: 'creamWhite', l: '米白衣韵-白底黑字' },
+    { v: 'light', l: '浅色-白底黑字' },
+    { v: 'dark', l: '深色-黑底白字' },
+    { v: 'brand', l: '品牌色-主色强调' }
   ];
+  function hdrColorSelect(bind, val) {
+    return '<div class="hdr-scheme">' +
+      '<span class="hdr-sw2 is-' + (val || 'creamWhite') + '"><b>Aa</b><i></i><i></i></span>' +
+      '<select class="hdr-scheme__sel hdr-scheme__sel--swatch" data-bind="' + bind + '">' +
+        HDR_COLOR_OPTS.map(function (o) {
+          return '<option value="' + o.v + '"' + (String(val || 'creamWhite') === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+        }).join('') +
+      '</select>' +
+      '<span class="hdr-scheme__chev" data-icon="chevronDown"></span>' +
+    '</div>';
+  }
   function hdrSchemePanel() {
     var h = state.header || {};
-    var cur = h.scheme || '';
-    var cards = HDR_SCHEME_CARDS.map(function (c) {
-      return '<button type="button" class="hdr-scheme-card' + (cur === c.v ? ' is-on' : '') +
-        '" data-act="hdr-scheme-pick" data-v="' + c.v + '" style="--c1:' + c.c1 + ';--c2:' + c.c2 + '">' +
-        '<span class="hdr-scheme-card__sw"><i></i><i></i></span>' +
-        '<span class="hdr-scheme-card__name">' + c.l + '</span>' +
-        '<span class="hdr-scheme-card__desc">' + c.desc + '</span>' +
-      '</button>';
-    }).join('');
-    return '<div class="hdr-sec">' +
+    var sc = h.schemeColors || {
+      home: { def: 'creamWhite', transparent: 'creamWhite' },
+      inner: { def: 'creamWhite', transparent: 'creamWhite' }
+    };
+    var home = sc.home || {}, inner = sc.inner || {};
+    return '<div class="hdr-sec hdr-sec--last">' +
       '<div class="hdr-sec__head">' +
         '<button type="button" class="hdr-iback" data-act="hdr-scheme-back" title="返回">' + icon('arrow', 'hdr-flip') + '</button>' +
-        '<span class="hdr-sec__title" style="margin:0">配色方案</span>' +
+        '<span class="hdr-sec__title" style="margin:0">更多配色方案设置</span>' +
+        '<span style="flex:1"></span>' +
       '</div>' +
-      '<div class="hdr-scheme-grid">' + cards + '</div>' +
+      '<div class="hdr-sc2" style="margin-top:6px">' +
+        '<div class="hdr-sc2__h">首页配色</div>' +
+        '<div class="hdr-sc2__label">默认配色</div>' +
+        hdrColorSelect('header.schemeColors.home.def', home.def) +
+        '<div class="hdr-sc2__label">透明配色</div>' +
+        hdrColorSelect('header.schemeColors.home.transparent', home.transparent) +
+      '</div>' +
+      '<div class="hdr-sc2">' +
+        '<div class="hdr-sc2__h">内页配色</div>' +
+        '<div class="hdr-sc2__label">默认配色</div>' +
+        hdrColorSelect('header.schemeColors.inner.def', inner.def) +
+        '<div class="hdr-sc2__label">透明配色</div>' +
+        hdrColorSelect('header.schemeColors.inner.transparent', inner.transparent) +
+      '</div>' +
     '</div>';
   }
 

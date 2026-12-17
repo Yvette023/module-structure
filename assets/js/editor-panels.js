@@ -224,20 +224,58 @@
     return head + textRow + schemeRow + typeRow;
   }
 
-  function buttonSection() {
+  /* 按钮分组：标题行（折叠箭头 + 名称 + 可选开关）+ 该组设置行
+     opts: { title, foldKey, withAddTile, enabled, switchBind, switchOn } */
+  function buttonGroup(bind, b, opts) {
+    opts = opts || {};
+    var foldKey = opts.foldKey || bind;
+    var fold = ED.ui.btnFold || {};
+    var folded = !!fold[foldKey];
+    var on = opts.enabled !== false;
+
+    var head = '<div class="btnrow btnrow--group">' +
+      '<span class="btnrow__head">' +
+        '<button type="button" class="btnrow__fold' + (folded ? ' is-folded' : '') + '"' +
+          ' data-act="btn-fold" data-key="' + foldKey + '" title="展开/收起">' +
+          icon('chevronDown') +
+        '</button>' +
+        '<span class="flabel btnrow__gname">' + (opts.title || '') + '</span>' +
+      '</span>' +
+      (opts.switchBind ? sw(opts.switchBind, !!opts.switchOn) : '') +
+    '</div>';
+
+    if (!on) return head;
+    if (folded) return head;
+    return head + buttonBlock(bind, b, !!opts.withAddTile);
+  }
+
+  /* 按钮设置：可复用（列表 / 按钮组件）
+     opts.secondAlways = true → 默认双按钮（次按钮常显、无开关）
+     不传 → 次按钮由开关控制，默认关闭 */
+  function buttonSection(opts) {
+    opts = opts || {};
     var state = ED.state;
     var b = state.text.button || {};
     var b2 = state.text.button2 || {};
 
-    var primary = buttonBlock('text.button', b, true);
-    var sep = '<div class="btnsep"></div>';
-    var subHead = '<div class="btnrow btnrow--sub">' +
-      '<span class="flabel">次按钮</span>' +
-      sw('text.button2.on', !!b2.on) +
-    '</div>';
-    var subRows = b2.on ? buttonBlock('text.button2', b2, false) : '';
+    var primary = buttonGroup('text.button', b, {
+      title: '主按钮',
+      foldKey: 'btn1',
+      withAddTile: true,
+      enabled: true
+    });
 
-    return primary + sep + subHead + subRows;
+    var secondOn = opts.secondAlways ? true : !!b2.on;
+    var second = buttonGroup('text.button2', b2, {
+      title: '次按钮',
+      foldKey: 'btn2',
+      withAddTile: false,
+      enabled: secondOn,
+      switchBind: opts.secondAlways ? null : 'text.button2.on',
+      switchOn: secondOn
+    });
+
+    return primary + second;
   }
 
   function linkSection() {

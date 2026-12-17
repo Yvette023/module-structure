@@ -4150,3 +4150,27 @@ select::-ms-expand {
 .btnsep { height: 1px; background: var(--ui-line-2); margin: 16px 0 2px; }
 /* 双按钮容器：横向排列，随文案对齐 */
 .ed-btns { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ---- 按钮设置：分组标题（主按钮 / 次按钮） ---- */
+.btnrow--group {
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ui-line-2);
+}
+.btnrow--group:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }
+.btnrow__head { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.btnrow__gname { font-weight: 600; color: var(--ui-text); }
+.btnrow__fold {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--ui-text-3);
+  transition: background .16s, color .16s;
+}
+.btnrow__fold:hover { background: var(--ui-line-2); color: var(--ui-text); }
+.btnrow__fold .ic { width: 13px; height: 13px; transition: transform .18s ease; }
+.btnrow__fold.is-folded .ic { transform: rotate(-90deg); }

@@ -1513,6 +1513,12 @@
         return;
       }
       /* 按钮设置：切换图标样式（箭头/折角/星标/对勾/无） */
+      if (act === 'btn-fold') {
+        ui.btnFold = ui.btnFold || {};
+        ui.btnFold[el.dataset.key] = !ui.btnFold[el.dataset.key];
+        renderPanel();
+        return;
+      }
       if (act === 'btn-icon') {
         var ICONS = ['arrow', 'chevron', 'sparkle', 'check', 'none'];
         var iconBind = el.dataset.bind || 'text.button.iconStyle';

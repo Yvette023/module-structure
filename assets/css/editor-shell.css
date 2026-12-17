@@ -4248,3 +4248,32 @@ select::-ms-expand {
 .btnpop__num { display: inline-flex; align-items: center; height: 30px; padding: 0 8px; border-radius: 6px; background: #f6f7f9; }
 .btnpop__num input { width: 56px; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--ui-text); text-align: center; outline: none; }
 .btnpop .frow { min-height: 32px; }
+
+/* ---- 按钮/图标风格弹窗：统一对齐行 ---- */
+.bp-field { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.bp-lb { flex: 0 0 56px; font-size: 12px; color: var(--ui-text-2); }
+.bp-field > .fselect-field { flex: 1 1 auto; }
+.bp-field--seg .fseg { flex: 1 1 auto; }
+.bp-num {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  background: #f6f7f9;
+  box-sizing: border-box;
+}
+.bp-num input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ui-text);
+  outline: none;
+}
+.bp-num em { font-style: normal; font-size: 11px; color: #98a0ab; }
+.bp-field--color .fcolor { flex: 1 1 auto; }

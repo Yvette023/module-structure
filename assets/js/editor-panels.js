@@ -293,15 +293,28 @@
         '" data-act="btn-glyph" data-bind="' + bind + '.iconStyle" data-v="' + g + '" title="' + BTN_ICON_LABEL[g] + '">' +
         (g === 'none' ? icon('sliders') : icon(g)) + '</button>';
     }).join('') + '</div>';
-    body += row(label('图文间距') + '<span class="fhint">' + (cfg.gap != null ? cfg.gap : 0.5) + ' rem</span>');
-    body += '<div class="frow">' + range(p + '.gap', cfg.gap != null ? cfg.gap : 0.5, 0, 4, 0.1, 'rem') + '</div>';
-    body += row(label('图标大小')) + '<div class="frow">' + range(p + '.size', cfg.size != null ? cfg.size : 0.5, 0.1, 3, 0.1, 'em') + '</div>';
-    body += row(label('图标颜色')) + color(p + '.color', cfg.color || '#14161a');
+    body += bpField('图文间距', bpNum(p + '.gap', cfg.gap != null ? cfg.gap : 0.5, 'rem', 0, 4, 0.1));
+    body += bpField('图标大小', bpNum(p + '.size', cfg.size != null ? cfg.size : 0.5, 'em', 0.1, 3, 0.1));
+    body += bpField('图标颜色', color(p + '.color', cfg.color || '#14161a'), 'bp-field--color');
     body += fpropBgStrokeSection('', p, {
       marginTop: 10, hasCorner: true, hasPad: true, hasShadow: true,
       cornerLabel: '圆角', padLabel: '内边距', maxRadius: 40, maxPad: 40
     });
     return body;
+  }
+
+  /* 弹窗内统一对齐的行：左标签 + 右控件 */
+  function bpField(labelText, ctrl, extraCls) {
+    return '<div class="bp-field' + (extraCls ? ' ' + extraCls : '') + '">' +
+      '<span class="bp-lb">' + labelText + '</span>' + ctrl + '</div>';
+  }
+  function bpNum(bind, value, unit, min, max, step, pxMode) {
+    return '<span class="bp-num"><input type="number" data-bind="' + bind + '"' +
+      (pxMode ? ' data-px="1"' : '') +
+      (min != null ? ' min="' + min + '"' : '') +
+      (max != null ? ' max="' + max + '"' : '') +
+      ' step="' + (step || 1) + '" value="' + esc(value) + '">' +
+      (unit ? '<em>' + unit + '</em>' : '') + '</span>';
   }
 
   function btnStyleBody(bind) {
@@ -322,23 +335,17 @@
     /* 文本 */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">文本' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
-      row(label('字体')) + select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
+      bpField('字体', select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },
         { v: 'Georgia', l: 'Georgia' }, { v: 'Times', l: 'Times New Roman' }
-      ]) +
-      row(label('字号') + '<span class="btnpop__unit">px</span>') + '<div class="frow">' +
-        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.fontSize" data-px="1" min="8" max="64" value="' + esc(cfg.fontSize != null ? cfg.fontSize : 15) + '"></span>' +
-      '</div>' +
-      row(label('字重')) + seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
+      ])) +
+      bpField('字号', bpNum(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 15, 'px', 8, 64, 1, true)) +
+      bpField('字重', seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
         { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
-      ], 'fseg--wide') +
-      row(label('字间距') + '<span class="btnpop__unit">em</span>') + '<div class="frow">' +
-        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.letterSpacing" step="0.1" min="0" max="4" value="' + esc(cfg.letterSpacing != null ? cfg.letterSpacing : 0) + '"></span>' +
-      '</div>' +
-      row(label('行高') + '<span class="btnpop__unit">em</span>') + '<div class="frow">' +
-        '<span class="btnpop__num"><input type="number" data-bind="' + p + '.lineHeight" step="0.1" min="0.8" max="4" value="' + esc(cfg.lineHeight != null ? cfg.lineHeight : 1.8) + '"></span>' +
-      '</div>' +
-      row(label('颜色')) + color(p + '.color', cfg.color || '#ffffff') +
+      ], 'fseg--wide'), 'bp-field--seg') +
+      bpField('字间距', bpNum(p + '.letterSpacing', cfg.letterSpacing != null ? cfg.letterSpacing : 0, 'em', 0, 4, 0.1)) +
+      bpField('行高', bpNum(p + '.lineHeight', cfg.lineHeight != null ? cfg.lineHeight : 1.8, 'em', 0.8, 4, 0.1)) +
+      bpField('颜色', color(p + '.color', cfg.color || '#ffffff'), 'bp-field--color') +
     '</div>';
 
     /* 背景 / 描边 / 圆角 */

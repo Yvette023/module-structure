@@ -4144,3 +4144,9 @@ select::-ms-expand {
 
 /* 「模块背景」跟随配色时的回显态：正常显示颜色，不额外加装饰（避免视觉干扰） */
 .fprop-color-pill.is-echo { cursor: pointer; }
+
+/* ---- 按钮设置：次按钮 ---- */
+.btnrow--sub { justify-content: space-between; }
+.btnsep { height: 1px; background: var(--ui-line-2); margin: 16px 0 2px; }
+/* 双按钮容器：横向排列，随文案对齐 */
+.ed-btns { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }

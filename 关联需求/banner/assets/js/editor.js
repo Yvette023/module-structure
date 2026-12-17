@@ -713,6 +713,38 @@
     }).finally(function () { clearTimeout(timer); });
   }
 
+  /* ================= 重复图检测：输出不能和任何输入图几乎一样 ================= */
+  function imageSignature(url) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var done = false;
+      function finish(v) { if (!done) { done = true; resolve(v); } }
+      if (/^https?:/i.test(url)) img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        try {
+          var cv = document.createElement('canvas');
+          cv.width = 16; cv.height = 16;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, 16, 16);
+          var d = ctx.getImageData(0, 0, 16, 16).data;
+          var g = [];
+          for (var i = 0; i < d.length; i += 4) g.push(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          finish(g);
+        } catch (e) { finish(null); }
+      };
+      img.onerror = function () { finish(null); };
+      setTimeout(function () { finish(null); }, 15000);
+      img.src = url;
+    });
+  }
+
+  function sigDiff(a, b) {
+    if (!a || !b || a.length !== b.length) return Infinity;
+    var s = 0;
+    for (var i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]);
+    return s / a.length;
+  }
+
   function callQwen(prompt, snap, tpl, enhanced) {
     var cfg = apiConfig();
     if (!cfg) return Promise.reject(new Error('请先配置生图接口'));
@@ -721,6 +753,7 @@
       var products = images.slice(0, references.products.length);
       var scenes = images.slice(references.products.length);
       var centerProduct = snap.layout === 'top-img';
+      var inputSigs = [];
 
       function generate(useSceneImages, issues, attemptsLeft) {
         var activeScenes = useSceneImages ? scenes : [];
@@ -740,7 +773,7 @@
           n: 1,
           prompt_extend: false,
           watermark: false,
-          negative_prompt: '文字，汉字，字母，数字，印字，标签文字，水印，签名，按钮，版式，纯色色带，横向硬切，拼接缝，文字面板，text, lettering, watermarks, solid color bars, hard horizontal seams, split panels'
+          negative_prompt: '文字，汉字，英文字母，数字，百分比，尺寸标注，印字，标签文字，包装说明，水印，签名，按钮，菜单，图标，界面，弹窗，字幕，屏幕文字，版式，纯色色带，横向硬切，拼接缝，文字面板，拼贴，双联画，分屏，原图返回，text, lettering, letters, numbers, percentage, caption, subtitle, watermark, signature, label, logo, UI, interface, button, menu, icon, screen text, pseudo-text, solid color bars, hard horizontal seams, split panels, collage, split screen, duplicated input, identical to input'
         };
         if (inputImages.length === 1) body.image = inputImages[0];
         if (inputImages.length > 1) body.images = inputImages;
@@ -748,33 +781,55 @@
           return BannerRender.render({ baseImage: url, ratio: snap.ratio, resolution: snap.resolution });
         }).then(function (candidate) {
           if (!candidate) throw new Error('无法读取生成的底图');
-          return reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct).then(function (found) {
-            if (!found.length) return candidate;
-            if (!attemptsLeft) {
-              /* 审核模型对光条/反光类场景误报较多：保留结果，标记文字风险 */
-              reviewRisk = true;
-              return candidate;
-            }
-            return generate(useSceneImages, found, attemptsLeft - 1);
+          /* 硬性拦截：输出与任一输入图几乎一样时直接要求重拍 */
+          return imageSignature(candidate).then(function (sig) {
+            var same = inputSigs.some(function (input) { return sigDiff(sig, input) < 5; });
+            if (!same) return null;
+            if (!attemptsLeft) throw new Error('生成结果与输入图片过于相似，已拒绝输出；请更换模版或重新描述需求');
+            return generate(useSceneImages, [{
+              message: '与输入图相同',
+              retry: '必须改变机位、背景结构和产品摆放，重新拍摄一张全新的完整画面。禁止返回或近似复刻任何输入图片，禁止把产品图直接贴到背景上。'
+            }], attemptsLeft - 1);
+          }).then(function (retried) {
+            if (retried) return retried;
+            return reviewBannerImage(cfg, snap.textModel, candidate, activeScenes, centerProduct, inputImages).then(function (found) {
+              if (!found.length) return candidate;
+              var duplicated = found.some(function (issue) { return issue.code === 'duplicated-input'; });
+              if (!attemptsLeft) {
+                if (duplicated) throw new Error('生成结果与输入图片相同，已拒绝输出；请更换模版或放宽需求后重试');
+                /* 文字审核对光条/反光易误报：保留结果，标记风险 */
+                reviewRisk = true;
+                return candidate;
+              }
+              return generate(useSceneImages, found, attemptsLeft - 1);
+            });
           });
         });
       }
 
-      // 给检测到问题的请求留出一次重拍机会；仍不过审时保留结果并标记风险
-      return generate(Boolean(scenes.length), [], scenes.length ? 1 : 0);
+      // 给检测到问题的请求留出重拍机会；仍不过审时保留结果并标记风险
+      return Promise.all(products.concat(scenes).map(imageSignature)).then(function (sigs) {
+        inputSigs = sigs.filter(Boolean);
+        return generate(Boolean(scenes.length), [], scenes.length ? 2 : 1);
+      });
     });
   }
 
-  function reviewBannerImage(cfg, model, candidate, scenes, centerProduct) {
+  function reviewBannerImage(cfg, model, candidate, scenes, centerProduct, inputs) {
     var checks = [
       '图1是本次生成的官网底图，只对图1判定文字和构图。',
       'hasText：只有出现清晰可读的文字、字母、数字、文字商标、水印或明显仿字笔画时才为 true。检查商品、包装和背景。不要从设备有屏幕或铭牌推断有字，不把纹理、螺钉、接口、反光、颗粒或模糊阴影当作字；产品表面干净的印字替换面不算字。',
       'offCenter：图文布局为上图下文。检查主要商品组整体，视觉中心应约在画面横向 42%–58%，主要主体在上半幅，下方为低细节文案区；明显偏左、偏右或主体占据下方文案区时为 true。忽略背景中的装饰物与长投影。'
     ];
+    var compared = (inputs || []).slice(0, 2);
+    if (compared.length) {
+      checks.push('isDuplicated：图1是本次输出，图2起是输入图片。只有图1与某张输入图是同一张图或几乎相同（仅裁切、缩放、平移、翻转、调色、加暗角、换背景色）时才为 true。只是同一配色、同一类产品、同一风格不算相同。');
+    }
     var required = ['hasText'];
+    if (compared.length) required.push('isDuplicated');
     if (centerProduct) required.push('offCenter');
     checks.push('只返回 JSON 布尔字段：' + JSON.stringify(Object.fromEntries(required.map(function (key) { return [key, false]; }))));
-    var imageContent = [candidate].concat(scenes).map(function (url) {
+    var imageContent = [candidate].concat(compared).map(function (url) {
       return { type: 'image_url', image_url: { url: url } };
     });
     return requestJSON(cfg, model, [
@@ -783,7 +838,8 @@
     ], 0).then(function (result) {
       if (!result || required.some(function (key) { return typeof result[key] !== 'boolean'; })) throw new Error('无效审核结果');
       var issues = [];
-      if (result.hasText) issues.push({ message: '检测到文字', retry: '关闭屏幕，清除铭牌、刻度、包装和环境中的字样。' });
+      if (result.hasText) issues.push({ message: '检测到文字', retry: '整幅画面只保留摄影内容：关闭屏幕，清除铭牌、标签、包装和环境中任何字样与仿字笔画。' });
+      if (compared.length && result.isDuplicated) issues.push({ code: 'duplicated-input', message: '与输入图相同', retry: '换一个机位和背景结构重新拍摄整幅画面，不要返回或近似复刻任何输入图片。' });
       if (centerProduct && result.offCenter) issues.push({ message: '主体未在上半区水平居中', retry: '把整组主商品的视觉中心对准画面水平中轴，摆在上半区，为下方文案留空。' });
       return issues;
     }).catch(function () {

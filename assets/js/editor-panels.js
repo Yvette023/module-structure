@@ -174,23 +174,21 @@
   var BTN_ICON_LABEL = { arrow: '箭头', chevron: '折角', sparkle: '星标', check: '对勾', none: '无图标' };
   var BTN_SUGGEST = ['Read more', 'Learn more', 'Buy now', 'Shop the collection', 'Get started', 'Contact us'];
 
-  function buttonSection() {
-    var state = ED.state;
-    var b = state.text.button || {};
+  /* 单个按钮的设置行（head/文字/配色/类型），bind 决定读写哪组配置 */
+  function buttonBlock(bind, b, withAddTile) {
     var scheme = BTN_SCHEMES.filter(function (x) { return x.v === b.scheme; })[0] || BTN_SCHEMES[0];
     var iconStyle = b.iconStyle || 'arrow';
     var glyph = iconStyle === 'none' ? icon('sliders') : icon(iconStyle);
 
-    /* 第一行：新增按钮方块 + 图标样式 + 图标位置下拉 */
     var head = '<div class="btnrow">' +
-      '<button type="button" class="btnadd" data-act="toggle" data-bind="text.button.on" title="新增 / 移除按钮">' +
-        icon('plus') +
-      '</button>' +
-      '<button type="button" class="btnico" data-act="btn-icon" title="图标样式：' + BTN_ICON_LABEL[iconStyle] + '">' +
-        glyph +
-      '</button>' +
+      (withAddTile
+        ? '<button type="button" class="btnadd" data-act="toggle" data-bind="' + bind + '.on" title="新增 / 移除按钮">' +
+            icon('plus') + '</button>'
+        : '') +
+      '<button type="button" class="btnico" data-act="btn-icon" data-bind="' + bind + '.iconStyle"' +
+        ' title="图标样式：' + BTN_ICON_LABEL[iconStyle] + '">' + glyph + '</button>' +
       '<div class="fselect-field btnrow__sel">' +
-        '<select class="fselect-input" data-bind="text.button.icon">' +
+        '<select class="fselect-input" data-bind="' + bind + '.icon">' +
           [['left', '图标居左'], ['none', '无图标'], ['right', '图标居右']].map(function (o) {
             return '<option value="' + o[0] + '"' + (b.icon === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
           }).join('') +
@@ -199,21 +197,18 @@
       '</div>' +
     '</div>';
 
-    /* 第二行：按钮文字 + 魔法棒（智能推荐文案） */
     var textRow = '<div class="btnrow btnrow--text">' +
-      '<input class="finput btnrow__input" data-bind="text.button.text" value="' + esc(b.text) + '" placeholder="按钮文字">' +
-      '<button type="button" class="btnico" data-act="btn-suggest" title="智能推荐文案">' +
-        icon('wand') +
-      '</button>' +
+      '<input class="finput btnrow__input" data-bind="' + bind + '.text" value="' + esc(b.text) + '" placeholder="按钮文字">' +
+      '<button type="button" class="btnico" data-act="btn-suggest" data-bind="' + bind + '.text"' +
+        ' title="智能推荐文案">' + icon('wand') + '</button>' +
     '</div>';
 
-    /* 第三行：配色方案（色卡 + 下拉） */
     var schemeRow = '<div class="btnrow btnrow--scheme">' +
       '<div class="fselect-field btnrow__scheme">' +
         '<span class="btnsw" style="--c1:' + scheme.c1 + ';--c2:' + scheme.c2 + '">' +
           '<b>Aa</b><i></i><i></i>' +
         '</span>' +
-        '<select class="fselect-input btnrow__scheme-sel" data-bind="text.button.scheme">' +
+        '<select class="fselect-input btnrow__scheme-sel" data-bind="' + bind + '.scheme">' +
           BTN_SCHEMES.map(function (o) {
             return '<option value="' + o.v + '"' + (b.scheme === o.v ? ' selected' : '') + '>' + o.l + '</option>';
           }).join('') +
@@ -222,14 +217,28 @@
       '</div>' +
     '</div>';
 
-    /* 第四行：按钮类型 */
     var typeRow = '<div class="btnrow btnrow--type">' +
-      select('text.button.type', b.type, BTN_TYPES) +
+      select(bind + '.type', b.type, BTN_TYPES) +
     '</div>';
 
     return head + textRow + schemeRow + typeRow;
   }
 
+  function buttonSection() {
+    var state = ED.state;
+    var b = state.text.button || {};
+    var b2 = state.text.button2 || {};
+
+    var primary = buttonBlock('text.button', b, true);
+    var sep = '<div class="btnsep"></div>';
+    var subHead = '<div class="btnrow btnrow--sub">' +
+      '<span class="flabel">次按钮</span>' +
+      sw('text.button2.on', !!b2.on) +
+    '</div>';
+    var subRows = b2.on ? buttonBlock('text.button2', b2, false) : '';
+
+    return primary + sep + subHead + subRows;
+  }
 
   function linkSection() {
     var state = ED.state;

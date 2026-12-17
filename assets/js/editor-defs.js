@@ -71,7 +71,9 @@
         title: 'Successful Cases',
         subtitle: '',
         intro: 'We have cooperated with 200 companies from various industries.',
-        button: { on: true, text: 'Read More', icon: 'none', iconStyle: 'arrow', theme: 'ghost', scheme: 'red-white', type: 'primary', link: '' }
+        button: { on: true, text: 'Read More', icon: 'none', iconStyle: 'arrow', theme: 'ghost', scheme: 'red-white', type: 'primary', link: '' },
+        /* 次按钮：手动开启，默认不展示；默认描边样式 */
+        button2: { on: false, text: 'Contact us', icon: 'none', iconStyle: 'arrow', theme: 'ghost', scheme: 'red-white', type: 'secondary', link: '' }
       },
       show: { title: true, subtitle: false, intro: true, list: true, button: true },
       showTablet: { title: true, subtitle: true, intro: true, list: true, button: true },

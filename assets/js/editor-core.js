@@ -1515,17 +1515,19 @@
       /* 按钮设置：切换图标样式（箭头/折角/星标/对勾/无） */
       if (act === 'btn-icon') {
         var ICONS = ['arrow', 'chevron', 'sparkle', 'check', 'none'];
-        var curIcon = state.text.button.iconStyle || 'arrow';
+        var iconBind = el.dataset.bind || 'text.button.iconStyle';
+        var curIcon = getPath(iconBind) || 'arrow';
         var nextIcon = ICONS[(ICONS.indexOf(curIcon) + 1) % ICONS.length];
-        setPath('text.button.iconStyle', nextIcon);
+        setPath(iconBind, nextIcon);
         renderAll();
         return;
       }
       /* 按钮设置：魔法棒一键推荐文案 */
       if (act === 'btn-suggest') {
         var SUG = ['Read more', 'Learn more', 'Buy now', 'Shop the collection', 'Get started', 'Contact us'];
-        var curText = state.text.button.text || '';
-        setPath('text.button.text', SUG[(SUG.indexOf(curText) + 1) % SUG.length]);
+        var textBind = el.dataset.bind || 'text.button.text';
+        var curText = getPath(textBind) || '';
+        setPath(textBind, SUG[(SUG.indexOf(curText) + 1) % SUG.length]);
         renderAll();
         return;
       }

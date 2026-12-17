@@ -189,16 +189,14 @@
     blue:        { bg: '#1e6fff', fg: '#ffffff', border: '0', accent: '#1e6fff' }
   };
 
-  function btnHTML(s, extra, opts) {
-    var b = s.text.button;
-    if (!s.show.button || !b.on) return '';
-    opts = opts || {};
+  /* 单个按钮：主按钮=实心，次按钮=描边 */
+  function oneBtn(s, b, opts, isSub) {
     var key = b.scheme || 'red-white';
     var pal = BTN_PAL[key] || BTN_PAL['red-white'];
     var lightBg = !isDark(s.container.bgOn ? s.container.bg : '#ffffff');
     /* 浅色容器上的白字描边按钮会看不见，自动换成深色（浮在图片上时跳过） */
     if (!opts.onImage && lightBg && key === 'ghost') { key = 'dark'; pal = BTN_PAL.dark; }
-    var type = b.type || 'primary';
+    var type = b.type || (isSub ? 'secondary' : 'primary');
     var st;
     if (type === 'text') {
       st = 'background:transparent;border:0;color:' + pal.accent + ';padding:4px 2px;';
@@ -212,8 +210,24 @@
     var glyph = (b.icon !== 'none' && iconName !== 'none') ? icon(iconName) : '';
     var icL = b.icon === 'left' ? glyph : '';
     var icR = b.icon === 'right' ? glyph : '';
-    return '<a class="ed-btn ed-btn--' + type + (extra ? ' ' + extra : '') + '" style="' + st + '" href="' + esc(b.link || '#') + '">' +
+    return '<a class="ed-btn ed-btn--' + type + '" style="' + st + '" href="' + esc(b.link || '#') + '">' +
       icL + '<span>' + esc(b.text) + '</span>' + icR + '</a>';
+  }
+
+  function btnHTML(s, extra, opts) {
+    var b = s.text.button;
+    if (!s.show.button || !b.on) return '';
+    opts = opts || {};
+    var b2 = s.text.button2 || {};
+    var html1 = oneBtn(s, b, opts, false);
+    /* 次按钮：手动开启才展示 */
+    if (!b2.on) {
+      return extra
+        ? html1.replace('class="ed-btn', 'class="ed-btn ' + extra)
+        : html1;
+    }
+    return '<span class="ed-btns' + (extra ? ' ' + extra : '') + '">' +
+      html1 + oneBtn(s, b2, opts, true) + '</span>';
   }
 
   function textBlock(s, opts) {

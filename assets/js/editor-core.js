@@ -759,6 +759,10 @@
                 marginTop: 0, hasCorner: true, hasPad: true, hasShadow: true,
                 cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
               }) +
+              fpropBgStrokeSection('主菜单背景', 'header.nav.menuStyle', {
+                marginTop: 16, hasCorner: true, hasPad: true, hasShadow: true,
+                cornerLabel: '圆角', padLabel: '内边距', maxRadius: 64, maxPad: 200
+              }) +
             '</div>'
           : '') +
       '</div>';

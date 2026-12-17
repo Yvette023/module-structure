@@ -219,6 +219,8 @@
         containerAlignV: 'start',
         nav: {
           style: { bgOn: false, bg: '#ffffff', borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1, radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0, pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0, shadow: { on: false, x: 0, y: 0, blur: 0, spread: 0 } },
+          /* 主菜单背景（logo 到右侧图标区域） */
+          menuStyle: { bgOn: false, bg: '#ffffff', borderOn: false, border: '#d0d5dd', borderStyle: 'solid', borderWidth: 1, radius: 0, radiusMode: 'uni', radiusTl: 0, radiusTr: 0, radiusBr: 0, radiusBl: 0, pad: 0, padMode: 'uni', padT: 0, padR: 0, padB: 0, padL: 0, shadow: { on: false, x: 0, y: 0, blur: 0, spread: 0 } },
           /* 动画：页面滚动时导航行为 */
           scrollAnim: { home: 'follow', inner: 'follow', homeFloat: false, innerFloat: false },
           logoText: 'AURELIA',

@@ -987,7 +987,8 @@
 
     /* 图层隐藏 / 删除「主菜单」时，导航链接不渲染 */
     var menuHidden = isHidden('nav-menu') || isDeleted('nav-menu');
-    var navInner = '<div class="m6-nav' + logoColorCls + '">' +
+    var navMenuStyle = cellStyleCss(nav.menuStyle);
+    var navInner = '<div class="m6-nav' + logoColorCls + '"' + (navMenuStyle ? ' style="' + navMenuStyle + '"' : '') + '>' +
       '<div class="m6-nav__brand">' + logoHTML + '</div>' +
       (menuHidden ? '' :
       '<nav class="m6-nav__links"' + linksStyle + '>' +

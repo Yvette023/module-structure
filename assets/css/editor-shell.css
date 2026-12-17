@@ -3987,3 +3987,96 @@ select::-ms-expand {
 .ed-layer__row.is-hidden .ed-layer__summary,
 .ed-layer__row.is-hidden .ed-layer__ic { opacity: .45; }
 .ed-layer__row.is-hidden .ed-layer__label { text-decoration: line-through; }
+
+/* ---- 头部导航 · 配色方案二级页面 ---- */
+.hdr-iback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  color: var(--ui-text-2);
+  transition: background .16s, color .16s;
+}
+.hdr-iback:hover { background: var(--ui-line-2); color: var(--ui-text); }
+.hdr-iback .ic { width: 15px; height: 15px; }
+.hdr-flip { transform: rotate(180deg); }
+.hdr-scheme-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.hdr-scheme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid #e7ebf0;
+  border-radius: 9px;
+  background: #fff;
+  text-align: left;
+  transition: border-color .16s, box-shadow .16s;
+}
+.hdr-scheme-card:hover { border-color: #b9d3ff; }
+.hdr-scheme-card.is-on { border-color: var(--ui-blue); box-shadow: 0 0 0 2px rgba(22, 119, 255, .15); }
+.hdr-scheme-card__sw { display: flex; gap: 5px; margin-bottom: 2px; }
+.hdr-scheme-card__sw i { width: 22px; height: 14px; border-radius: 4px; background: var(--c1, #fff); border: 1px solid rgba(0,0,0,.08); }
+.hdr-scheme-card__sw i + i { background: var(--c2, #2b2f36); border-color: transparent; }
+.hdr-scheme-card__name { font-size: 12.5px; font-weight: 600; color: var(--ui-text); }
+.hdr-scheme-card__desc { font-size: 11px; color: var(--ui-text-3); }
+
+/* ---- 顶部导航 · 动画 Tab（页面滚动时导航行为） ---- */
+.navanim__sec { padding: 4px 0 14px; border-bottom: 1px solid var(--ui-line-2); }
+.navanim__sec:last-child { border-bottom: 0; }
+.navanim__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 32px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #101828;
+  text-align: left;
+}
+.navanim__chev { width: 14px; height: 14px; color: var(--ui-text-3); transition: transform .18s ease; }
+.navanim__chev.is-open { transform: rotate(180deg); }
+.navanim__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.navanim__card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; background: none; }
+.navanim__pv {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 74px;
+  border-radius: 8px;
+  background: #f2f6fc;
+  border: 1.5px solid #e3e9f2;
+  overflow: hidden;
+  transition: border-color .16s, box-shadow .16s;
+}
+.navanim__card:hover .navanim__pv { border-color: #b9d3ff; }
+.navanim__card.is-on .navanim__pv { border-color: var(--ui-blue); box-shadow: 0 0 0 2px rgba(22, 119, 255, .15); }
+.navanim__pv-bar { display: block; height: 10px; background: #dfe8f5; }
+.navanim__pv-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; padding: 6px 10px; }
+.navanim__pv-pic { display: block; width: 22px; height: 16px; border-radius: 3px; background: #d3e1f5; }
+.navanim__pv-row { display: flex; gap: 4px; }
+.navanim__pv-row i { display: block; width: 16px; height: 12px; border-radius: 3px; background: #d3e1f5; }
+.navanim__label { font-size: 12px; color: var(--ui-text-2); line-height: 1.3; }
+.navanim__card.is-on .navanim__label { color: var(--ui-blue); font-weight: 600; }
+.navanim__check {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ui-blue);
+  color: #fff;
+  opacity: 0;
+  transform: scale(.7);
+  transition: opacity .16s, transform .16s;
+}
+.navanim__card.is-on .navanim__check { opacity: 1; transform: none; }
+.navanim__check .ic { width: 10px; height: 10px; stroke-width: 2.2; }
+.navanim__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.navanim__rowlabel { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ui-text-2); }

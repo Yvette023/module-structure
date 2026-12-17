@@ -203,7 +203,11 @@
     var subMode = isCompMod() && !!ui.hdrSub && ui.tab === 'design';
     setPanelTitle();
     var body;
-    if (ui.tab === 'motion') body = '<div class="ed-pane">' + motionPanel() + '</div>';
+    if (ui.tab === 'motion') {
+      var isNavAnim = (state.structure === 'm6' || state.structure === 'm7') &&
+        state.header && state.header.active === 'nav';
+      body = '<div class="ed-pane">' + (isNavAnim ? navAnimPanel() : motionPanel()) + '</div>';
+    }
     else if (ui.tab === 'preset') body = '<div class="ed-pane">' + presetPanel() + '</div>';
     else {
       if (state.structure === 'm1') {
@@ -372,7 +376,10 @@
       { v: 'brand', l: '品牌色 · 主色强调' }
     ];
     var schemeHtml =
-      '<div class="hdr-sec__title">配色方案</div>' +
+      '<div class="hdr-sec__head">' +
+        '<span class="hdr-sec__title" style="margin:0">配色方案</span>' +
+        '<button type="button" class="hdr-icobtn" data-act="hdr-scheme" title="配色方案设置">' + icon('palette') + '</button>' +
+      '</div>' +
       '<div class="hdr-scheme">' +
         '<select class="hdr-scheme__sel" data-bind="header.scheme">' +
           schemeOpts.map(function (o) {
@@ -416,10 +423,88 @@
     return '<div class="hdr-sec">' + schemeHtml + '</div>' + bgHtml;
   }
 
+  /* 头部导航 · 配色方案二级页面（调色板图标进入） */
+  var HDR_SCHEME_CARDS = [
+    { v: 'light', l: '浅色', desc: '白底深字', c1: '#ffffff', c2: '#2b2f36' },
+    { v: 'cream', l: '米色', desc: '暖调', c1: '#faf7f2', c2: '#3a352e' },
+    { v: 'dark', l: '深色', desc: '黑底白字', c1: '#121417', c2: '#f2f3f5' },
+    { v: 'brand', l: '品牌色', desc: '主色强调', c1: '#f4f8ff', c2: '#123a7a' }
+  ];
+  function hdrSchemePanel() {
+    var h = state.header || {};
+    var cur = h.scheme || '';
+    var cards = HDR_SCHEME_CARDS.map(function (c) {
+      return '<button type="button" class="hdr-scheme-card' + (cur === c.v ? ' is-on' : '') +
+        '" data-act="hdr-scheme-pick" data-v="' + c.v + '" style="--c1:' + c.c1 + ';--c2:' + c.c2 + '">' +
+        '<span class="hdr-scheme-card__sw"><i></i><i></i></span>' +
+        '<span class="hdr-scheme-card__name">' + c.l + '</span>' +
+        '<span class="hdr-scheme-card__desc">' + c.desc + '</span>' +
+      '</button>';
+    }).join('');
+    return '<div class="hdr-sec">' +
+      '<div class="hdr-sec__head">' +
+        '<button type="button" class="hdr-iback" data-act="hdr-scheme-back" title="返回">' + icon('arrow', 'hdr-flip') + '</button>' +
+        '<span class="hdr-sec__title" style="margin:0">配色方案</span>' +
+      '</div>' +
+      '<div class="hdr-scheme-grid">' + cards + '</div>' +
+    '</div>';
+  }
+
+  /* 顶部导航 · 动画 Tab：页面滚动时导航行为（按设计稿） */
+  var NAV_SCROLL_MODES = [
+    { v: 'follow', l: '跟随滚动' },
+    { v: 'fixed', l: '顶部固定' },
+    { v: 'float', l: '上滑悬浮' }
+  ];
+  function navAnimPreview() {
+    return '<span class="navanim__pv">' +
+      '<span class="navanim__pv-bar"></span>' +
+      '<span class="navanim__pv-body">' +
+        '<i class="navanim__pv-pic"></i>' +
+        '<span class="navanim__pv-row"><i></i><i></i><i></i></span>' +
+      '</span>' +
+    '</span>';
+  }
+  function navAnimSection(group, title, swLabel) {
+    var nav = (state.header && state.header.nav) || {};
+    var sa = nav.scrollAnim || { home: 'follow', inner: 'follow', homeFloat: false, innerFloat: false };
+    var cur = sa[group] || 'follow';
+    var foldKey = group + 'Fold';
+    var fold = !(ui.navAnimFold && ui.navAnimFold[foldKey]);
+    var cards = NAV_SCROLL_MODES.map(function (m) {
+      return '<button type="button" class="navanim__card' + (cur === m.v ? ' is-on' : '') +
+        '" data-act="navanim-mode" data-group="' + group + '" data-v="' + m.v + '">' +
+        '<span class="navanim__check">' + icon('check') + '</span>' +
+        navAnimPreview() +
+        '<span class="navanim__label">' + m.l + '</span>' +
+      '</button>';
+    }).join('');
+    return '<div class="navanim__sec">' +
+      '<button type="button" class="navanim__head" data-act="navanim-fold" data-key="' + foldKey + '">' +
+        '<span>' + title + '</span>' +
+        icon('chevronDown', 'navanim__chev' + (fold ? ' is-open' : '')) +
+      '</button>' +
+      (fold
+        ? '<div class="navanim__cards">' + cards + '</div>' +
+          '<div class="navanim__row">' +
+            '<span class="navanim__rowlabel">' + swLabel +
+              '<span class="fprop-info-badge" data-tip="首屏显示时导航是否悬浮在内容之上">' + icon('info') + '</span>' +
+            '</span>' +
+            sw('header.nav.scrollAnim.' + group + 'Float', !!sa[group + 'Float']) +
+          '</div>'
+        : '') +
+    '</div>';
+  }
+  function navAnimPanel() {
+    return navAnimSection('home', '首页-页面滚动时', '首屏悬浮') +
+           navAnimSection('inner', '内页-页面滚动时', '内页首屏悬浮');
+  }
+
   /* ============ 头部导航 · 组件设置面板 ============ */
   function hdrPanel() {
     var h = state.header || {};
     var active = h.active || 'module';
+    if (active === 'module' && ui.hdrSchemeOpen) return hdrSchemePanel();
     if (state.structure === 'm7') {
       if (active === 'module') return ftModulePanel();
       if (active === 'copyright') return ftCopyrightTextPanel();
@@ -613,16 +698,6 @@
         select('header.nav.logo.widthMode', logo.widthMode || 'contain', [
           { v: 'contain', l: '版心宽度' },
           { v: 'full', l: '全屏宽度' }
-        ]) +
-        '<div class="frow">' +
-          '<span class="flabel">配色</span>' +
-          '<button type="button" class="hdr-icobtn" data-act="hdr-noop">' + icon('sliders') + '</button>' +
-        '</div>' +
-        select('header.nav.logo.color', logo.color || 'creamWhite', [
-          { v: 'creamWhite', l: '米白衣韵-白底黑字' },
-          { v: 'light', l: '浅色-白底黑字' },
-          { v: 'dark', l: '深色-黑底白字' },
-          { v: 'brand', l: '品牌色-主色强调' }
         ]) +
         '<div class="frow"><span class="flabel">Logo位置<span class="hdr-label-ic">' + icon('monitor') + '</span></span></div>' +
         select('header.nav.logo.position', logo.position || 'midLeft', [
@@ -1210,6 +1285,34 @@
         ui.hdrSub = null;
         pendingScrollReset = true;
         renderPanel();
+        return;
+      }
+      if (act === 'navanim-mode') {
+        var g = el.dataset.group;
+        setPath('header.nav.scrollAnim', state.header.nav.scrollAnim || { home: 'follow', inner: 'follow', homeFloat: false, innerFloat: false });
+        setPath('header.nav.scrollAnim.' + g, el.dataset.v);
+        renderAll();
+        return;
+      }
+      if (act === 'navanim-fold') {
+        ui.navAnimFold = ui.navAnimFold || {};
+        ui.navAnimFold[el.dataset.key] = !ui.navAnimFold[el.dataset.key];
+        renderPanel();
+        return;
+      }
+      if (act === 'hdr-scheme') {
+        ui.hdrSchemeOpen = true;
+        renderPanel();
+        return;
+      }
+      if (act === 'hdr-scheme-back') {
+        ui.hdrSchemeOpen = false;
+        renderPanel();
+        return;
+      }
+      if (act === 'hdr-scheme-pick') {
+        setPath('header.scheme', el.dataset.v);
+        renderAll();
         return;
       }
       if (act === 'hdr-fold') {

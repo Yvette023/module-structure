@@ -301,10 +301,10 @@
     if (cfg.letterSpacing != null && Number(cfg.letterSpacing) !== 0) st += 'letter-spacing:' + Number(cfg.letterSpacing) + 'em;';
     if (cfg.lineHeight) st += 'line-height:' + Number(cfg.lineHeight) + ';';
     if (cfg.color) st += 'color:' + cfg.color + ';';
-    /* 背景/描边开启时铺满整个文本宽度 */
+    /* 背景/描边开启时铺满整个文本宽度；开启「背景宽度自适应」则只按文案字符宽度 */
     if (cfg.bgOn) {
       st += 'background:' + cfg.bg + ';';
-      st += 'max-width:none;width:100%;';
+      st += cfg.bgFit ? 'max-width:100%;width:fit-content;' : 'max-width:none;width:100%;';
     }
     if (cfg.clamp && Number(cfg.clamp) > 0) {
       st += 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + Number(cfg.clamp) + ';overflow:hidden;';

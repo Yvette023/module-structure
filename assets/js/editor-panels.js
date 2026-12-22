@@ -340,20 +340,23 @@
     '</span>';
   }
 
-  function btnStyleBody(bind, suffix) {
+  function btnStyleBody(bind, suffix, opts) {
+    opts = opts || {};
     var p = bind + (suffix === false ? '' : (suffix || '.btnCfg'));
     var cfg = ED.getPath(p) || {};
     var body = '';
 
-    /* 按钮对齐 */
-    body += row(label('按钮对齐')) + seg(p + '.align', cfg.align || 'left', [
-      { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
-    ], 'fseg--wide');
+    if (!opts.noBox) {
+      /* 按钮对齐 */
+      body += row(label('按钮对齐')) + seg(p + '.align', cfg.align || 'left', [
+        { v: 'left', icon: 'alignLeft' }, { v: 'center', icon: 'alignCenter' }, { v: 'right', icon: 'alignRight' }
+      ], 'fseg--wide');
 
-    /* 内边距（统一 / 独立） */
-    body += '<div class="btnpop__sec">' +
-      dimCtl({ label: '内边距', field: p + '.pad', modeBind: p + '.padMode', type: 'box', min: 0, max: 48 }) +
-    '</div>';
+      /* 内边距（统一 / 独立） */
+      body += '<div class="btnpop__sec">' +
+        dimCtl({ label: '内边距', field: p + '.pad', modeBind: p + '.padMode', type: 'box', min: 0, max: 48 }) +
+      '</div>';
+    }
 
     /* 文本（按设计稿：标题预设 → 工具条 → 字体 → 字号·字重 → 字间距·行高 → 颜色） */
     body += '<div class="btnpop__sec">' +
@@ -413,6 +416,10 @@
       fpropBgStrokeSection('', p, {
         marginTop: 0, hasCorner: false, hasPad: false, hasShadow: false
       }) +
+      (opts.bgFit
+        ? '<div class="bp-colorrow"><span class="bp-lb">背景宽度自适应</span>' +
+            sw(p + '.bgFit', !!cfg.bgFit) + '</div>'
+        : '') +
     '</div>';
 
     /* 圆角（独立大标题 + 分割线） */
@@ -448,7 +455,8 @@
     var kind = ui.btnPop.kind || 'icon';
     var title = kind === 'icon' ? '图标风格' : (kind === 'text' ? ((ui.btnPop.title || '文案') + '风格') : '按钮风格');
     var body = kind === 'icon' ? iconStyleBody(bind)
-      : btnStyleBody(bind, kind === 'text' ? false : '.btnCfg');
+      : btnStyleBody(bind, kind === 'text' ? false : '.btnCfg',
+          kind === 'text' ? { noBox: true, bgFit: true } : {});
 
     return '<div class="btnpop">' +
       '<div class="btnpop__head">' +

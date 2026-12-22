@@ -4194,8 +4194,8 @@ select::-ms-expand {
 .btnpop {
   position: fixed;
   top: 64px;
-  right: 328px;
-  width: 272px;
+  right: 336px;
+  width: 300px;
   max-height: calc(100vh - 90px);
   overflow-y: auto;
   background: #fff;

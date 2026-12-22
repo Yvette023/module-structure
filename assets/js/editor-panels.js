@@ -406,11 +406,6 @@
         '<span class="bp-lb">颜色</span>' +
         color(p + '.color', cfg.color || '#ffffff') +
       '</div>' +
-      bpField('文本截取', select(p + '.clamp', Number(cfg.clamp) || 0, [
-        { v: 0, l: '不限制' }
-      ].concat([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function (n) {
-        return { v: n, l: n + ' 行' };
-      })))) +
     '</div>';
 
     /* 背景 / 描边 / 圆角 */
@@ -427,6 +422,15 @@
       '<div class="btnpop__sec-t">投影' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
       shadowRow('文本投影', p + '.textShadow') +
       shadowRow('背景投影', p + '.shadow') +
+    '</div>';
+
+    /* 文本截取（投影下方） */
+    body += '<div class="btnpop__sec">' +
+      bpField('文本截取', select(p + '.clamp', Number(cfg.clamp) || 0, [
+        { v: 0, l: '不限制' }
+      ].concat([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function (n) {
+        return { v: n, l: n + ' 行' };
+      })))) +
     '</div>';
     return body;
   }

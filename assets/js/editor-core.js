@@ -1524,7 +1524,7 @@
         var pb = el.dataset.bind || 'text.button';
         var pk = el.dataset.kind || 'icon';
         if (ui.btnPop && ui.btnPop.bind === pb && ui.btnPop.kind === pk) ui.btnPop = null;
-        else ui.btnPop = { bind: pb, kind: pk };
+        else ui.btnPop = { bind: pb, kind: pk, title: el.dataset.title || '' };
         renderPanel();
         return;
       }

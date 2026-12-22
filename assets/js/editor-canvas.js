@@ -281,6 +281,42 @@
       html1 + oneBtn(s, b2, opts, true) + '</span>';
   }
 
+  /* 文案风格（标题/副标题/简介）：把配置转成内联样式 */
+  function textCfgStyle(cfg) {
+    if (!cfg) return '';
+    var st = '';
+    if (cfg.fontSize) st += 'font-size:' + Number(cfg.fontSize) + 'px;';
+    if (cfg.fontFamily) st += 'font-family:' + cfg.fontFamily + ';';
+    var fwMap = { regular: 400, medium: 500, bold: 700 };
+    var fw = Number(cfg.fontWeight);
+    if (isNaN(fw)) fw = fwMap[cfg.fontWeight] || 400;
+    if (cfg.bold) fw = 700;
+    if (cfg.fontWeight != null) st += 'font-weight:' + fw + ';';
+    if (cfg.italic) st += 'font-style:italic;';
+    if (cfg.underline) st += 'text-decoration:underline;';
+    if (cfg.textCase === 'uppercase') st += 'text-transform:uppercase;';
+    else if (cfg.textCase === 'capitalize') st += 'text-transform:capitalize;';
+    if (cfg.textAlign === 'center') st += 'text-align:center;';
+    else if (cfg.textAlign === 'right') st += 'text-align:right;';
+    if (cfg.letterSpacing != null && Number(cfg.letterSpacing) !== 0) st += 'letter-spacing:' + Number(cfg.letterSpacing) + 'em;';
+    if (cfg.lineHeight) st += 'line-height:' + Number(cfg.lineHeight) + ';';
+    if (cfg.color) st += 'color:' + cfg.color + ';';
+    if (cfg.bgOn) st += 'background:' + cfg.bg + ';';
+    if (cfg.borderOn) st += 'border:' + (cfg.borderWidth || 1) + 'px ' + (cfg.borderStyle || 'solid') + ' ' + (cfg.border || '#14161a') + ';';
+    if (cfg.radius) st += 'border-radius:' + Number(cfg.radius) + 'px;';
+    if ((cfg.padMode || 'uni') === 'ind') {
+      st += 'padding:' + [cfg.padT, cfg.padR, cfg.padB, cfg.padL].map(function (v) { return Number(v || 0) + 'px'; }).join(' ') + ';';
+    } else if (cfg.pad) {
+      st += 'padding:' + Number(cfg.pad) + 'px;';
+    }
+    if (cfg.shadow && cfg.shadow.on) st += 'box-shadow:' + shadowCss(cfg.shadow) + ';';
+    if (cfg.textShadow && cfg.textShadow.on) {
+      st += 'text-shadow:' + (Number(cfg.textShadow.x) || 0) + 'px ' + (Number(cfg.textShadow.y) || 0) + 'px ' +
+        (Number(cfg.textShadow.blur) || 0) + 'px rgba(0,0,0,' + (Number(cfg.textShadow.spread) ? 1 : .32) + ');';
+    }
+    return st;
+  }
+
   function textBlock(s, opts) {
     var t = s.text;
     var align = s.layout.textAlign || 'left';
@@ -302,9 +338,12 @@
     }
     var out = '<div class="ed-card__text is-' + align + '">' +
       '<div class="ed-card__text-box"' + (boxStyle ? ' style="' + boxStyle + '"' : '') + '>';
-    if (s.show.title && t.title) out += '<h3>' + esc(t.title) + '</h3>';
-    if (s.show.subtitle && t.subtitle) out += '<p class="ed-sub">' + esc(t.subtitle) + '</p>';
-    if (s.show.intro && t.intro) out += '<p class="ed-p">' + esc(t.intro) + '</p>';
+    var csTitle = textCfgStyle(t.titleCfg);
+    var csSub = textCfgStyle(t.subtitleCfg);
+    var csIntro = textCfgStyle(t.introCfg);
+    if (s.show.title && t.title) out += '<h3' + (csTitle ? ' style="' + csTitle + '"' : '') + '>' + esc(t.title) + '</h3>';
+    if (s.show.subtitle && t.subtitle) out += '<p class="ed-sub"' + (csSub ? ' style="' + csSub + '"' : '') + '>' + esc(t.subtitle) + '</p>';
+    if (s.show.intro && t.intro) out += '<p class="ed-p"' + (csIntro ? ' style="' + csIntro + '"' : '') + '>' + esc(t.intro) + '</p>';
     out += btnHTML(s);
     out += '</div></div>';
     return out;

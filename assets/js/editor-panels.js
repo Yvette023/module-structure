@@ -108,6 +108,12 @@
   }
 
 
+  /* 文案「风格」入口（标题/副标题/简介右侧） */
+  function textStyleBtn(name, bind) {
+    return '<button type="button" class="hdr-icobtn bp-textstyle" data-act="btn-pop" data-kind="text"' +
+      ' data-bind="' + bind + '" data-title="' + name + '" title="' + name + '风格">' + icon('sliders') + '</button>';
+  }
+
   function textSection() {
     var state = ED.state, ui = ED.ui;
     var s = state;
@@ -125,9 +131,9 @@
       }
       /* 轮播列表 tab：编辑选中轮播页的文案 */
       body += '<div class="frow"><span class="flabel" style="color:#1e6fff">轮播 ' + (ui.sel + 1) + ' 的文案</span></div>' +
-        row(label('标题')) + inp('items.' + ui.sel + '.title', sl.title, '轮播页标题') +
-        row(label('副标题')) + inp('items.' + ui.sel + '.subtitle', sl.subtitle, '副标题（眉题）') +
-        row(label('简介')) + area('items.' + ui.sel + '.intro', sl.intro, '轮播页简介');
+        row(label('标题') + textStyleBtn('标题', 'text.titleCfg')) + inp('items.' + ui.sel + '.title', sl.title, '轮播页标题') +
+        row(label('副标题') + textStyleBtn('副标题', 'text.subtitleCfg')) + inp('items.' + ui.sel + '.subtitle', sl.subtitle, '副标题（眉题）') +
+        row(label('简介') + textStyleBtn('简介', 'text.introCfg')) + area('items.' + ui.sel + '.intro', sl.intro, '轮播页简介');
       return body;
     }
     var isMainTab = (s.structure === 'm1' && (ui.m1tab === 'hero' || !ui.m1tab)) ||
@@ -141,11 +147,11 @@
         '<div style="height:8px"></div>' +
         inp('items.' + ui.sel + '.desc', it2.desc, '列表项描述');
     }
-    body += row(label('标题', { eye: 'show.title' })) +
+    body += row(label('标题', { eye: 'show.title' }) + textStyleBtn('标题', 'text.titleCfg')) +
       inp('text.title', s.text.title, '请输入标题') +
-      row(label('副标题', { eye: 'show.subtitle' })) +
+      row(label('副标题', { eye: 'show.subtitle' }) + textStyleBtn('副标题', 'text.subtitleCfg')) +
       inp('text.subtitle', s.text.subtitle, '请输入') +
-      row(label('简介', { eye: 'show.intro' })) +
+      row(label('简介', { eye: 'show.intro' }) + textStyleBtn('简介', 'text.introCfg')) +
       area('text.intro', s.text.intro, '请输入简介');
     return body;
   }
@@ -335,8 +341,8 @@
     '</span>';
   }
 
-  function btnStyleBody(bind) {
-    var p = bind + '.btnCfg';
+  function btnStyleBody(bind, suffix) {
+    var p = bind + (suffix === false ? '' : (suffix || '.btnCfg'));
     var cfg = ED.getPath(p) || {};
     var body = '';
 
@@ -425,8 +431,9 @@
     if (!ui.btnPop) return '';
     var bind = ui.btnPop.bind || 'text.button';
     var kind = ui.btnPop.kind || 'icon';
-    var title = kind === 'icon' ? '图标风格' : '按钮风格';
-    var body = kind === 'icon' ? iconStyleBody(bind) : btnStyleBody(bind);
+    var title = kind === 'icon' ? '图标风格' : (kind === 'text' ? ((ui.btnPop.title || '文案') + '风格') : '按钮风格');
+    var body = kind === 'icon' ? iconStyleBody(bind)
+      : btnStyleBody(bind, kind === 'text' ? false : '.btnCfg');
 
     return '<div class="btnpop">' +
       '<div class="btnpop__head">' +

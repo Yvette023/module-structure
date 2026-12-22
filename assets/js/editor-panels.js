@@ -342,11 +342,15 @@
         { v: 'body', l: 'A₄ 正文' }
       ]) +
       '<div class="bp-toolbar">' +
-        '<span class="bp-tb">¶' + icon('chevronDown') + '</span>' +
-        '<span class="bp-tb"><b>B</b>' + icon('chevronDown') + '</span>' +
-        '<span class="bp-tb"><i>I</i></span>' +
-        '<span class="bp-tb"><u>U</u></span>' +
-        '<span class="bp-tb">Aa' + icon('chevronDown') + '</span>' +
+        '<span class="bp-tb bp-tb--align" title="文本内容对齐">' +
+          '<button type="button" class="bp-align' + (cfg.textAlign === 'left' || !cfg.textAlign ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="left" title="左对齐">' + icon('alignLeft') + '</button>' +
+          '<button type="button" class="bp-align' + (cfg.textAlign === 'center' ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="center" title="居中">' + icon('alignCenter') + '</button>' +
+          '<button type="button" class="bp-align' + (cfg.textAlign === 'right' ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="right" title="右对齐">' + icon('alignRight') + '</button>' +
+        '</span>' +
+        '<span class="bp-tb' + (cfg.bold ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.bold" title="字重（加粗）"><b>B</b></span>' +
+        '<span class="bp-tb' + (cfg.italic ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.italic" title="斜体"><i>I</i></span>' +
+        '<span class="bp-tb' + (cfg.underline ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.underline" title="下划线"><u>U</u></span>' +
+        '<span class="bp-tb' + (cfg.textCase && cfg.textCase !== 'none' ? ' is-on' : '') + '" data-act="btn-case" data-bind="' + p + '.textCase" title="字母大小写：Aa / AA / Aa 首字母大写">Aa</span>' +
       '</div>' +
       select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },

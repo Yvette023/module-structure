@@ -4312,3 +4312,11 @@ select::-ms-expand {
 .bp-colorrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .bp-colorrow .bp-lb { flex: 0 0 auto; }
 .bp-colorrow .fcolor { flex: 1 1 auto; }
+
+/* ---- 按钮风格弹窗：文本工具栏（对齐 / B / I / U / Aa） ---- */
+.bp-tb--align { display: inline-flex; gap: 1px; padding: 0 2px; }
+.bp-align { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; color: var(--ui-text-3); }
+.bp-align .ic { width: 14px; height: 14px; }
+.bp-align.is-on { background: var(--ui-blue-soft, #eaf1ff); color: var(--ui-blue); }
+.bp-tb.is-on { background: #eaf1ff; color: var(--ui-blue); }
+.bp-tb.is-on b, .bp-tb.is-on i, .bp-tb.is-on u { color: var(--ui-blue); }

@@ -1533,6 +1533,24 @@
         renderPanel();
         return;
       }
+      if (act === 'btn-txtalign') {
+        setPath(el.dataset.bind, el.dataset.v);
+        renderAll();
+        return;
+      }
+      if (act === 'btn-txtstyle') {
+        var tb = el.dataset.bind;
+        setPath(tb, !getPath(tb));
+        renderAll();
+        return;
+      }
+      if (act === 'btn-case') {
+        var cc = getPath(el.dataset.bind) || 'none';
+        var next = cc === 'none' ? 'upper' : (cc === 'upper' ? 'capitalize' : 'none');
+        setPath(el.dataset.bind, next);
+        renderAll();
+        return;
+      }
       if (act === 'btn-glyph') {
         setPath(el.dataset.bind, el.dataset.v);
         renderAll();

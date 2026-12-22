@@ -214,9 +214,15 @@
     if (bc.fontSize) st += 'font-size:' + Number(bc.fontSize) + 'px;';
     if (bc.color) st += 'color:' + bc.color + ';';
     if (bc.fontFamily) st += 'font-family:' + bc.fontFamily + ';';
-    if (bc.fontWeight) {
-      st += 'font-weight:' + ({ regular: 400, medium: 500, bold: 700 }[bc.fontWeight] || 400) + ';';
-    }
+    var fw = ({ regular: 400, medium: 500, bold: 700 }[bc.fontWeight] || 400);
+    if (bc.bold) fw = 700;
+    st += 'font-weight:' + fw + ';';
+    if (bc.italic) st += 'font-style:italic;';
+    if (bc.underline) st += 'text-decoration:underline;';
+    if (bc.textCase === 'upper') st += 'text-transform:uppercase;';
+    else if (bc.textCase === 'capitalize') st += 'text-transform:capitalize;';
+    if (bc.textAlign === 'center') st += 'text-align:center;';
+    else if (bc.textAlign === 'right') st += 'text-align:right;';
     if (bc.letterSpacing != null && Number(bc.letterSpacing) !== 0) st += 'letter-spacing:' + Number(bc.letterSpacing) + 'em;';
     if (bc.lineHeight != null) st += 'line-height:' + Number(bc.lineHeight) + ';';
     if (bc.bgOn) st += 'background:' + bc.bg + ';';

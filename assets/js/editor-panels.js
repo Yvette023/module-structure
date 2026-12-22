@@ -342,15 +342,25 @@
         { v: 'body', l: 'A₄ 正文' }
       ]) +
       '<div class="bp-toolbar">' +
-        '<span class="bp-tb bp-tb--align" title="文本内容对齐">' +
-          '<button type="button" class="bp-align' + (cfg.textAlign === 'left' || !cfg.textAlign ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="left" title="左对齐">' + icon('alignLeft') + '</button>' +
-          '<button type="button" class="bp-align' + (cfg.textAlign === 'center' ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="center" title="居中">' + icon('alignCenter') + '</button>' +
-          '<button type="button" class="bp-align' + (cfg.textAlign === 'right' ? ' is-on' : '') + '" data-act="btn-txtalign" data-bind="' + p + '.textAlign" data-v="right" title="右对齐">' + icon('alignRight') + '</button>' +
-        '</span>' +
-        '<span class="bp-tb' + (cfg.bold ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.bold" title="字重（加粗）"><b>B</b></span>' +
-        '<span class="bp-tb' + (cfg.italic ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.italic" title="斜体"><i>I</i></span>' +
-        '<span class="bp-tb' + (cfg.underline ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.underline" title="下划线"><u>U</u></span>' +
-        '<span class="bp-tb' + (cfg.textCase && cfg.textCase !== 'none' ? ' is-on' : '') + '" data-act="btn-case" data-bind="' + p + '.textCase" title="字母大小写：Aa / AA / Aa 首字母大写">Aa</span>' +
+        '<select class="bp-tbsel" data-bind="' + p + '.textAlign" title="文本内容对齐">' +
+          [['left', '左对齐'], ['center', '居中对齐'], ['right', '右对齐']].map(function (o) {
+            return '<option value="' + o[0] + '"' + ((cfg.textAlign || 'left') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('') +
+        '</select>' +
+        '<select class="bp-tbsel" data-bind="' + p + '.fontWeight" title="字重">' +
+          [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].map(function (w) {
+            return '<option value="' + w + '"' + (Number(cfg.fontWeight || 400) === w ? ' selected' : '') + '>' + w + '</option>';
+          }).join('') +
+        '</select>' +
+        '<button type="button" class="bp-tbbtn' + (cfg.italic ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.italic" title="斜体">' +
+          '<span class="bp-it">I</span></button>' +
+        '<button type="button" class="bp-tbbtn' + (cfg.underline ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.underline" title="下划线">' +
+          '<span class="bp-ul">U</span></button>' +
+        '<select class="bp-tbsel" data-bind="' + p + '.textCase" title="字母大小写">' +
+          [['none', '无'], ['capitalize', '首字母大写'], ['uppercase', '全部大写']].map(function (o) {
+            return '<option value="' + o[0] + '"' + ((cfg.textCase || 'none') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+          }).join('') +
+        '</select>' +
       '</div>' +
       select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },
@@ -358,17 +368,14 @@
       ]) +
       '<div class="bp-dual">' +
         bpNum(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 20, 'px', 8, 96, 1, true) +
-        select(p + '.fontWeight', cfg.fontWeight || 'medium', [
-          { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
-        ]) +
-      '</div>' +
-      '<div class="bp-dual">' +
-        '<span class="bp-num bp-num--ico">' + icon('text') +
-          '<input type="number" data-bind="' + p + '.letterSpacing" step="0.1" min="0" max="4" value="' +
-            esc(cfg.letterSpacing != null ? cfg.letterSpacing : 0) + '"><em>em</em></span>' +
         '<span class="bp-num bp-num--ico">' + icon('list') +
           '<input type="number" data-bind="' + p + '.lineHeight" step="0.1" min="0.8" max="4" value="' +
             esc(cfg.lineHeight != null ? cfg.lineHeight : 1.3) + '"><em>em</em></span>' +
+      '</div>' +
+      '<div class="bp-dual bp-dual--single">' +
+        '<span class="bp-num bp-num--ico">' + icon('text') +
+          '<input type="number" data-bind="' + p + '.letterSpacing" step="0.1" min="0" max="4" value="' +
+            esc(cfg.letterSpacing != null ? cfg.letterSpacing : 0) + '"><em>em</em></span>' +
       '</div>' +
       '<div class="bp-colorrow">' +
         '<span class="bp-lb">颜色</span>' +

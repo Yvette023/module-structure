@@ -1879,10 +1879,10 @@
       /* 按钮风格：选择标题预设时同步字号与字重 */
       if (/\.btnCfg\.fontPreset$/.test(el.dataset.bind)) {
         var presetMap = {
-          h1: { fontSize: 32, fontWeight: 'bold' },
-          h2: { fontSize: 24, fontWeight: 'medium' },
-          h3: { fontSize: 20, fontWeight: 'medium' },
-          body: { fontSize: 14, fontWeight: 'regular' }
+          h1: { fontSize: 32, fontWeight: 700 },
+          h2: { fontSize: 24, fontWeight: 500 },
+          h3: { fontSize: 20, fontWeight: 500 },
+          body: { fontSize: 14, fontWeight: 400 }
         };
         var pm = presetMap[val];
         if (pm) {

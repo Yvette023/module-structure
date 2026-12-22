@@ -4302,7 +4302,36 @@ select::-ms-expand {
   cursor: pointer;
 }
 .bp-tb:hover { background: #f2f5f9; }
-.bp-tb b, .bp-tb i, .bp-tb u { font-weight: 600; font-style: normal; text-decoration: none; }
+.bp-tbsel {
+  flex: 0 1 auto;
+  min-width: 0;
+  width: 62px;
+  height: 26px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 5px;
+  background: #f2f5f9;
+  color: var(--ui-text-2);
+  font-size: 11.5px;
+  outline: none;
+  cursor: pointer;
+  text-align: center;
+}
+.bp-tbsel:hover { background: #e9eef6; }
+.bp-tbbtn {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  color: var(--ui-text-2);
+  background: transparent;
+}
+.bp-tbbtn:hover { background: #f2f5f9; }
+.bp-tbbtn.is-on { background: #eaf1ff; color: var(--ui-blue); }
+.bp-it { font-style: italic; font-weight: 600; font-size: 13px; line-height: 1; }
+.bp-ul { text-decoration: underline; font-weight: 600; font-size: 13px; line-height: 1; }
 .bp-tb .ic { width: 10px; height: 10px; color: var(--ui-text-3); }
 .bp-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .bp-dual .bp-num { width: 100%; }

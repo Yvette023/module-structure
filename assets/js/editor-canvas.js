@@ -214,12 +214,14 @@
     if (bc.fontSize) st += 'font-size:' + Number(bc.fontSize) + 'px;';
     if (bc.color) st += 'color:' + bc.color + ';';
     if (bc.fontFamily) st += 'font-family:' + bc.fontFamily + ';';
-    var fw = ({ regular: 400, medium: 500, bold: 700 }[bc.fontWeight] || 400);
+    var fwMap = { regular: 400, medium: 500, bold: 700 };
+    var fw = Number(bc.fontWeight);
+    if (isNaN(fw)) fw = fwMap[bc.fontWeight] || 400;
     if (bc.bold) fw = 700;
     st += 'font-weight:' + fw + ';';
     if (bc.italic) st += 'font-style:italic;';
     if (bc.underline) st += 'text-decoration:underline;';
-    if (bc.textCase === 'upper') st += 'text-transform:uppercase;';
+    if (bc.textCase === 'uppercase') st += 'text-transform:uppercase;';
     else if (bc.textCase === 'capitalize') st += 'text-transform:capitalize;';
     if (bc.textAlign === 'center') st += 'text-align:center;';
     else if (bc.textAlign === 'right') st += 'text-align:right;';

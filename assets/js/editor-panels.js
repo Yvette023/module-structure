@@ -332,20 +332,44 @@
       dimCtl({ label: '内边距', field: p + '.pad', modeBind: p + '.padMode', type: 'box', min: 0, max: 48 }) +
     '</div>';
 
-    /* 文本 */
+    /* 文本（按设计稿：标题预设 → 工具条 → 字体 → 字号·字重 → 字间距·行高 → 颜色） */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">文本' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
-      bpField('字体', select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
+      select(p + '.fontPreset', cfg.fontPreset || 'body', [
+        { v: 'h1', l: 'A₁ 大标题' },
+        { v: 'h2', l: 'A₂ 副标题' },
+        { v: 'h3', l: 'A₃ 小标题' },
+        { v: 'body', l: 'A₄ 正文' }
+      ]) +
+      '<div class="bp-toolbar">' +
+        '<span class="bp-tb">¶' + icon('chevronDown') + '</span>' +
+        '<span class="bp-tb"><b>B</b>' + icon('chevronDown') + '</span>' +
+        '<span class="bp-tb"><i>I</i></span>' +
+        '<span class="bp-tb"><u>U</u></span>' +
+        '<span class="bp-tb">Aa' + icon('chevronDown') + '</span>' +
+      '</div>' +
+      select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },
         { v: 'Georgia', l: 'Georgia' }, { v: 'Times', l: 'Times New Roman' }
-      ])) +
-      bpField('字号', bpNum(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 15, 'px', 8, 64, 1, true)) +
-      bpField('字重', seg(p + '.fontWeight', cfg.fontWeight || 'regular', [
-        { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
-      ], 'fseg--wide'), 'bp-field--seg') +
-      bpField('字间距', bpNum(p + '.letterSpacing', cfg.letterSpacing != null ? cfg.letterSpacing : 0, 'em', 0, 4, 0.1)) +
-      bpField('行高', bpNum(p + '.lineHeight', cfg.lineHeight != null ? cfg.lineHeight : 1.8, 'em', 0.8, 4, 0.1)) +
-      bpField('颜色', color(p + '.color', cfg.color || '#ffffff'), 'bp-field--color') +
+      ]) +
+      '<div class="bp-dual">' +
+        bpNum(p + '.fontSize', cfg.fontSize != null ? cfg.fontSize : 20, 'px', 8, 96, 1, true) +
+        select(p + '.fontWeight', cfg.fontWeight || 'medium', [
+          { v: 'regular', l: 'Regular' }, { v: 'medium', l: 'Medium' }, { v: 'bold', l: 'Bold' }
+        ]) +
+      '</div>' +
+      '<div class="bp-dual">' +
+        '<span class="bp-num bp-num--ico">' + icon('text') +
+          '<input type="number" data-bind="' + p + '.letterSpacing" step="0.1" min="0" max="4" value="' +
+            esc(cfg.letterSpacing != null ? cfg.letterSpacing : 0) + '"><em>em</em></span>' +
+        '<span class="bp-num bp-num--ico">' + icon('list') +
+          '<input type="number" data-bind="' + p + '.lineHeight" step="0.1" min="0.8" max="4" value="' +
+            esc(cfg.lineHeight != null ? cfg.lineHeight : 1.3) + '"><em>em</em></span>' +
+      '</div>' +
+      '<div class="bp-colorrow">' +
+        '<span class="bp-lb">颜色</span>' +
+        color(p + '.color', cfg.color || '#ffffff') +
+      '</div>' +
     '</div>';
 
     /* 背景 / 描边 / 圆角 */

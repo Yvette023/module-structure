@@ -1858,6 +1858,21 @@
       if (el.dataset.bind === 'layout.columns' && state.structure === 'm1') {
         state.layout.dir = val >= 4 ? 'h' : 'v';
       }
+      /* 按钮风格：选择标题预设时同步字号与字重 */
+      if (/\.btnCfg\.fontPreset$/.test(el.dataset.bind)) {
+        var presetMap = {
+          h1: { fontSize: 32, fontWeight: 'bold' },
+          h2: { fontSize: 24, fontWeight: 'medium' },
+          h3: { fontSize: 20, fontWeight: 'medium' },
+          body: { fontSize: 14, fontWeight: 'regular' }
+        };
+        var pm = presetMap[val];
+        if (pm) {
+          var base = el.dataset.bind.replace(/\.fontPreset$/, '');
+          setPath(base + '.fontSize', pm.fontSize);
+          setPath(base + '.fontWeight', pm.fontWeight);
+        }
+      }
       renderAll();
     });
   }

@@ -4277,3 +4277,38 @@ select::-ms-expand {
 }
 .bp-num em { font-style: normal; font-size: 11px; color: #98a0ab; }
 .bp-field--color .fcolor { flex: 1 1 auto; }
+
+/* ---- 按钮风格弹窗：文本区按设计稿（工具条 / 双列数值） ---- */
+.bp-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px;
+  margin: 8px 0;
+  border: 1px solid #e7ebf0;
+  border-radius: 8px;
+  background: #fff;
+}
+.bp-tb {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--ui-text-2);
+  cursor: pointer;
+}
+.bp-tb:hover { background: #f2f5f9; }
+.bp-tb b, .bp-tb i, .bp-tb u { font-weight: 600; font-style: normal; text-decoration: none; }
+.bp-tb .ic { width: 10px; height: 10px; color: var(--ui-text-3); }
+.bp-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.bp-dual .bp-num { width: 100%; }
+.bp-dual .fselect-field { width: 100%; }
+.bp-num--ico { gap: 6px; }
+.bp-num--ico .ic { width: 13px; height: 13px; color: var(--ui-text-3); flex: 0 0 auto; }
+.bp-colorrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.bp-colorrow .bp-lb { flex: 0 0 auto; }
+.bp-colorrow .fcolor { flex: 1 1 auto; }

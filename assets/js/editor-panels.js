@@ -365,6 +365,10 @@
           [['left', '左对齐'], ['center', '居中对齐'], ['right', '右对齐']].map(function (o) {
             return { v: o[0], l: o[1], on: (cfg.textAlign || 'left') === o[0] };
           }), p + '.textAlign') +
+        tbIconMenu('weight', 'weight', '字重',
+          [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].map(function (w) {
+            return { v: String(w), l: String(w), on: Number(cfg.fontWeight || 400) === w };
+          }), p + '.fontWeight') +
         tbIconMenu('italic', '', '斜体', [
           { v: '0', l: '常规', on: !cfg.italic },
           { v: '1', l: '斜体', on: !!cfg.italic }

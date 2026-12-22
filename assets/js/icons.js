@@ -140,6 +140,9 @@
       '<path d="M3.8 6.4h16.4M3.8 12h16.4M3.8 17.6h10.4"/>',
     text:
       '<path d="M4.6 6.4h14.8"/><path d="M12 6.4v11.2"/><path d="M8.6 17.6h6.8"/>',
+    weight:
+      '<path d="M5.2 18.4 9.8 5.6h4.4l4.6 12.8"/><path d="M7.2 14.2h9.6"/>' +
+      '<path d="M17.6 5.6h1.6M17.6 18.4h1.6" stroke-width="2.6"/>',
     trash:
       '<path d="M4.6 7h14.8"/><path d="M9.4 7V4.8h5.2V7"/><path d="M6.6 7l.9 12.2h9l.9-12.2"/>',
     carousel:

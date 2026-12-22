@@ -317,6 +317,24 @@
       (unit ? '<em>' + unit + '</em>' : '') + '</span>';
   }
 
+  /* 图标触发的下拉（对齐/斜体/大小写）：默认显示图标，点击展开选项 */
+  function tbIconMenu(key, iconName, title, opts, bind, isItalic) {
+    var menuKey = (ED.ui && ED.ui.tbMenu) ? ED.ui.tbMenu.key : null;
+    var iconHtml = isItalic
+      ? '<span class="bp-it">I</span>'
+      : (iconName ? icon(iconName) : 'Aa');
+    var menu = menuKey === key
+      ? '<span class="bp-tbmenu">' + opts.map(function (o) {
+          return '<button type="button" class="bp-tbopt' + (o.on ? ' is-on' : '') + '" data-act="btn-tbset" data-bind="' + bind + '" data-v="' + o.v + '">' + o.l + '</button>';
+        }).join('') + '</span>'
+      : '';
+    return '<span class="bp-tbwrap">' +
+      '<button type="button" class="bp-tbbtn' + (menuKey === key ? ' is-open' : '') + '" data-act="btn-tbmenu" data-key="' + key + '" title="' + title + '">' +
+        iconHtml +
+      '</button>' + menu +
+    '</span>';
+  }
+
   function btnStyleBody(bind) {
     var p = bind + '.btnCfg';
     var cfg = ED.getPath(p) || {};
@@ -342,25 +360,22 @@
         { v: 'body', l: 'A₄ 正文' }
       ]) +
       '<div class="bp-toolbar">' +
-        '<select class="bp-tbsel" data-bind="' + p + '.textAlign" title="文本内容对齐">' +
+        tbIconMenu('align', (cfg.textAlign === 'center' ? 'alignCenter' : cfg.textAlign === 'right' ? 'alignRight' : 'alignLeft'),
+          '文本内容对齐',
           [['left', '左对齐'], ['center', '居中对齐'], ['right', '右对齐']].map(function (o) {
-            return '<option value="' + o[0] + '"' + ((cfg.textAlign || 'left') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-          }).join('') +
-        '</select>' +
-        '<select class="bp-tbsel" data-bind="' + p + '.fontWeight" title="字重">' +
-          [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000].map(function (w) {
-            return '<option value="' + w + '"' + (Number(cfg.fontWeight || 400) === w ? ' selected' : '') + '>' + w + '</option>';
-          }).join('') +
-        '</select>' +
-        '<button type="button" class="bp-tbbtn' + (cfg.italic ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.italic" title="斜体">' +
-          '<span class="bp-it">I</span></button>' +
+            return { v: o[0], l: o[1], on: (cfg.textAlign || 'left') === o[0] };
+          }), p + '.textAlign') +
+        tbIconMenu('italic', '', '斜体', [
+          { v: '0', l: '常规', on: !cfg.italic },
+          { v: '1', l: '斜体', on: !!cfg.italic }
+        ], p + '.italic', true) +
         '<button type="button" class="bp-tbbtn' + (cfg.underline ? ' is-on' : '') + '" data-act="btn-txtstyle" data-bind="' + p + '.underline" title="下划线">' +
           '<span class="bp-ul">U</span></button>' +
-        '<select class="bp-tbsel" data-bind="' + p + '.textCase" title="字母大小写">' +
-          [['none', '无'], ['capitalize', '首字母大写'], ['uppercase', '全部大写']].map(function (o) {
-            return '<option value="' + o[0] + '"' + ((cfg.textCase || 'none') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-          }).join('') +
-        '</select>' +
+        tbIconMenu('case', 'Aa', '字母大小写', [
+          { v: 'none', l: '无', on: !cfg.textCase || cfg.textCase === 'none' },
+          { v: 'capitalize', l: '首字母大写', on: cfg.textCase === 'capitalize' },
+          { v: 'uppercase', l: '全部大写', on: cfg.textCase === 'uppercase' }
+        ], p + '.textCase') +
       '</div>' +
       select(p + '.fontFamily', cfg.fontFamily || 'Apalu', [
         { v: 'Apalu', l: 'Apalu' }, { v: 'Arial', l: 'Arial' }, { v: 'Helvetica', l: 'Helvetica' },

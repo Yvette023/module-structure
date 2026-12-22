@@ -1533,6 +1533,17 @@
         renderPanel();
         return;
       }
+      if (act === 'btn-tbmenu') {
+        ui.tbMenu = ui.tbMenu && ui.tbMenu.key === el.dataset.key ? null : { key: el.dataset.key };
+        renderPanel();
+        return;
+      }
+      if (act === 'btn-tbset') {
+        setPath(el.dataset.bind, /^\d+$/.test(el.dataset.v) ? Number(el.dataset.v) : el.dataset.v);
+        ui.tbMenu = null;
+        renderAll();
+        return;
+      }
       if (act === 'btn-txtalign') {
         setPath(el.dataset.bind, el.dataset.v);
         renderAll();

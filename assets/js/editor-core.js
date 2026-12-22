@@ -2122,6 +2122,9 @@
       ui.hdrSub = null;
       ui.hdrPop = null;
       ui.layerSel = null;
+      ui.btnPop = null;
+      ui.tbMenu = null;
+      ui.hdrSchemeOpen = false;
       if (state.header) state.header.leaf = '';
       pendingScrollReset = true;
       renderAll();

@@ -699,9 +699,10 @@
     }
 
     var mainTextHtml = '';
-    if (s.show.subtitle && t.subtitle) mainTextHtml += '<p class="m2__eyebrow">' + esc(t.subtitle) + '</p>';
-    if (s.show.title && t.title) mainTextHtml += '<h3 class="m2__title">' + esc(t.title) + '</h3>';
-    if (s.show.intro && t.intro) mainTextHtml += '<p class="m2__lede">' + esc(t.intro) + '</p>';
+    var c2T = textCfgStyle(t.titleCfg), c2S = textCfgStyle(t.subtitleCfg), c2I = textCfgStyle(t.introCfg);
+    if (s.show.subtitle && t.subtitle) mainTextHtml += '<p class="m2__eyebrow"' + (c2S ? ' style="' + c2S + '"' : '') + '>' + esc(t.subtitle) + '</p>';
+    if (s.show.title && t.title) mainTextHtml += '<h3 class="m2__title"' + (c2T ? ' style="' + c2T + '"' : '') + '>' + esc(t.title) + '</h3>';
+    if (s.show.intro && t.intro) mainTextHtml += '<p class="m2__lede"' + (c2I ? ' style="' + c2I + '"' : '') + '>' + esc(t.intro) + '</p>';
     mainTextHtml += btnHTML(s, 'm2__cta');
     var mainBoxHTML = mainTextHtml
       ? ('<div class="m2__main-box"' + (tbStyle ? ' style="' + tbStyle + '"' : '') + '>' + mainTextHtml + '</div>')
@@ -744,9 +745,10 @@
       });
     }
 
-    var mainIntroHtml = (s.show.subtitle && t.subtitle ? '<p class="m3__eyebrow">' + esc(t.subtitle) + '</p>' : '') +
-      (s.show.title && t.title ? '<h3 class="m3__title">' + esc(t.title) + '</h3>' : '') +
-      (s.show.intro && t.intro ? '<p class="m3__para">' + esc(t.intro) + '</p>' : '') +
+    var c3T = textCfgStyle(t.titleCfg), c3S = textCfgStyle(t.subtitleCfg), c3I = textCfgStyle(t.introCfg);
+    var mainIntroHtml = (s.show.subtitle && t.subtitle ? '<p class="m3__eyebrow"' + (c3S ? ' style="' + c3S + '"' : '') + '>' + esc(t.subtitle) + '</p>' : '') +
+      (s.show.title && t.title ? '<h3 class="m3__title"' + (c3T ? ' style="' + c3T + '"' : '') + '>' + esc(t.title) + '</h3>' : '') +
+      (s.show.intro && t.intro ? '<p class="m3__para"' + (c3I ? ' style="' + c3I + '"' : '') + '>' + esc(t.intro) + '</p>' : '') +
       btnHTML(s);
     var introBox = mainIntroHtml
       ? ('<div class="m3__intro"' + (tbStyle ? ' style="' + tbStyle + '"' : '') + '>' + mainIntroHtml + '</div>')
@@ -933,9 +935,9 @@
       /* 主内容组件顺序：按 showOrder 排列（标题/副标题/简介/内部列表/按钮） */
       var order = (s.showOrder || ['subtitle', 'title', 'intro', 'list', 'button']).slice();
       var parts = {
-        subtitle: (s.show.subtitle && sl.subtitle) ? '<p class="m5__eyebrow' + devCls('subtitle') + '">' + esc(sl.subtitle) + '</p>' : '',
-        title: (s.show.title && sl.title) ? '<h3 class="m5__title' + devCls('title') + '">' + esc(sl.title) + '</h3>' : '',
-        intro: (s.show.intro && sl.intro) ? '<p class="m5__lede' + devCls('intro') + '">' + esc(sl.intro) + '</p>' : '',
+        subtitle: (s.show.subtitle && sl.subtitle) ? '<p class="m5__eyebrow' + devCls('subtitle') + '"' + (textCfgStyle(s.text.subtitleCfg) ? ' style="' + textCfgStyle(s.text.subtitleCfg) + '"' : '') + '>' + esc(sl.subtitle) + '</p>' : '',
+        title: (s.show.title && sl.title) ? '<h3 class="m5__title' + devCls('title') + '"' + (textCfgStyle(s.text.titleCfg) ? ' style="' + textCfgStyle(s.text.titleCfg) + '"' : '') + '>' + esc(sl.title) + '</h3>' : '',
+        intro: (s.show.intro && sl.intro) ? '<p class="m5__lede' + devCls('intro') + '"' + (textCfgStyle(s.text.introCfg) ? ' style="' + textCfgStyle(s.text.introCfg) + '"' : '') + '>' + esc(sl.intro) + '</p>' : '',
         list: showList ? listWrap : '',
         button: btnHTML(s, 'm5__cta' + devCls('button'), { onImage: true })
       };

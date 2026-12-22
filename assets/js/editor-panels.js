@@ -407,12 +407,19 @@
       '</div>' +
     '</div>';
 
-    /* 背景 / 描边 / 圆角 */
+    /* 背景 / 描边 */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">背景' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
       fpropBgStrokeSection('', p, {
-        marginTop: 0, hasCorner: true, hasPad: false, hasShadow: false,
-        cornerLabel: '圆角', maxRadius: 40
+        marginTop: 0, hasCorner: false, hasPad: false, hasShadow: false
+      }) +
+    '</div>';
+
+    /* 圆角（独立大标题 + 分割线） */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__sec-t">圆角' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+      fpropBgStrokeSection('', p, {
+        marginTop: 0, onlyCorner: true, cornerNoLabel: true, hasPad: false, hasShadow: false, maxRadius: 40
       }) +
     '</div>';
 
@@ -533,6 +540,7 @@
           '</div>'
         : '');
 
+    if (!opts.onlyCorner) {
     // 1. 背景（左侧 74px: 勾选框 + 背景；右侧: 色块药丸卡片 + 调色板）
     sHtml += '<div class="fprop-align-row">' +
       '<div class="fprop-align-label">' +
@@ -606,19 +614,23 @@
       '</div>';
     }
 
+    }
+
     // 4. 圆角（如果启用，放在内边距上方；容器背景默认无圆角）
     if (opts.hasCorner !== false && prefix !== 'container') {
-      sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +
-        '<span class="fprop-header-title">' + (opts.cornerLabel || '圆角') + '</span>' +
-        '<span class="dim-unit-tag">' +
-          '<select class="funit dim-unit-select" data-bind="unit" title="单位">' +
-            '<option value="px"' + (curUnit === 'px' ? ' selected' : '') + '>px</option>' +
-            '<option value="rem"' + (curUnit === 'rem' ? ' selected' : '') + '>rem</option>' +
-          '</select>' +
-          icon('chevronDown', 'dim-unit-arrow') +
-        '</span>' +
-      '</div>' +
-      '<div class="fprop-align-row">' +
+      if (!opts.cornerNoLabel) {
+        sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +
+          '<span class="fprop-header-title">' + (opts.cornerLabel || '圆角') + '</span>' +
+          '<span class="dim-unit-tag">' +
+            '<select class="funit dim-unit-select" data-bind="unit" title="单位">' +
+              '<option value="px"' + (curUnit === 'px' ? ' selected' : '') + '>px</option>' +
+              '<option value="rem"' + (curUnit === 'rem' ? ' selected' : '') + '>rem</option>' +
+            '</select>' +
+            icon('chevronDown', 'dim-unit-arrow') +
+          '</span>' +
+        '</div>' + '';
+      }
+      sHtml += '<div class="fprop-align-row">' +
         '<div class="fprop-align-label">' +
           '<div class="fprop-icon-tabs">' +
             '<button type="button" class="' + (rMode === 'uni' ? 'is-on' : '') + '" data-act="dim-mode" data-bind="' + prefix + '.radiusMode" data-value="uni" title="统一圆角">' +

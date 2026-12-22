@@ -4384,3 +4384,7 @@ select::-ms-expand {
 .bp-textstyle { width: 22px; height: 22px; margin-left: 6px; color: var(--ui-text-3); }
 .bp-textstyle .ic { width: 14px; height: 14px; }
 .bp-textstyle:hover { background: var(--ui-line-2); color: var(--ui-blue); }
+
+/* ---- 弹窗：禁用下拉（宽度自适应开启时文本截取不可用） ---- */
+.fselect-field.is-disabled { opacity: .5; }
+.fselect-field.is-disabled select { pointer-events: none; cursor: not-allowed; }

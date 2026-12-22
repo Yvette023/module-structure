@@ -414,12 +414,9 @@
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">背景' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
       fpropBgStrokeSection('', p, {
-        marginTop: 0, hasCorner: false, hasPad: false, hasShadow: false
+        marginTop: 0, hasCorner: false, hasPad: false, hasShadow: false,
+        fitBind: opts.bgFit ? p + '.bgFit' : null
       }) +
-      (opts.bgFit
-        ? '<div class="bp-colorrow"><span class="bp-lb">背景宽度自适应</span>' +
-            sw(p + '.bgFit', !!cfg.bgFit) + '</div>'
-        : '') +
     '</div>';
 
     /* 圆角（独立大标题 + 分割线） */
@@ -437,13 +434,19 @@
       shadowRow('背景投影', p + '.shadow') +
     '</div>';
 
-    /* 文本截取（投影下方） */
+    /* 文本截取（投影下方；宽度自适应开启时禁用） */
+    var clampOff = !!cfg.bgFit;
+    var clampSel = '<div class="fselect-field' + (clampOff ? ' is-disabled' : '') + '"' +
+      (clampOff ? ' title="关闭宽度自适应后可生效"' : '') + '>' +
+      '<select class="fselect-input" data-bind="' + p + '.clamp"' + (clampOff ? ' disabled' : '') + '>' +
+        [{ v: 0, l: '不限制' }].concat([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function (n) {
+          return { v: n, l: n + ' 行' };
+        })).map(function (o) {
+          return '<option value="' + o.v + '"' + (String(Number(cfg.clamp) || 0) === String(o.v) ? ' selected' : '') + '>' + o.l + '</option>';
+        }).join('') +
+      '</select>' + icon('chevronDown', 'fselect-arrow') + '</div>';
     body += '<div class="btnpop__sec">' +
-      bpField('文本截取', select(p + '.clamp', Number(cfg.clamp) || 0, [
-        { v: 0, l: '不限制' }
-      ].concat([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].map(function (n) {
-        return { v: n, l: n + ' 行' };
-      })))) +
+      bpField('文本截取', clampSel) +
     '</div>';
     return body;
   }
@@ -549,6 +552,16 @@
         : '');
 
     if (!opts.onlyCorner) {
+    // 0. 宽度自适应（背景颜色器上方）
+    if (opts.fitBind) {
+      sHtml += '<div class="fprop-align-row fprop-align-row--between" style="margin-bottom:4px">' +
+        '<span class="flabel" style="margin:0;font-size:12.5px;color:var(--ui-text-2)">宽度自适应</span>' +
+        '<span style="display:inline-flex;align-items:center;gap:8px">' +
+          sw(opts.fitBind, !!bgObj.bgFit) +
+          '<span class="fprop-info-badge" data-tip="开启后，文本截取将不生效">' + icon('info') + '</span>' +
+        '</span>' +
+      '</div>';
+    }
     // 1. 背景（左侧 74px: 勾选框 + 背景；右侧: 色块药丸卡片 + 调色板）
     sHtml += '<div class="fprop-align-row">' +
       '<div class="fprop-align-label">' +

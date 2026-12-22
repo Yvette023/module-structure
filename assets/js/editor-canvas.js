@@ -301,12 +301,15 @@
     if (cfg.letterSpacing != null && Number(cfg.letterSpacing) !== 0) st += 'letter-spacing:' + Number(cfg.letterSpacing) + 'em;';
     if (cfg.lineHeight) st += 'line-height:' + Number(cfg.lineHeight) + ';';
     if (cfg.color) st += 'color:' + cfg.color + ';';
-    /* 背景/描边开启时铺满整个文本宽度；开启「背景宽度自适应」则只按文案字符宽度 */
-    if (cfg.bgOn) {
-      st += 'background:' + cfg.bg + ';';
-      st += cfg.bgFit ? 'max-width:100%;width:fit-content;' : 'max-width:none;width:100%;';
+    /* 宽度自适应：背景/描边/圆角/投影都只作用于文案自身宽度 */
+    if (cfg.bgOn) st += 'background:' + cfg.bg + ';';
+    if (cfg.bgFit) {
+      st += 'max-width:100%;width:fit-content;';
+    } else if (cfg.bgOn) {
+      st += 'max-width:none;width:100%;';
     }
-    if (cfg.clamp && Number(cfg.clamp) > 0) {
+    /* 文本截取：宽度自适应开启时不生效 */
+    if (!cfg.bgFit && cfg.clamp && Number(cfg.clamp) > 0) {
       st += 'display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + Number(cfg.clamp) + ';overflow:hidden;';
     }
     if (cfg.borderOn) st += 'border:' + (cfg.borderWidth || 1) + 'px ' + (cfg.borderStyle || 'solid') + ' ' + (cfg.border || '#14161a') + ';';

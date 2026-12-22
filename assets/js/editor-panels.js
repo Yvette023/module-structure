@@ -130,8 +130,7 @@
         return body;
       }
       /* 轮播列表 tab：编辑选中轮播页的文案 */
-      body += '<div class="frow"><span class="flabel" style="color:#1e6fff">轮播 ' + (ui.sel + 1) + ' 的文案</span></div>' +
-        row(label('标题') + textStyleBtn('标题', 'text.titleCfg')) + inp('items.' + ui.sel + '.title', sl.title, '轮播页标题') +
+      body += row(label('标题') + textStyleBtn('标题', 'text.titleCfg')) + inp('items.' + ui.sel + '.title', sl.title, '轮播页标题') +
         row(label('副标题') + textStyleBtn('副标题', 'text.subtitleCfg')) + inp('items.' + ui.sel + '.subtitle', sl.subtitle, '副标题（眉题）') +
         row(label('简介') + textStyleBtn('简介', 'text.introCfg')) + area('items.' + ui.sel + '.intro', sl.intro, '轮播页简介');
       return body;

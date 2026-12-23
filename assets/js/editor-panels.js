@@ -445,6 +445,16 @@
       }) +
     '</div>';
 
+    /* 内边距（圆角下方，独立大标题；文案风格使用，按钮风格顶部已有） */
+    if (opts.noBox) {
+      body += '<div class="btnpop__sec">' +
+        '<div class="btnpop__sec-t">内边距' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+        fpropBgStrokeSection('', p, {
+          marginTop: 0, onlyPad: true, cornerNoLabel: true, hasCorner: false, hasShadow: false, maxPad: 200
+        }) +
+      '</div>';
+    }
+
     /* 投影：文本投影 + 背景投影 */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__sec-t">投影' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
@@ -669,7 +679,7 @@
           '</div>'
         : '');
 
-    if (!opts.onlyCorner) {
+    if (!opts.onlyCorner && !opts.onlyPad) {
     // 0. 宽度自适应（背景颜色器上方）
     if (opts.fitBind) {
       sHtml += '<div class="fprop-align-row fprop-align-row--between" style="margin-bottom:4px">' +
@@ -755,7 +765,7 @@
     }
 
     // 4. 圆角（如果启用，放在内边距上方；容器背景默认无圆角）
-    if (opts.hasCorner !== false && prefix !== 'container') {
+    if (opts.hasCorner !== false && prefix !== 'container' && !opts.onlyPad) {
       if (!opts.cornerNoLabel) {
         sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +
           '<span class="fprop-header-title">' + (opts.cornerLabel || '圆角') + '</span>' +

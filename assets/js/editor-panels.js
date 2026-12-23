@@ -279,7 +279,8 @@
     var on = !!sh.on;
     var hex = String(sh.color || '').replace('#', '').toUpperCase();
     var shown = !!(!on ? sh.color : hex);
-    return '<div class="btnpop__checkrow">' +
+    return '<div class="btnpop__shadow-item">' +
+      '<div class="btnpop__checkrow">' +
         '<div class="fprop-check" data-act="toggle" data-bind="' + prefix + '.on">' +
           icon(on ? 'checkCircleFilled' : 'circleEmpty') +
           '<span>' + title + '</span>' +
@@ -300,7 +301,8 @@
             num(prefix + '.blur', sh.blur || 0) + num(prefix + '.spread', sh.spread || 0) +
           '</div>' +
           '<div class="fshadow__cap"><span>X</span><span>Y</span><span>模糊</span><span>扩散</span></div>'
-        : '');
+        : '') +
+      '</div>';
   }
 
   function iconStyleBody(bind) {

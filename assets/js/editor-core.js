@@ -149,9 +149,46 @@
   }
 
 
+  /* 移入状态：按文案类别生成 :hover 规则，注入画布 */
+  function hoverCss() {
+    var t = state.text || {};
+    var dev = 'pc';
+    var map = {
+      m1: { title: '.ed-card__text h3', sub: '.ed-card__text .ed-sub', intro: '.ed-card__text .ed-p' },
+      m2: { title: '.m2__title', sub: '.m2__eyebrow', intro: '.m2__lede' },
+      m3: { title: '.m3__title', sub: '.m3__eyebrow', intro: '.m3__para' },
+      m4: { title: '.ed-card__text h3', sub: '.ed-card__text .ed-sub', intro: '.ed-card__text .ed-p' },
+      m5: { title: '.m5__title', sub: '.m5__eyebrow', intro: '.m5__lede' }
+    }[state.structure];
+    if (!map) return '';
+    var out = '';
+    function rule(sel, cfg) {
+      var hv = cfg && cfg.hover && (cfg.hover[dev] || cfg.hover.pc);
+      if (!hv || !hv.on) return '';
+      var decl = '';
+      if (hv.textOn && hv.color) decl += 'color:' + hv.color + ';';
+      if (hv.bgOn && hv.bg) decl += 'background:' + hv.bg + ';';
+      if (hv.borderOn) decl += 'border:' + (hv.borderWidth || 1) + 'px ' + (hv.borderStyle || 'solid') + ' ' + (hv.border || '#101010') + ';';
+      if (hv.textShadow && hv.textShadow.on) {
+        decl += 'text-shadow:' + (Number(hv.textShadow.x) || 0) + 'px ' + (Number(hv.textShadow.y) || 0) + 'px ' +
+          (Number(hv.textShadow.blur) || 0) + 'px ' + (hv.textShadow.color || 'rgba(0,0,0,.32)') + ';';
+      }
+      if (hv.shadow && hv.shadow.on) {
+        decl += 'box-shadow:' + (Number(hv.shadow.x) || 0) + 'px ' + (Number(hv.shadow.y) || 0) + 'px ' +
+          (Number(hv.shadow.blur) || 0) + 'px ' + (Number(hv.shadow.spread) || 0) + 'px ' + (hv.shadow.color || 'rgba(0,0,0,.32)') + ';';
+      }
+      if (!decl) return '';
+      return sel + ':hover{' + decl + '}';
+    }
+    out += rule(map.title, t.titleCfg);
+    out += rule(map.sub, t.subtitleCfg);
+    out += rule(map.intro, t.introCfg);
+    return out ? '<style>' + out + '</style>' : '';
+  }
+
   function renderCanvas(animate) {
     var motion = state.motion;
-    canvasEl.innerHTML = Canvas.render(state);
+    canvasEl.innerHTML = Canvas.render(state) + hoverCss();
     stageEl.className = 'ed-stage is-' + state.layout.align;
     var sel = canvasEl.querySelector('.ed-select');
     if (sel && motion.type !== 'none') {
@@ -1536,6 +1573,22 @@
         var pk = el.dataset.kind || 'icon';
         if (ui.btnPop && ui.btnPop.bind === pb && ui.btnPop.kind === pk) ui.btnPop = null;
         else ui.btnPop = { bind: pb, kind: pk, title: el.dataset.title || '' };
+        renderPanel();
+        return;
+      }
+      if (act === 'btn-pop-state') {
+        ui.btnPopState = el.dataset.v || 'default';
+        renderPanel();
+        return;
+      }
+      if (act === 'btn-pop-devopen') {
+        ui.btnPopDevOpen = !ui.btnPopDevOpen;
+        renderPanel();
+        return;
+      }
+      if (act === 'btn-pop-dev') {
+        ui.btnPopDev = el.dataset.v || 'pc';
+        ui.btnPopDevOpen = false;
         renderPanel();
         return;
       }

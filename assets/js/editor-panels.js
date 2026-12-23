@@ -469,6 +469,83 @@
     return body;
   }
 
+  /* 移入状态（hover）：文字 / 背景 / 描边 / 文本投影 / 背景投影 */
+  function hoverBody(bind) {
+    var cfg = ED.getPath(bind) || {};
+    var ui = ED.ui;
+    var dev = ui.btnPopDev || 'pc';
+    var hv = (cfg.hover && cfg.hover[dev]) || (cfg.hover && cfg.hover.pc) || {};
+    var hb = bind + '.hover.' + dev;
+
+    function colorPill(bindColor, hex, on) {
+      var h = String(hex || '').replace('#', '').toUpperCase();
+      var shown = !!h;
+      return '<div class="fprop-color-pill' + (shown ? '' : ' is-empty') + '">' +
+        '<span class="fcolor-chip' + (shown ? '' : ' fcolor-chip--checker') + '" style="' + (shown ? 'background-color:#' + h : '') + '"></span>' +
+        '<span class="fcolor-text' + (shown ? '' : ' fcolor-text--empty') + '">' + (shown ? h : '未设置') + '</span>' +
+        '<input type="color" data-bind="' + bindColor + '" data-kind="color" value="#' + (h.length === 6 ? h : 'FFFFFF') + '">' +
+      '</div>' +
+      '<label class="fprop-btn-palette" title="打开调色板">' + icon('palette') +
+        '<input type="color" data-bind="' + bindColor + '" data-kind="color" value="#' + (h.length === 6 ? h : 'FFFFFF') + '">' +
+      '</label>';
+    }
+
+    var body = '';
+    /* 移入状态总开关 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__checkrow"><div class="fprop-check" data-act="toggle" data-bind="' + hb + '.on">' +
+        icon(hv.on ? 'checkCircleFilled' : 'circleEmpty') + '<span>移入状态</span>' +
+      '</div>' +
+      '<span style="margin-left:auto">' + sw(hb + '.on', !!hv.on) + '</span></div>' +
+    '</div>';
+
+    /* 文字 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__checkrow">' +
+        '<div class="fprop-check" data-act="toggle" data-bind="' + hb + '.textOn">' +
+          icon(hv.textOn ? 'checkCircleFilled' : 'circleEmpty') + '<span>文字</span>' +
+        '</div>' + colorPill(hb + '.color', hv.color, hv.textOn) +
+      '</div>' +
+    '</div>';
+
+    /* 背景 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__checkrow">' +
+        '<div class="fprop-check" data-act="toggle" data-bind="' + hb + '.bgOn">' +
+          icon(hv.bgOn ? 'checkCircleFilled' : 'circleEmpty') + '<span>背景</span>' +
+        '</div>' + colorPill(hb + '.bg', hv.bg, hv.bgOn) +
+      '</div>' +
+    '</div>';
+
+    /* 描边 */
+    body += '<div class="btnpop__sec">' +
+      '<div class="btnpop__checkrow">' +
+        '<div class="fprop-check" data-act="toggle" data-bind="' + hb + '.borderOn">' +
+          icon(hv.borderOn ? 'checkCircleFilled' : 'circleEmpty') + '<span>描边</span>' +
+        '</div>' + colorPill(hb + '.border', hv.border, hv.borderOn) +
+      '</div>' +
+      '<div class="fprop-align-row" style="margin-top:8px">' +
+        '<div class="fprop-align-label">' +
+          '<select class="fprop-select-type" data-bind="' + hb + '.borderStyle">' +
+            '<option value="solid"' + ((hv.borderStyle || 'solid') === 'solid' ? ' selected' : '') + '>实线</option>' +
+            '<option value="dashed"' + (hv.borderStyle === 'dashed' ? ' selected' : '') + '>虚线</option>' +
+            '<option value="dotted"' + (hv.borderStyle === 'dotted' ? ' selected' : '') + '>点线</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="fprop-align-content">' +
+          '<div class="fprop-stroke-w">' + icon('lineWidth') +
+            '<input type="number" data-bind="' + hb + '.borderWidth" data-px="1" min="0" max="16" value="' + (hv.borderWidth != null ? hv.borderWidth : 1) + '">' +
+            '<span class="unit">px</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    /* 文本投影 / 背景投影 */
+    body += '<div class="btnpop__sec">' + shadowRow('文本投影', hb + '.textShadow') + '</div>';
+    body += '<div class="btnpop__sec">' + shadowRow('背景投影', hb + '.shadow') + '</div>';
+    return body;
+  }
+
   function btnPopPanel() {
     var ui = ED.ui;
     if (!ui.btnPop) return '';
@@ -479,11 +556,34 @@
       : btnStyleBody(bind, kind === 'text' ? false : '.btnCfg',
           kind === 'text' ? { noBox: true, bgFit: true } : {});
 
+    /* 默认状态 / 移入状态 */
+    var state = (ED.ui.btnPopState === 'hover') ? 'hover' : 'default';
+    if (kind === 'text' && state === 'hover') body = hoverBody(bind);
+
+    var dev = ED.ui.btnPopDev || 'pc';
+    var devIco = dev === 'tablet' ? 'tablet' : (dev === 'mobile' ? 'mobileDevice' : 'monitor');
+    var tabs = '<div class="btnpop__tabs2">' +
+      '<button type="button" class="' + (state === 'default' ? 'is-on' : '') + '" data-act="btn-pop-state" data-v="default">默认状态</button>' +
+      '<button type="button" class="' + (state === 'hover' ? 'is-on' : '') + '" data-act="btn-pop-state" data-v="hover">移入状态</button>' +
+    '</div>';
+    var devMenu = ED.ui.btnPopDevOpen
+      ? '<div class="btnpop__devmenu">' +
+          [['pc', 'monitor', 'PC'], ['tablet', 'tablet', '平板'], ['mobile', 'mobileDevice', '移动']].map(function (d) {
+            return '<button type="button" class="' + (dev === d[0] ? 'is-on' : '') + '" data-act="btn-pop-dev" data-v="' + d[0] + '">' + icon(d[1]) + d[2] + '</button>';
+          }).join('') +
+        '</div>'
+      : '';
+
     return '<div class="btnpop">' +
       '<div class="btnpop__head">' +
         '<span class="btnpop__title">' + title + '</span>' +
-        '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button>' +
+        '<span class="btnpop__head-tools">' +
+          '<button type="button" class="btnpop__devi' + (ED.ui.btnPopDevOpen ? ' is-open' : '') + '" data-act="btn-pop-devopen" title="选择端">' + icon(devIco) + '</button>' +
+          '<button type="button" class="btnpop__close" data-act="btn-pop-close" title="关闭">×</button>' +
+        '</span>' +
       '</div>' +
+      devMenu +
+      (kind === 'text' ? tabs : '') +
       '<div class="btnpop__body">' + body + '</div>' +
     '</div>';
   }

@@ -4425,3 +4425,40 @@ select::-ms-expand {
 .btnpop__shadow-item + .btnpop__shadow-item { margin-top: 10px; }
 .btnpop__shadow-item .fshadow { margin-top: 10px; }
 .btnpop__shadow-item .fshadow__cap { margin-top: 6px; margin-bottom: 2px; }
+
+/* ---- 弹窗：默认/移入 tab + 设备下拉 ---- */
+.btnpop__head-tools { display: inline-flex; align-items: center; gap: 4px; }
+.btnpop__devi { width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; color: var(--ui-text-3); }
+.btnpop__devi .ic { width: 15px; height: 15px; }
+.btnpop__devi:hover, .btnpop__devi.is-open { background: #eaf1ff; color: var(--ui-blue); }
+.btnpop__devmenu {
+  position: absolute;
+  top: 40px;
+  right: 34px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 96px;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #e4e8ee;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px -14px rgba(16, 24, 40, .4);
+}
+.btnpop__devmenu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--ui-text-2);
+  text-align: left;
+}
+.btnpop__devmenu button.is-on { background: #eaf1ff; color: var(--ui-blue); }
+.btnpop__devmenu .ic { width: 14px; height: 14px; }
+.btnpop__tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 2px 0 6px; border-bottom: 1px solid var(--ui-line-2); }
+.btnpop__tabs2 button { height: 34px; font-size: 12.5px; color: var(--ui-text-2); border-bottom: 2px solid transparent; }
+.btnpop__tabs2 button.is-on { color: var(--ui-blue); font-weight: 600; border-bottom-color: var(--ui-blue); }

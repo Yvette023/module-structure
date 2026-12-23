@@ -4422,6 +4422,6 @@ select::-ms-expand {
 .btnpop__checkrow .fprop-btn-palette { flex: 0 0 auto; }
 
 /* ---- 投影项：文本投影 / 背景投影之间保留间距（展开时同样） ---- */
-.btnpop__shadow-item + .btnpop__shadow-item { margin-top: 18px; }
+.btnpop__shadow-item + .btnpop__shadow-item { margin-top: 10px; }
 .btnpop__shadow-item .fshadow { margin-top: 10px; }
 .btnpop__shadow-item .fshadow__cap { margin-top: 6px; margin-bottom: 2px; }

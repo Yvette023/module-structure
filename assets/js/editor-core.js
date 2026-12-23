@@ -185,6 +185,8 @@
   function renderPanel() {
     var prev = panelEl.querySelector('.ed-scroll');
     var prevTop = prev ? prev.scrollTop : 0;
+    var prevPop = panelEl.querySelector('.btnpop');
+    var prevPopTop = prevPop ? prevPop.scrollTop : 0;
     if (prev && lastTab) tabScroll[lastTab] = prevTop;
 
     var keepTop;
@@ -336,6 +338,15 @@
       requestAnimationFrame(function () {
         var box = panelEl.querySelector('.ed-scroll');
         if (box) box.scrollTop = keepTop;
+      });
+    }
+    /* 弹窗重绘后保持原来的滚动位置，避免操作时跳回顶部 */
+    var nextPop = panelEl.querySelector('.btnpop');
+    if (nextPop && prevPopTop > 0) {
+      nextPop.scrollTop = prevPopTop;
+      requestAnimationFrame(function () {
+        var pop = panelEl.querySelector('.btnpop');
+        if (pop) pop.scrollTop = prevPopTop;
       });
     }
   }
@@ -2223,6 +2234,39 @@
   ED.syncCarouselTimer = syncCarouselTimer;
   ED.toast = toast;
   ED.boot = boot;
+
+  /* 全局提示：fixed 定位，避免被弹窗/滚动容器裁切 */
+  (function () {
+    var tip = document.createElement('div');
+    tip.className = 'ed-tip';
+    document.body.appendChild(tip);
+    function show(el) {
+      var text = el.getAttribute('data-tip');
+      if (!text) return;
+      tip.textContent = text;
+      tip.style.display = 'block';
+      var r = el.getBoundingClientRect();
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var left = r.left;
+      if (left + tw > window.innerWidth - 8) left = window.innerWidth - tw - 8;
+      if (left < 8) left = 8;
+      var top = r.bottom + 8;
+      if (top + th > window.innerHeight - 8) top = r.top - th - 8;
+      if (top < 8) top = 8;
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    function hide() { tip.style.display = 'none'; }
+    document.addEventListener('mouseover', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el) show(el);
+    });
+    document.addEventListener('mouseout', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el) hide();
+    });
+    window.addEventListener('scroll', hide, true);
+  })();
 
   boot();
 })();

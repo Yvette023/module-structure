@@ -4388,3 +4388,25 @@ select::-ms-expand {
 /* ---- 弹窗：禁用下拉（宽度自适应开启时文本截取不可用） ---- */
 .fselect-field.is-disabled { opacity: .5; }
 .fselect-field.is-disabled select { pointer-events: none; cursor: not-allowed; }
+
+/* ---- 全局提示（fixed，不被弹窗裁切）；停用原 CSS tooltip 以免重复 ---- */
+.fprop-info-badge[data-tip]::before,
+.fprop-info-badge[data-tip]::after { content: none !important; display: none !important; }
+.ed-tip {
+  position: fixed;
+  z-index: 9999;
+  display: none;
+  max-width: 220px;
+  padding: 7px 10px;
+  background: #1f242f;
+  color: #ffffff;
+  font-size: 11px;
+  line-height: 1.5;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .22);
+  pointer-events: none;
+  white-space: normal;
+  word-break: break-word;
+  text-align: left;
+}
+.fprop-title-tip { display: inline-flex; align-items: center; gap: 4px; }

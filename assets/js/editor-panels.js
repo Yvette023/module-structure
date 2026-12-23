@@ -555,11 +555,10 @@
     // 0. 宽度自适应（背景颜色器上方）
     if (opts.fitBind) {
       sHtml += '<div class="fprop-align-row fprop-align-row--between" style="margin-bottom:4px">' +
-        '<span class="flabel" style="margin:0;font-size:12.5px;color:var(--ui-text-2)">宽度自适应</span>' +
-        '<span style="display:inline-flex;align-items:center;gap:8px">' +
-          sw(opts.fitBind, !!bgObj.bgFit) +
+        '<span class="flabel fprop-title-tip" style="margin:0;font-size:12.5px;color:var(--ui-text-2)">宽度自适应' +
           '<span class="fprop-info-badge" data-tip="开启后，文本截取将不生效">' + icon('info') + '</span>' +
         '</span>' +
+        sw(opts.fitBind, !!bgObj.bgFit) +
       '</div>';
     }
     // 1. 背景（左侧 74px: 勾选框 + 背景；右侧: 色块药丸卡片 + 调色板）

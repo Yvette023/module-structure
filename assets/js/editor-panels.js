@@ -362,6 +362,7 @@
     opts = opts || {};
     var p = bind + (suffix === false ? '' : (suffix || '.btnCfg'));
     var cfg = ED.getPath(p) || {};
+    var curUnit = (ED.state && ED.state.unit) || 'px';
     var body = '';
 
     if (!opts.noBox) {
@@ -445,12 +446,21 @@
       }) +
     '</div>';
 
-    /* 内边距（圆角下方，独立大标题；文案风格使用，按钮风格顶部已有） */
+    /* 内边距（圆角下方：加粗标题 + 右侧单位，无二级内边距标题） */
     if (opts.noBox) {
       body += '<div class="btnpop__sec">' +
-        '<div class="btnpop__sec-t">内边距' + icon('chevronDown', 'btnpop__sec-chev') + '</div>' +
+        '<div class="fprop-header-row" style="margin-top:0">' +
+          '<span class="fprop-header-title" style="font-weight:700">内边距</span>' +
+          '<span class="dim-unit-tag">' +
+            '<select class="funit dim-unit-select" data-bind="unit" title="单位">' +
+              '<option value="px"' + (curUnit === 'px' ? ' selected' : '') + '>px</option>' +
+              '<option value="rem"' + (curUnit === 'rem' ? ' selected' : '') + '>rem</option>' +
+            '</select>' +
+            icon('chevronDown', 'dim-unit-arrow') +
+          '</span>' +
+        '</div>' +
         fpropBgStrokeSection('', p, {
-          marginTop: 0, onlyPad: true, cornerNoLabel: true, hasCorner: false, hasShadow: false, maxPad: 200
+          marginTop: 0, onlyPad: true, cornerNoLabel: true, hasCorner: false, hasShadow: false, maxPad: 200, padNoLabel: true
         }) +
       '</div>';
     }
@@ -527,26 +537,12 @@
       '</div>' +
     '</div>';
 
-    /* 描边 */
+    /* 描边（仅颜色） */
     body += '<div class="btnpop__sec">' +
       '<div class="btnpop__checkrow">' +
         '<div class="fprop-check" data-act="toggle" data-bind="' + hb + '.borderOn">' +
           icon(hv.borderOn ? 'checkCircleFilled' : 'circleEmpty') + '<span>描边</span>' +
         '</div>' + colorPill(hb + '.border', hv.border, hv.borderOn) +
-      '</div>' +
-      '<div class="fprop-align-row" style="margin-top:8px">' +
-        '<div class="fprop-align-label">' +
-          '<select class="fprop-select-type" data-bind="' + hb + '.borderStyle">' +
-            '<option value="solid"' + ((hv.borderStyle || 'solid') === 'solid' ? ' selected' : '') + '>实线</option>' +
-            '<option value="dashed"' + (hv.borderStyle === 'dashed' ? ' selected' : '') + '>虚线</option>' +
-            '<option value="dotted"' + (hv.borderStyle === 'dotted' ? ' selected' : '') + '>点线</option>' +
-          '</select>' +
-        '</div>' +
-        '<div class="fprop-align-content">' +
-          '<div class="fprop-stroke-w">' + icon('lineWidth') +
-            '<input type="number" data-bind="' + hb + '.borderWidth" data-px="1" min="0" max="16" value="' + (hv.borderWidth != null ? hv.borderWidth : 1) + '">' +
-            '<span class="unit">px</span></div>' +
-        '</div>' +
       '</div>' +
     '</div>';
 
@@ -813,17 +809,19 @@
 
     // 5. 内边距（如果启用）
     if (opts.hasPad !== false) {
-      sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +
-        '<span class="fprop-header-title">' + (opts.padLabel || '内边距') + '</span>' +
-        '<span class="dim-unit-tag">' +
-          '<select class="funit dim-unit-select" data-bind="unit" title="单位">' +
-            '<option value="px"' + (curUnit === 'px' ? ' selected' : '') + '>px</option>' +
-            '<option value="rem"' + (curUnit === 'rem' ? ' selected' : '') + '>rem</option>' +
-          '</select>' +
-          icon('chevronDown', 'dim-unit-arrow') +
-        '</span>' +
-      '</div>' +
-      '<div class="fprop-align-row">' +
+      if (!opts.padNoLabel) {
+        sHtml += '<div class="fprop-header-row" style="margin-top:12px">' +
+          '<span class="fprop-header-title">' + (opts.padLabel || '内边距') + '</span>' +
+          '<span class="dim-unit-tag">' +
+            '<select class="funit dim-unit-select" data-bind="unit" title="单位">' +
+              '<option value="px"' + (curUnit === 'px' ? ' selected' : '') + '>px</option>' +
+              '<option value="rem"' + (curUnit === 'rem' ? ' selected' : '') + '>rem</option>' +
+            '</select>' +
+            icon('chevronDown', 'dim-unit-arrow') +
+          '</span>' +
+        '</div>' + '';
+      }
+      sHtml += '<div class="fprop-align-row">' +
         '<div class="fprop-align-label">' +
           '<div class="fprop-icon-tabs">' +
             '<button type="button" class="' + (pMode === 'uni' ? 'is-on' : '') + '" data-act="dim-mode" data-bind="' + prefix + '.padMode" data-value="uni" title="统一内边距">' +

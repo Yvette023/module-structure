@@ -4410,3 +4410,7 @@ select::-ms-expand {
   text-align: left;
 }
 .fprop-title-tip { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ---- 弹窗：投影勾选行 ---- */
+.btnpop__checkrow { display: flex; align-items: center; min-height: 36px; }
+.btnpop__checkrow + .btnpop__shadow { margin-top: 4px; }

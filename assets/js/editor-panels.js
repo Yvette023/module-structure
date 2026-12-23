@@ -277,7 +277,12 @@
   function shadowRow(title, prefix) {
     var sh = ED.getPath(prefix) || {};
     var on = !!sh.on;
-    return row(label(title) + sw(prefix + '.on', on)) +
+    return '<div class="btnpop__checkrow">' +
+        '<div class="fprop-check" data-act="toggle" data-bind="' + prefix + '.on">' +
+          icon(on ? 'checkCircleFilled' : 'circleEmpty') +
+          '<span>' + title + '</span>' +
+        '</div>' +
+      '</div>' +
       (on
         ? '<div class="btnpop__shadow">' +
             num(prefix + '.x', sh.x || 0) + num(prefix + '.y', sh.y || 0) +

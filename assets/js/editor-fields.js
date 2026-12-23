@@ -191,7 +191,10 @@
   function shadowCtl(prefix) {
     var sh = getPath(prefix);
     var on = !!sh.on;
-    return row(label('投影') + sw(prefix + '.on', on)) +
+    return '<div class="fprop-check" data-act="toggle" data-bind="' + prefix + '.on">' +
+        icon(on ? 'checkCircleFilled' : 'circleEmpty') +
+        '<span>投影</span>' +
+      '</div>' +
       (on
         ? '<div class="fshadow">' +
             num(prefix + '.x', sh.x) + num(prefix + '.y', sh.y) +

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成配置 · AI信息提取（打标）</title>
+<style>
+  :root {
+    --blue: #3b6cf6;
+    --blue-bg: #eaf0ff;
+    --border: #e3e8f0;
+    --text: #3d4450;
+    --muted: #98a2b3;
+    --ease: cubic-bezier(.4, 0, .2, 1);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #f6f7f9;
+    color: var(--text);
+  }
+
+  /* ---------- 演示用：模拟编辑器右侧场景 ---------- */
+  .demo-stage {
+    position: relative;
+    height: 100vh;
+    background:
+      radial-gradient(circle at 78% 22%, #eef2ff 0%, transparent 38%),
+      linear-gradient(160deg, #fbfcfe 0%, #eef1f6 100%);
+  }
+  .demo-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(#e6e9f0 1px, transparent 1px),
+      linear-gradient(90deg, #e6e9f0 1px, transparent 1px);
+    background-size: 28px 28px;
+    opacity: .55;
+    pointer-events: none;
+  }
+  .open-btn {
+    position: absolute;
+    right: 24px;
+    bottom: 120px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #d7dee9;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12px;
+    color: #3d4450;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(16, 24, 40, .06);
+  }
+  .open-btn:hover { border-color: #bcd2ff; color: #2b5fd9; }
+  .open-btn .ic { width: 13px; height: 13px; }
+
+  /* ---------- 生成配置弹层（与小鱼AI banner 同款） ---------- */
+  .cfg-pop {
+    position: fixed;
+    z-index: 42;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    flex-direction: column;
+    width: 372px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 26px 60px -24px rgba(16, 24, 40, .38), 0 2px 8px rgba(16, 24, 40, .05);
+    overflow: hidden;
+  }
+  .cfg-pop.is-open { display: flex; animation: popIn .18s var(--ease) both; }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(8px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .cfg-pop__head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 10px 10px 14px;
+  }
+  .cfg-pop__title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cfg-pop__title .ic { width: 14px; height: 14px; color: #4b5563; }
+  .cfg-api {
+    height: 24px;
+    padding: 0 9px;
+    border: 1px solid #d7dee9;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 10.5px;
+    color: #4b5563;
+    cursor: pointer;
+  }
+  .cfg-api:hover { border-color: #bcd2ff; background: #f2f7ff; color: #2b5fd9; }
+  .cfg-pop__close {
+    width: 24px;
+    height: 24px;
+    margin-left: auto;
+    border: 0;
+    background: transparent;
+    color: #667085;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .cfg-pop__close .ic { width: 13px; height: 13px; }
+
+  .cfg-pop__body { padding: 0 14px 14px; }
+
+  /* ---------- 新增：优先使用代码排版（开关 + 兜底布局） ---------- */
+  .cfg-code-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 11px 12px;
+    border: 1px solid #eef1f6;
+    border-radius: 10px;
+    background: #fafbfd;
+  }
+  .cfg-code-row__label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cfg-code-row__sub {
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .switch {
+    position: relative;
+    flex: none;
+    width: 38px;
+    height: 22px;
+    border: 0;
+    border-radius: 999px;
+    background: #d0d5dd;
+    cursor: pointer;
+    transition: background .18s;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .25);
+    transition: transform .18s var(--ease);
+  }
+  .switch.is-on { background: var(--blue); }
+  .switch.is-on::after { transform: translateX(16px); }
+
+  /* ---------- ⓘ 提示 ---------- */
+  .info-pop {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #e9edf5;
+    color: #667085;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: help;
+    user-select: none;
+  }
+  .info-pop .tip {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 7px);
+    z-index: 60;
+    width: 240px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #2b3340;
+    color: #eef2f8;
+    font-size: 10.5px;
+    font-weight: 400;
+    line-height: 1.6;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, .25);
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: .16s var(--ease);
+    pointer-events: none;
+  }
+  .info-pop .tip::before {
+    content: "";
+    position: absolute;
+    right: 6px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    background: #2b3340;
+    transform: rotate(45deg);
+  }
+  .info-pop:hover .tip,
+  .info-pop.is-open .tip { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* ---------- 字段网格 ---------- */
+  .cfg-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cfg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .cfg-field--full { grid-column: 1 / -1; }
+  .cfg-field > span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .cfg-sel {
+    width: 100%;
+    height: 34px;
+    padding: 0 26px 0 9px;
+    border: 1px solid #dfe3ea;
+    border-radius: 7px;
+    background-color: #fff;
+    font-size: 11px;
+    color: #3d4450;
+    outline: none;
+  }
+  .cfg-sel:focus { border-color: #bcd2ff; }
+  .size-row { display: flex; gap: 6px; width: 100%; }
+  .size-row label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid #dfe3ea;
+    border-radius: 7px;
+    background: #fff;
+  }
+  .size-row em { font-style: normal; font-size: 9.5px; color: #a6adba; }
+  .size-row input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: #4b5563;
+    font-size: 11px;
+    text-align: right;
+    outline: none;
+  }
+</style>
+</head>
+<body>
+<div class="demo-stage">
+  <button class="open-btn" id="openBtn" type="button">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+    生成配置
+  </button>
+
+  <!-- ================= 生成配置弹层 ================= -->
+  <div class="cfg-pop is-open" id="cfgPop" aria-hidden="false">
+    <div class="cfg-pop__head">
+      <span class="cfg-pop__title">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+        生成配置
+      </span>
+      <button class="cfg-api" id="cfgApiBtn" type="button">接口</button>
+      <button class="cfg-pop__close" id="cfgClose" type="button" aria-label="关闭">
+        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="cfg-pop__body">
+      <!-- 新增：优先使用代码排版 -->
+      <div class="cfg-code-row">
+        <div>
+          <div class="cfg-code-row__label">
+            优先使用代码排版
+            <span class="info-pop" id="codeTip" tabindex="0" role="button" aria-label="提示">
+              ⓘ
+              <span class="tip">开启后，预设中写有排版代码时按代码控制主体方位；预设未写入代码时，按下方「图文布局」兜底。关闭后，一律使用下方「图文布局」。</span>
+            </span>
+          </div>
+          <div class="cfg-code-row__sub" id="codeRowSub">兜底布局：图文布局 · 左图右文</div>
+        </div>
+        <button class="switch is-on" id="codeSwitch" type="button" role="switch" aria-checked="true" aria-label="优先使用代码排版"></button>
+      </div>
+
+      <div class="cfg-grid">
+        <label class="cfg-field">
+          <span>文本模型</span>
+          <select class="cfg-sel" id="textModel">
+            <option>gpt-4o-mini</option>
+            <option>gpt-4.1-mini</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span>图片模型</span>
+          <select class="cfg-sel" id="imageModel">
+            <option>qwen-image-3.0</option>
+            <option>qwen-image-3.0-pro</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span>比例</span>
+          <select class="cfg-sel" id="ratioSel">
+            <option>16:9</option><option>1:1</option><option>4:3</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span>生成数量</span>
+          <select class="cfg-sel" id="countSel">
+            <option>1</option><option>2</option><option>3</option><option>4</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span>
+            图文布局
+            <span class="info-pop" id="layoutTip" tabindex="0" role="button" aria-label="提示">
+              ⓘ
+              <span class="tip">仅支持轮播图模块；其他模块不生效。</span>
+            </span>
+          </span>
+          <select class="cfg-sel" id="layoutSel">
+            <option>左图右文</option><option>右图左文</option>
+            <option>上图下文</option><option>下图上文</option><option>文字居中</option>
+          </select>
+        </label>
+        <label class="cfg-field">
+          <span>生成文案</span>
+          <select class="cfg-sel" id="copySel">
+            <option>生成文案（图片 + 文案）</option>
+            <option>不生成文案（仅图片）</option>
+          </select>
+        </label>
+        <label class="cfg-field cfg-field--full">
+          <span>分辨率</span>
+          <select class="cfg-sel" id="resSel">
+            <option>1K</option><option>2K</option>
+          </select>
+        </label>
+        <div class="cfg-field cfg-field--full">
+          <span>尺寸</span>
+          <div class="size-row">
+            <label><em>W</em><input id="sizeW" value="1280" readonly></label>
+            <label><em>H</em><input id="sizeH" value="720" readonly></label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var pop = document.getElementById('cfgPop');
+    var openBtn = document.getElementById('openBtn');
+    var closeBtn = document.getElementById('cfgClose');
+    var codeSwitch = document.getElementById('codeSwitch');
+    var codeRowSub = document.getElementById('codeRowSub');
+    var layoutSel = document.getElementById('layoutSel');
+
+    openBtn.addEventListener('click', function () {
+      pop.classList.add('is-open');
+      pop.setAttribute('aria-hidden', 'false');
+    });
+    closeBtn.addEventListener('click', function () {
+      pop.classList.remove('is-open');
+      pop.setAttribute('aria-hidden', 'true');
+    });
+
+    codeSwitch.addEventListener('click', function () {
+      var on = codeSwitch.classList.toggle('is-on');
+      codeSwitch.setAttribute('aria-checked', String(on));
+      codeRowSub.textContent = on
+        ? '兜底布局：图文布局 · ' + layoutSel.value
+        : '已关闭：始终使用图文布局 · ' + layoutSel.value;
+    });
+    layoutSel.addEventListener('change', function () {
+      codeRowSub.textContent = (codeSwitch.classList.contains('is-on') ? '兜底布局：' : '始终使用：') +
+        '图文布局 · ' + layoutSel.value;
+    });
+
+    /* ⓘ 触屏可点击展开 */
+    ['codeTip', 'layoutTip'].forEach(function (id) {
+      var el = document.getElementById(id);
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = el.classList.toggle('is-open');
+        setTimeout(function () { if (open) el.classList.remove('is-open'); }, 4000);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -319,10 +319,17 @@
     } else if (cfg.pad) {
       st += 'padding:' + Number(cfg.pad) + 'px;';
     }
-    if (cfg.shadow && cfg.shadow.on) st += 'box-shadow:' + shadowCss(cfg.shadow) + ';';
+    if (cfg.shadow && cfg.shadow.on) {
+      var bs = cfg.shadow;
+      var bsc = bs.color || 'rgba(0,0,0,.32)';
+      st += 'box-shadow:' + (Number(bs.x) || 0) + 'px ' + (Number(bs.y) || 0) + 'px ' +
+        (Number(bs.blur) || 0) + 'px ' + (Number(bs.spread) || 0) + 'px ' + bsc + ';';
+    }
     if (cfg.textShadow && cfg.textShadow.on) {
-      st += 'text-shadow:' + (Number(cfg.textShadow.x) || 0) + 'px ' + (Number(cfg.textShadow.y) || 0) + 'px ' +
-        (Number(cfg.textShadow.blur) || 0) + 'px rgba(0,0,0,' + (Number(cfg.textShadow.spread) ? 1 : .32) + ');';
+      var ts = cfg.textShadow;
+      var tsc = ts.color || 'rgba(0,0,0,.32)';
+      st += 'text-shadow:' + (Number(ts.x) || 0) + 'px ' + (Number(ts.y) || 0) + 'px ' +
+        (Number(ts.blur) || 0) + 'px ' + tsc + ';';
     }
     return st;
   }

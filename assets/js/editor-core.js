@@ -1803,6 +1803,19 @@
         return;
       }
       setPath(el.dataset.bind, v);
+      /* 选投影颜色时自动开启该投影，并即时刷新颜色器显示 */
+      if (/\.(textShadow|shadow)\.color$/.test(el.dataset.bind)) {
+        setPath(el.dataset.bind.replace(/\.color$/, '.on'), true);
+        var pill = el.closest('.fprop-color-pill');
+        if (pill) {
+          var hexTxt = String(v).replace('#', '').toUpperCase();
+          var chip = pill.querySelector('.fcolor-chip');
+          var txt = pill.querySelector('.fcolor-text');
+          if (chip) { chip.style.backgroundColor = '#' + hexTxt; chip.classList.remove('fcolor-chip--checker'); }
+          if (txt) { txt.textContent = hexTxt; txt.classList.remove('fcolor-text--empty'); }
+          pill.classList.remove('is-empty');
+        }
+      }
       renderCanvas();
       save();
       if (el.type === 'range' || el.type === 'number') syncNumberField(el);

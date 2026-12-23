@@ -4414,3 +4414,9 @@ select::-ms-expand {
 /* ---- 弹窗：投影勾选行 ---- */
 .btnpop__checkrow { display: flex; align-items: center; min-height: 36px; }
 .btnpop__checkrow + .btnpop__shadow { margin-top: 4px; }
+
+/* ---- 投影行：颜色器与色盘 ---- */
+.btnpop__checkrow { gap: 8px; }
+.btnpop__checkrow .fprop-check { flex: 0 0 auto; min-width: 0; }
+.btnpop__checkrow .fprop-color-pill { flex: 1 1 auto; margin-left: auto; }
+.btnpop__checkrow .fprop-btn-palette { flex: 0 0 auto; }

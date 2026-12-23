@@ -277,11 +277,22 @@
   function shadowRow(title, prefix) {
     var sh = ED.getPath(prefix) || {};
     var on = !!sh.on;
+    var hex = String(sh.color || '').replace('#', '').toUpperCase();
+    var shown = !!(!on ? sh.color : hex);
     return '<div class="btnpop__checkrow">' +
         '<div class="fprop-check" data-act="toggle" data-bind="' + prefix + '.on">' +
           icon(on ? 'checkCircleFilled' : 'circleEmpty') +
           '<span>' + title + '</span>' +
         '</div>' +
+        '<div class="fprop-color-pill' + (shown ? '' : ' is-empty') + '" title="点击选择投影颜色">' +
+          '<span class="fcolor-chip' + (shown ? '' : ' fcolor-chip--checker') + '" style="' + (shown ? 'background-color:#' + hex : '') + '"></span>' +
+          '<span class="fcolor-text' + (shown ? '' : ' fcolor-text--empty') + '">' + (shown ? hex : '未设置') + '</span>' +
+          '<input type="color" data-bind="' + prefix + '.color" data-kind="color" value="#' + (hex.length === 6 ? hex : '000000') + '">' +
+        '</div>' +
+        '<label class="fprop-btn-palette" title="打开调色板">' +
+          icon('palette') +
+          '<input type="color" data-bind="' + prefix + '.color" data-kind="color" value="#' + (hex.length === 6 ? hex : '000000') + '">' +
+        '</label>' +
       '</div>' +
       (on
         ? '<div class="btnpop__shadow">' +

@@ -361,6 +361,10 @@
     if (s.show.title && t.title) out += '<h3' + (csTitle ? ' style="' + csTitle + '"' : '') + '>' + esc(t.title) + '</h3>';
     if (s.show.subtitle && t.subtitle) out += '<p class="ed-sub"' + (csSub ? ' style="' + csSub + '"' : '') + '>' + esc(t.subtitle) + '</p>';
     if (s.show.intro && t.intro) out += '<p class="ed-p"' + (csIntro ? ' style="' + csIntro + '"' : '') + '>' + esc(t.intro) + '</p>';
+    if (s.show.para !== false && t.content) {
+      var csPara = textCfgStyle(t.paraCfg);
+      out += '<p class="ed-p ed-p--extra"' + (csPara ? ' style="' + csPara + '"' : '') + '>' + esc(t.content) + '</p>';
+    }
     out += btnHTML(s);
     out += '</div></div>';
     return out;
@@ -720,6 +724,10 @@
     if (s.show.subtitle && t.subtitle) mainTextHtml += '<p class="m2__eyebrow"' + (c2S ? ' style="' + c2S + '"' : '') + '>' + esc(t.subtitle) + '</p>';
     if (s.show.title && t.title) mainTextHtml += '<h3 class="m2__title"' + (c2T ? ' style="' + c2T + '"' : '') + '>' + esc(t.title) + '</h3>';
     if (s.show.intro && t.intro) mainTextHtml += '<p class="m2__lede"' + (c2I ? ' style="' + c2I + '"' : '') + '>' + esc(t.intro) + '</p>';
+    if (s.show.para !== false && t.content) {
+      var c2P = textCfgStyle(t.paraCfg);
+      mainTextHtml += '<p class="m2__lede m2__para"' + (c2P ? ' style="' + c2P + '"' : '') + '>' + esc(t.content) + '</p>';
+    }
     mainTextHtml += btnHTML(s, 'm2__cta');
     var mainBoxHTML = mainTextHtml
       ? ('<div class="m2__main-box"' + (tbStyle ? ' style="' + tbStyle + '"' : '') + '>' + mainTextHtml + '</div>')
@@ -766,6 +774,7 @@
     var mainIntroHtml = (s.show.subtitle && t.subtitle ? '<p class="m3__eyebrow"' + (c3S ? ' style="' + c3S + '"' : '') + '>' + esc(t.subtitle) + '</p>' : '') +
       (s.show.title && t.title ? '<h3 class="m3__title"' + (c3T ? ' style="' + c3T + '"' : '') + '>' + esc(t.title) + '</h3>' : '') +
       (s.show.intro && t.intro ? '<p class="m3__para"' + (c3I ? ' style="' + c3I + '"' : '') + '>' + esc(t.intro) + '</p>' : '') +
+      (s.show.para !== false && t.content ? '<p class="m3__para m3__para--extra">' + esc(t.content) + '</p>' : '') +
       btnHTML(s);
     var introBox = mainIntroHtml
       ? ('<div class="m3__intro"' + (tbStyle ? ' style="' + tbStyle + '"' : '') + '>' + mainIntroHtml + '</div>')
@@ -962,6 +971,9 @@
         title: (s.show.title && sl.title) ? '<h3 class="m5__title' + devCls('title') + '"' + (textCfgStyle(s.text.titleCfg) ? ' style="' + textCfgStyle(s.text.titleCfg) + '"' : '') + '>' + esc(sl.title) + '</h3>' : '',
         intro: (s.show.intro && sl.intro) ? '<p class="m5__lede' + devCls('intro') + '"' + (textCfgStyle(s.text.introCfg) ? ' style="' + textCfgStyle(s.text.introCfg) + '"' : '') + '>' + esc(sl.intro) + '</p>' : '',
         list: showList ? listWrap : '',
+        para: (s.show.para !== false && (s.text.content || ''))
+          ? '<p class="m5__para' + devCls('para') + '"' + (textCfgStyle(s.text.paraCfg) ? ' style="' + textCfgStyle(s.text.paraCfg) + '"' : '') + '>' + esc(s.text.content) + '</p>'
+          : '',
         button: btnHTML(s, 'm5__cta' + devCls('button'), { onImage: true })
       };
       var bodyInner = order.map(function (k) { return parts[k] || ''; }).join('');

@@ -388,6 +388,10 @@
       '<path d="M7.4 10.2v6.4M7.4 7.4v.1M11 16.6v-6.4M11 12.6c0-1.4.9-2.4 2.2-2.4 1.4 0 2.2.9 2.2 2.6v3.8"/>',
     youtube:
       '<rect x="2.8" y="5.4" width="18.4" height="13.2" rx="4"/><path d="m10.2 9.2 5.4 2.8-5.4 2.8V9.2Z" fill="currentColor" stroke="none"/>',
+    dragDots:
+      '<circle cx="9" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="9" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="9" cy="18" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.1" fill="currentColor" stroke="none"/>',
     menuLevel:
       '<path d="M4 7h16M4 17h16"/><path d="M10 12h4M7.5 12l1.8-1.8M7.5 12l1.8 1.8M16.5 12l-1.8-1.8M16.5 12l-1.8 1.8"/>',
     pinterest:

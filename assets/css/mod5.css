@@ -448,3 +448,11 @@
 .m5 .m5__list .m5__item.is-dir-bt.is-vcenter { justify-content: center; }
 .m5 .m5__list .m5__item.is-dir-tb.is-vbottom,
 .m5 .m5__list .m5__item.is-dir-bt.is-vbottom { justify-content: flex-end; }
+
+/* 独立「文本」段落（可单独排序，可写多行） */
+.m5__para {
+  margin-top: 14px;
+  font-size: clamp(13.5px, 1vw, 15px);
+  line-height: 1.7;
+  white-space: pre-line;
+}

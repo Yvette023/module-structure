@@ -132,7 +132,10 @@
       /* 轮播列表 tab：编辑选中轮播页的文案 */
       body += row(label('标题') + textStyleBtn('标题', 'text.titleCfg')) + inp('items.' + ui.sel + '.title', sl.title, '轮播页标题') +
         row(label('副标题') + textStyleBtn('副标题', 'text.subtitleCfg')) + inp('items.' + ui.sel + '.subtitle', sl.subtitle, '副标题（眉题）') +
-        row(label('简介') + textStyleBtn('简介', 'text.introCfg')) + area('items.' + ui.sel + '.intro', sl.intro, '轮播页简介');
+        row(label('简介') + textStyleBtn('简介', 'text.introCfg')) + area('items.' + ui.sel + '.intro', sl.intro, '轮播页简介') +
+        '<div class="fdivider"></div>' +
+        row(label('文本', { eye: 'show.para' }) + textStyleBtn('文本', 'text.paraCfg')) +
+        area('text.content', s.text.content || '', '请输入文本内容');
       return body;
     }
     var isMainTab = (s.structure === 'm1' && (ui.m1tab === 'hero' || !ui.m1tab)) ||
@@ -151,7 +154,10 @@
       row(label('副标题', { eye: 'show.subtitle' }) + textStyleBtn('副标题', 'text.subtitleCfg')) +
       inp('text.subtitle', s.text.subtitle, '请输入') +
       row(label('简介', { eye: 'show.intro' }) + textStyleBtn('简介', 'text.introCfg')) +
-      area('text.intro', s.text.intro, '请输入简介');
+      area('text.intro', s.text.intro, '请输入简介') +
+      '<div class="fdivider"></div>' +
+      row(label('文本', { eye: 'show.para' }) + textStyleBtn('文本', 'text.paraCfg')) +
+      area('text.content', s.text.content || '', '请输入文本内容');
     return body;
   }
 
@@ -1221,7 +1227,7 @@
 
   /* 可拖动排序的组件行：左侧把手 + 名称，右侧显隐开关（可选） */
   var SORT_LABELS = {
-    subtitle: '副标题', title: '标题', intro: '简介', list: '内部列表', button: '按钮',
+    subtitle: '副标题', title: '标题', intro: '简介', list: '内部列表', para: '文本', button: '按钮',
     icon: '图片'
   };
   function sortRow(listKey, key, withSwitch, bindPrefix, on, opts) {
@@ -1230,7 +1236,7 @@
       ' data-sort-list="' + listKey + '" data-sort-key="' + key + '"' +
       ' data-sort-level="' + (opts.sub ? 'child' : 'block') + '">' +
       '<span class="sortable-main">' +
-        '<span class="sortable-handle" title="拖动排序">' + icon('list') + '</span>' +
+        '<span class="sortable-handle" title="拖动排序">' + icon('dragDots') + '</span>' +
         '<span class="flabel">' + (opts.label || SORT_LABELS[key] || key) + '</span>' +
       '</span>' +
       (withSwitch ? sw(bindPrefix + '.' + key, on !== false) : '') +
@@ -1273,15 +1279,22 @@
     /* 轮播列表 Tab：两级排序
        顶层：文案组(text) / 内部列表(list) / 按钮(button)
        文案组内部：副标题 / 标题 / 简介（仅组内互换） */
-    var bo = state.blockOrder = completeOrder(state.blockOrder, ['text', 'list', 'button']);
+    var bo = state.blockOrder = completeOrder(state.blockOrder, ['text', 'list', 'para', 'button']);
+    /* 旧存档：缺少「文本」时插到「内部列表」下方 */
+    if (bo.indexOf('para') < 0) {
+      var li2 = bo.indexOf('list');
+      bo.splice(li2 >= 0 ? li2 + 1 : bo.length, 0, 'para');
+    }
     var to = state.textOrder = completeOrder(state.textOrder, ['subtitle', 'title', 'intro']);
-    var BLOCK_LABEL = { text: '文案组', list: '内部列表', button: '按钮' };
+    var BLOCK_LABEL = { text: '文案组', list: '内部列表', para: '文本', button: '按钮' };
 
     var rows = bo.map(function (b) {
       if (b === 'text') {
         return '<div class="sortgroup" data-sort-group="text">' +
-          '<div class="sortgroup__head">' +
-            sortRow('blockOrder', 'text', false, '', true, { label: '文案组' }) +
+          '<div class="sortgroup__head" draggable="true" data-sort-list="blockOrder"' +
+            ' data-sort-key="text" data-sort-level="block">' +
+            '<span class="sortable-handle" title="拖动排序（整组）">' + icon('dragDots') + '</span>' +
+            '<span class="sortgroup__name">文案组</span>' +
             '<span class="sortgroup__badge">整体排序</span>' +
           '</div>' +
           '<div class="sortgroup__body">' +

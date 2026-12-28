@@ -378,6 +378,14 @@
         tName = (window.EdCanvas && EdCanvas.LABELS[state.structure]) || '设置';
       }
       titleEl.textContent = tName;
+      /* 内容显示面板：标题显示「内容显示」，副标题「更多内容设置」 */
+      var subEl = document.querySelector('.ed-panel__sub');
+      var isShowPanel = (ui.more === 'show' && state.structure !== 'm6' && state.structure !== 'm7');
+      if (subEl) {
+        subEl.textContent = isShowPanel ? '更多内容设置' : '';
+        subEl.style.display = isShowPanel ? '' : 'none';
+      }
+      titleEl.textContent = isShowPanel ? '内容显示' : tName;
     }
 
     var next = panelEl.querySelector('.ed-scroll');

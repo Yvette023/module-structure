@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更多内容设置 · 分组排序原型</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 24px 80px;
+    background: #eef1f5;
+    font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: #1f2430;
+    display: flex; gap: 28px; justify-content: center; align-items: flex-start; flex-wrap: wrap;
+  }
+  .panel {
+    width: 322px; background: #fff; border-radius: 14px;
+    box-shadow: 0 10px 34px -18px rgba(16,24,40,.36);
+    padding: 16px 16px 22px;
+  }
+  .panel__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .panel__title { font-size: 13.5px; font-weight: 700; }
+  .panel__fold { color: #98a0ab; font-size: 12px; }
+
+  /* 图标行 */
+  .icorow { display: flex; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid #eceff3; }
+  .icobtn {
+    flex: 1 1 0; height: 34px; border: 0; background: transparent; border-radius: 7px;
+    display: grid; place-items: center; color: #8b93a1; cursor: pointer;
+  }
+  .icobtn:hover { background: #f4f6f9; }
+  .icobtn.is-on { background: #eaf1ff; color: #1677ff; }
+  .icobtn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 三端切换 */
+  .devs { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; background: #f2f4f7; border-radius: 9px; padding: 4px; margin: 14px 0 18px; }
+  .devs button { height: 30px; border: 0; background: transparent; border-radius: 6px; display: grid; place-items: center; color: #8b93a1; cursor: pointer; }
+  .devs button.is-on { background: #fff; color: #1677ff; box-shadow: 0 1px 3px rgba(16,24,40,.1); }
+  .devs svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* 排序区 */
+  .sort { position: relative; }
+  .row {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 46px; padding: 0 8px 0 4px; border-radius: 9px;
+    transition: background .14s, box-shadow .14s;
+  }
+  .row:hover { background: #f7f9fc; }
+  .row.is-drag { opacity: .42; }
+  .row.is-over-top { box-shadow: inset 0 2px 0 #1677ff; }
+  .row.is-over-bot { box-shadow: inset 0 -2px 0 #1677ff; }
+  .row.is-bad { background: #fff1f0; box-shadow: inset 0 0 0 1.5px #ff4d4f; }
+  .handle { color: #c3c9d3; cursor: grab; display: grid; place-items: center; width: 18px; flex: 0 0 18px; }
+  .handle:active { cursor: grabbing; }
+  .handle svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+  .rname { flex: 1 1 auto; font-size: 13px; color: #374151; user-select: none; }
+
+  /* 文本盒子分组容器 */
+  .group {
+    margin: 2px 0 2px; padding: 4px 6px 4px 6px;
+    background: #f7f8fa; border-radius: 11px; border-left: 2px solid #d8dee8;
+    transition: box-shadow .15s, background .15s;
+  }
+  .group.is-bad { background: #fff1f0; border-left-color: #ff4d4f; box-shadow: inset 0 0 0 1.5px #ff4d4f; }
+  .group__head { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 0; }
+  .group__title { flex: 1 1 auto; font-size: 13px; font-weight: 600; color: #1f2430; display: flex; align-items: center; gap: 6px; }
+  .group__badge { font-size: 10px; font-weight: 500; color: #8b93a1; background: #eef1f5; border-radius: 4px; padding: 1px 5px; }
+  .group__body { padding-left: 22px; position: relative; }
+  .group__body::before {
+    content: ''; position: absolute; left: 9px; top: 6px; bottom: 12px;
+    width: 1px; background: #dfe4ec;
+  }
+  .group__body .row { min-height: 42px; }
+  .group__body .handle svg { width: 13px; height: 13px; }
+
+  /* 开关 */
+  .sw { width: 40px; height: 22px; border-radius: 22px; background: #dfe4ec; position: relative; flex: 0 0 40px; border: 0; cursor: pointer; transition: background .16s; }
+  .sw::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .16s; box-shadow: 0 1px 2px rgba(16,24,40,.2); }
+  .sw.is-on { background: #1677ff; }
+  .sw.is-on::after { transform: translateX(18px); }
+
+  .hint { margin-top: 14px; padding-top: 12px; border-top: 1px solid #eceff3; font-size: 11.5px; color: #98a0ab; line-height: 1.6; }
+  .hint b { color: #1677ff; font-weight: 600; }
+
+  /* 右侧状态卡 */
+  .state {
+    width: 300px; background: #fff; border-radius: 14px; padding: 16px 18px 18px;
+    box-shadow: 0 10px 34px -18px rgba(16,24,40,.36);
+  }
+  .state h3 { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+  .state__row { display: flex; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #eef1f5; font-size: 12px; }
+  .state__k { width: 78px; color: #8b93a1; flex: 0 0 78px; }
+  .state__v { color: #1677ff; font-weight: 600; font-family: ui-monospace, Menlo, monospace; word-break: break-all; }
+  .state__log { margin-top: 12px; font-size: 11.5px; color: #98a0ab; min-height: 34px; line-height: 1.6; }
+  .state__log.is-bad { color: #ff4d4f; }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <div class="panel__head">
+    <span class="panel__title">更多内容设置</span>
+    <span class="panel__fold">⌃</span>
+  </div>
+
+  <div class="icorow">
+    <button class="icobtn"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+    <button class="icobtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="1.8"/><path d="m5 17 4.2-4.2 3 3L15 12l4 4"/></svg></button>
+    <button class="icobtn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m10 9.5 5 2.5-5 2.5z"/></svg></button>
+    <button class="icobtn"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10h3.5l1.5 3v5H16z"/></svg></button>
+    <button class="icobtn"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4 4"/></svg></button>
+    <button class="icobtn is-on"><svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+
+  <div class="devs">
+    <button class="is-on"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 19.5h6M12 16.5v3"/></svg></button>
+    <button><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18.5h2"/></svg></button>
+    <button><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 19h2"/></svg></button>
+  </div>
+
+  <div class="sort" id="sort"></div>
+
+  <div class="hint">
+    拖动 <b>⠿</b> 调整顺序：<br>
+    · 「文本盒子」整体与「内部列表」「按钮」互换<br>
+    · 副标题 / 标题 / 简介 仅在盒子内部互换
+  </div>
+</div>
+
+<div class="state">
+  <h3>当前排序状态</h3>
+  <div class="state__row"><span class="state__k">blockOrder</span><span class="state__v" id="vBlock">—</span></div>
+  <div class="state__row"><span class="state__k">textOrder</span><span class="state__v" id="vText">—</span></div>
+  <div class="state__row"><span class="state__k">show</span><span class="state__v" id="vShow">—</span></div>
+  <div class="state__log" id="log">拖动试试：把「标题」拖到「内部列表」上会被拒绝。</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 状态（对应真实编辑器 state 结构） ---------- */
+  var S = {
+    blockOrder: ['text', 'list', 'button'],        // 顶层顺序
+    textOrder: ['subtitle', 'title', 'intro'],     // 文本盒子内部顺序
+    show: { subtitle: false, title: true, intro: true, list: true, button: true }
+  };
+
+  var BLOCK_LABEL = { text: '文本盒子', list: '内部列表', button: '按钮' };
+  var TEXT_LABEL = { subtitle: '副标题', title: '标题', intro: '简介' };
+
+  function handleSvg(small) {
+    return '<svg viewBox="0 0 24 24"><path d="M4 ' + (small ? 8 : 7) + 'h16M4 ' + (small ? 12 : 12) + 'h16M4 ' + (small ? 16 : 17) + 'h16"/></svg>';
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var host = document.getElementById('sort');
+    host.innerHTML = S.blockOrder.map(function (b) {
+      if (b === 'text') {
+        return '<div class="group" data-block="text">' +
+          '<div class="group__head">' +
+            '<span class="handle" draggable="true" data-kind="block" data-block="text">' + handleSvg(false) + '</span>' +
+            '<span class="group__title">文本盒子<span class="group__badge">整体排序</span></span>' +
+          '</div>' +
+          '<div class="group__body">' +
+            S.textOrder.map(function (t) {
+              return rowHtml('child', t, TEXT_LABEL[t], true);
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+      return rowHtml('block', b, BLOCK_LABEL[b], false);
+    }).join('');
+
+    document.getElementById('vBlock').textContent = JSON.stringify(S.blockOrder);
+    document.getElementById('vText').textContent = JSON.stringify(S.textOrder);
+    document.getElementById('vShow').textContent = JSON.stringify(S.show);
+    bindDrag();
+  }
+
+  function rowHtml(kind, id, label, inGroup) {
+    var on = S.show[id] !== false;
+    return '<div class="row' + (inGroup ? ' row--child' : '') + '" data-row="' + id + '" data-kind="' + kind + '">' +
+      '<span class="handle" draggable="true" data-kind="' + kind + '" data-id="' + id + '">' + handleSvg(kind === 'child') + '</span>' +
+      '<span class="rname">' + label + '</span>' +
+      '<button class="sw' + (on ? ' is-on' : '') + '" data-sw="' + id + '" title="显隐"></button>' +
+    '</div>';
+  }
+
+  /* ---------- 日志 ---------- */
+  var logEl = document.getElementById('log');
+  var logTimer;
+  function log(msg, bad) {
+    logEl.textContent = msg;
+    logEl.classList.toggle('is-bad', !!bad);
+    clearTimeout(logTimer);
+    logTimer = setTimeout(function () { logEl.textContent = '拖动试试：把「标题」拖到「内部列表」上会被拒绝。'; logEl.classList.remove('is-bad'); }, 2600);
+  }
+
+  /* ---------- 拖拽（含层级约束） ---------- */
+  var drag = null;
+
+  function bindDrag() {
+    document.querySelectorAll('.handle').forEach(function (h) {
+      h.addEventListener('dragstart', function (e) {
+        drag = { kind: h.dataset.kind, id: h.dataset.id };
+        e.dataTransfer.effectAllowed = 'move';
+        try { e.dataTransfer.setData('text/plain', h.dataset.id); } catch (err) {}
+        var row = h.closest('.row') || h.closest('.group');
+        if (row) row.classList.add('is-drag');
+      });
+      h.addEventListener('dragend', function () {
+        drag = null;
+        clearFx();
+      });
+    });
+
+    document.querySelectorAll('.row, .group').forEach(function (el) {
+      el.addEventListener('dragover', function (e) {
+        if (!drag) return;
+        var targetKind = el.dataset.kind;
+        var ok = false;
+
+        if (drag.kind === 'child' && el.classList.contains('row') && el.dataset.kind === 'child') ok = true;
+        if (drag.kind === 'block' && el.classList.contains('row') && el.dataset.kind === 'block') ok = true;
+
+        if (!ok) {
+          /* 非法：显示禁止 + 目标红色反馈 */
+          e.dataTransfer.dropEffect = 'none';
+          return; /* 不 preventDefault → 浏览器显示禁止光标 */
+        }
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        clearFx();
+        var r = el.getBoundingClientRect();
+        el.classList.add((e.clientY - r.top) > r.height / 2 ? 'is-over-bot' : 'is-over-top');
+      });
+
+      el.addEventListener('dragleave', function () {
+        el.classList.remove('is-over-top', 'is-over-bot');
+      });
+
+      el.addEventListener('drop', function (e) {
+        if (!drag) return;
+        var targetKind = el.dataset.kind;
+        var ok = (drag.kind === 'child' && targetKind === 'child') ||
+                 (drag.kind === 'block' && targetKind === 'block');
+        if (!ok) { log('不允许跨层级拖拽：文本盒子内部项只能与其它文本互换。', true); return; }
+        e.preventDefault();
+
+        var r = el.getBoundingClientRect();
+        var after = (e.clientY - r.top) > r.height / 2;
+
+        if (drag.kind === 'child') {
+          var tid = el.dataset.row;
+          if (tid === drag.id) { clearFx(); return; }
+          S.textOrder = move(S.textOrder, drag.id, tid, after);
+          log('文本盒子内部顺序已更新。');
+        } else {
+          var tb = el.dataset.row;
+          if (tb === drag.id) { clearFx(); return; }
+          S.blockOrder = move(S.blockOrder, drag.id, tb, after);
+          log('顶层顺序已更新（文本盒子作为整体参与）。');
+        }
+        clearFx();
+        render();
+      });
+    });
+
+    /* 组容器：顶层项可以拖到组的上方/下方（整组换位）；拖进组内部才算非法 */
+    var group = document.querySelector('.group');
+    if (group) {
+      group.addEventListener('dragover', function (e) {
+        if (!drag || drag.kind !== 'block') return;   /* 子项交给行处理 */
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        clearFx();
+        var r = group.getBoundingClientRect();
+        group.classList.add((e.clientY - r.top) > r.height / 2 ? 'is-over-bot' : 'is-over-top');
+      });
+      group.addEventListener('dragleave', function (e) {
+        if (e.target === group) group.classList.remove('is-over-top', 'is-over-bot');
+      });
+      group.addEventListener('drop', function (e) {
+        if (!drag || drag.kind !== 'block') return;
+        e.preventDefault();
+        var r = group.getBoundingClientRect();
+        var after = (e.clientY - r.top) > r.height / 2;
+        var target = after ? (S.blockOrder.indexOf('text') + 1 < S.blockOrder.length ? S.blockOrder[S.blockOrder.indexOf('text') + 1] : null) : 'text';
+        if (!target || target === drag.id) { clearFx(); return; }
+        S.blockOrder = move(S.blockOrder, drag.id, target, after);
+        clearFx();
+        log('顶层顺序已更新（文本盒子作为整体参与）。');
+        render();
+      });
+      /* 组内部区域：顶层项拖到子项上 → 非法 */
+      group.querySelectorAll('.group__body .row').forEach(function (row) {
+        row.addEventListener('dragover', function (e) {
+          if (!drag) return;
+          if (drag.kind === 'block') {
+            e.dataTransfer.dropEffect = 'none';
+            group.classList.add('is-bad');
+            log('文本盒子是一个整体，内部顺序只能在盒子里调整。', true);
+          }
+        });
+      });
+    }
+  }
+
+  function clearFx() {
+    document.querySelectorAll('.is-drag,.is-over-top,.is-over-bot').forEach(function (e) {
+      e.classList.remove('is-drag', 'is-over-top', 'is-over-bot');
+    });
+    document.querySelectorAll('.group.is-bad,.row.is-bad').forEach(function (e) { e.classList.remove('is-bad'); });
+  }
+
+  /* 把 from 移到 to 之前/之后 */
+  function move(arr, from, to, after) {
+    var out = arr.slice();
+    var fi = out.indexOf(from), ti = out.indexOf(to);
+    if (fi < 0 || ti < 0) return arr;
+    out.splice(fi, 1);
+    ti = out.indexOf(to);
+    out.splice(after ? ti + 1 : ti, 0, from);
+    return out;
+  }
+
+  /* 开关 */
+  document.addEventListener('click', function (e) {
+    var sw = e.target.closest('[data-sw]');
+    if (!sw) return;
+    var k = sw.dataset.sw;
+    S.show[k] = !(S.show[k] !== false);
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

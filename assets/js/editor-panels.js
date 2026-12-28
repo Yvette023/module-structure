@@ -1224,11 +1224,14 @@
     subtitle: '副标题', title: '标题', intro: '简介', list: '内部列表', button: '按钮',
     icon: '图片'
   };
-  function sortRow(listKey, key, withSwitch, bindPrefix, on) {
-    return '<div class="frow sortable-row" draggable="true" data-sort-list="' + listKey + '" data-sort-key="' + key + '">' +
+  function sortRow(listKey, key, withSwitch, bindPrefix, on, opts) {
+    opts = opts || {};
+    return '<div class="frow sortable-row' + (opts.sub ? ' sortable-row--sub' : '') + '" draggable="true"' +
+      ' data-sort-list="' + listKey + '" data-sort-key="' + key + '"' +
+      ' data-sort-level="' + (opts.sub ? 'child' : 'block') + '">' +
       '<span class="sortable-main">' +
         '<span class="sortable-handle" title="拖动排序">' + icon('list') + '</span>' +
-        '<span class="flabel">' + (SORT_LABELS[key] || key) + '</span>' +
+        '<span class="flabel">' + (opts.label || SORT_LABELS[key] || key) + '</span>' +
       '</span>' +
       (withSwitch ? sw(bindPrefix + '.' + key, on !== false) : '') +
     '</div>';
@@ -1267,10 +1270,28 @@
       }).join('');
     }
 
-    /* 轮播列表 Tab：按 showOrder 拖动排序，并带各端显隐开关 */
-    var so = state.showOrder = completeOrder(state.showOrder, ['subtitle', 'title', 'intro', 'list', 'button']);
-    var rows = so.map(function (k) {
-      return sortRow('showOrder', k, true, prefix, s[k]);
+    /* 轮播列表 Tab：两级排序
+       顶层：文案组(text) / 内部列表(list) / 按钮(button)
+       文案组内部：副标题 / 标题 / 简介（仅组内互换） */
+    var bo = state.blockOrder = completeOrder(state.blockOrder, ['text', 'list', 'button']);
+    var to = state.textOrder = completeOrder(state.textOrder, ['subtitle', 'title', 'intro']);
+    var BLOCK_LABEL = { text: '文案组', list: '内部列表', button: '按钮' };
+
+    var rows = bo.map(function (b) {
+      if (b === 'text') {
+        return '<div class="sortgroup" data-sort-group="text">' +
+          '<div class="sortgroup__head">' +
+            sortRow('blockOrder', 'text', false, '', true, { label: '文案组' }) +
+            '<span class="sortgroup__badge">整体排序</span>' +
+          '</div>' +
+          '<div class="sortgroup__body">' +
+            to.map(function (k) {
+              return sortRow('textOrder', k, true, prefix, s[k], { sub: true });
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+      return sortRow('blockOrder', b, true, prefix, s[b], { label: BLOCK_LABEL[b] });
     }).join('');
     return switchRow + rows;
   }

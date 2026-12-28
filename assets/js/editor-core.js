@@ -81,6 +81,18 @@
       if (!s || !s.structure) return null;
       /* 头部导航没有列表项，不强制要求 items */
       if (s.structure !== 'm6' && s.structure !== 'm7' && (!s.items || !s.items.length)) return null;
+      /* 旧存档迁移：扁平 showOrder → 分组 blockOrder + textOrder */
+      if (s && Array.isArray(s.showOrder) && !s.blockOrder) {
+        var so = s.showOrder.slice();
+        var texts = ['subtitle', 'title', 'intro'];
+        s.textOrder = so.filter(function (k) { return texts.indexOf(k) >= 0; });
+        var blocks = [];
+        so.forEach(function (k) {
+          if (texts.indexOf(k) >= 0) { if (blocks.indexOf('text') < 0) blocks.push('text'); }
+          else if (k === 'list' || k === 'button') { if (blocks.indexOf(k) < 0) blocks.push(k); }
+        });
+        s.blockOrder = blocks.length ? blocks : ['text', 'list', 'button'];
+      }
       /* 旧存档迁移：双按钮默认配色改为黑白（red-white → 按钮1黑底白字 / 按钮2白底黑字描边） */
       if (s && s.text && !s._bwMigrated) {
         if (s.text.button && s.text.button.scheme === 'red-white') s.text.button.scheme = 'dark';
@@ -1881,16 +1893,33 @@
     panelEl.addEventListener('dragstart', function (e) {
       var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
       if (!rowEl) return;
-      dragInfo = { list: rowEl.dataset.sortList, key: rowEl.dataset.sortKey };
+      dragInfo = {
+        list: rowEl.dataset.sortList,
+        key: rowEl.dataset.sortKey,
+        level: rowEl.dataset.sortLevel || 'block'
+      };
       rowEl.classList.add('is-dragging');
+      if (dragInfo.level === 'block' && dragInfo.key === 'text') {
+        var g = rowEl.closest('.sortgroup');
+        if (g) g.classList.add('is-drag-group');
+      }
       try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragInfo.key); } catch (err) {}
     });
     panelEl.addEventListener('dragover', function (e) {
       if (!dragInfo) return;
       var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
-      if (!rowEl || rowEl.dataset.sortList !== dragInfo.list) return;
+      /* 跨层级非法：文案项拖出组 / 顶层项拖进组内部 */
+      var tier = rowEl ? (rowEl.dataset.sortLevel || 'block') : null;
+      if (!rowEl || rowEl.dataset.sortList !== dragInfo.list || tier !== dragInfo.level) {
+        panelEl.querySelectorAll('[data-sort-key].is-over').forEach(function (r) { r.classList.remove('is-over'); });
+        var grp = e.target.closest ? e.target.closest('[data-sort-group]') : null;
+        panelEl.querySelectorAll('[data-sort-group].is-bad').forEach(function (x) { x.classList.remove('is-bad'); });
+        if (grp && dragInfo.level === 'block' && dragInfo.key !== 'text') grp.classList.add('is-bad');
+        return;
+      }
       e.preventDefault();
       panelEl.querySelectorAll('[data-sort-key].is-over').forEach(function (r) { r.classList.remove('is-over'); });
+      panelEl.querySelectorAll('[data-sort-group].is-bad').forEach(function (x) { x.classList.remove('is-bad'); });
       rowEl.classList.add('is-over');
     });
     panelEl.addEventListener('dragleave', function (e) {
@@ -1901,6 +1930,18 @@
       if (!dragInfo) return;
       var rowEl = e.target.closest ? e.target.closest('[data-sort-key]') : null;
       if (!rowEl || rowEl.dataset.sortList !== dragInfo.list) return;
+      var tier2 = rowEl.dataset.sortLevel || 'block';
+      if (tier2 !== dragInfo.level) {
+        /* 跨层级：不移动，给出提示 */
+        toast(dragInfo.level === 'child'
+          ? '文案项只能在「文案组」内部调整顺序'
+          : '「文案组」是整体，请拖动整组排序');
+        dragInfo = null;
+        panelEl.querySelectorAll('.is-dragging,.is-over,.is-bad,.is-drag-group').forEach(function (r) {
+          r.classList.remove('is-dragging', 'is-over', 'is-bad', 'is-drag-group');
+        });
+        return;
+      }
       e.preventDefault();
       var arr = state[dragInfo.list];
       if (Array.isArray(arr)) {
@@ -1918,8 +1959,8 @@
     });
     panelEl.addEventListener('dragend', function () {
       dragInfo = null;
-      panelEl.querySelectorAll('[data-sort-key]').forEach(function (r) {
-        r.classList.remove('is-dragging', 'is-over');
+      panelEl.querySelectorAll('.is-dragging,.is-over,.is-bad,.is-drag-group').forEach(function (r) {
+        r.classList.remove('is-dragging', 'is-over', 'is-bad', 'is-drag-group');
       });
     });
 

@@ -58,18 +58,14 @@
   /* 文本盒子分组容器 */
   .group {
     margin: 2px 0 2px; padding: 4px 6px 4px 6px;
-    background: #f7f8fa; border-radius: 11px; border-left: 2px solid #d8dee8;
+    background: #f7f8fa; border-radius: 11px;
     transition: box-shadow .15s, background .15s;
   }
-  .group.is-bad { background: #fff1f0; border-left-color: #ff4d4f; box-shadow: inset 0 0 0 1.5px #ff4d4f; }
+  .group.is-bad { background: #fff1f0; box-shadow: inset 0 0 0 1.5px #ff4d4f; }
   .group__head { display: flex; align-items: center; gap: 8px; padding: 2px 2px 2px 0; }
   .group__title { flex: 1 1 auto; font-size: 13px; font-weight: 600; color: #1f2430; display: flex; align-items: center; gap: 6px; }
   .group__badge { font-size: 10px; font-weight: 500; color: #8b93a1; background: #eef1f5; border-radius: 4px; padding: 1px 5px; }
-  .group__body { padding-left: 22px; position: relative; }
-  .group__body::before {
-    content: ''; position: absolute; left: 9px; top: 6px; bottom: 12px;
-    width: 1px; background: #dfe4ec;
-  }
+  .group__body { padding-left: 22px; }
   .group__body .row { min-height: 42px; }
   .group__body .handle svg { width: 13px; height: 13px; }
 
@@ -122,8 +118,8 @@
 
   <div class="hint">
     拖动 <b>⠿</b> 调整顺序：<br>
-    · 「文本盒子」整体与「内部列表」「按钮」互换<br>
-    · 副标题 / 标题 / 简介 仅在盒子内部互换
+    · 「文案组」整体与「内部列表」「按钮」互换<br>
+    · 副标题 / 标题 / 简介 仅在组内互换
   </div>
 </div>
 
@@ -161,7 +157,7 @@
         return '<div class="group" data-block="text">' +
           '<div class="group__head">' +
             '<span class="handle" draggable="true" data-kind="block" data-block="text">' + handleSvg(false) + '</span>' +
-            '<span class="group__title">文本盒子<span class="group__badge">整体排序</span></span>' +
+            '<span class="group__title">文案组<span class="group__badge">3 个文案项 · 整体排序</span></span>' +
           '</div>' +
           '<div class="group__body">' +
             S.textOrder.map(function (t) {
@@ -246,7 +242,7 @@
         var targetKind = el.dataset.kind;
         var ok = (drag.kind === 'child' && targetKind === 'child') ||
                  (drag.kind === 'block' && targetKind === 'block');
-        if (!ok) { log('不允许跨层级拖拽：文本盒子内部项只能与其它文本互换。', true); return; }
+        if (!ok) { log('不允许跨层级拖拽：文案项只能与组内其它文案互换。', true); return; }
         e.preventDefault();
 
         var r = el.getBoundingClientRect();
@@ -256,12 +252,12 @@
           var tid = el.dataset.row;
           if (tid === drag.id) { clearFx(); return; }
           S.textOrder = move(S.textOrder, drag.id, tid, after);
-          log('文本盒子内部顺序已更新。');
+          log('文案组内部顺序已更新。');
         } else {
           var tb = el.dataset.row;
           if (tb === drag.id) { clearFx(); return; }
           S.blockOrder = move(S.blockOrder, drag.id, tb, after);
-          log('顶层顺序已更新（文本盒子作为整体参与）。');
+          log('顶层顺序已更新（文案组作为整体参与）。');
         }
         clearFx();
         render();
@@ -291,7 +287,7 @@
         if (!target || target === drag.id) { clearFx(); return; }
         S.blockOrder = move(S.blockOrder, drag.id, target, after);
         clearFx();
-        log('顶层顺序已更新（文本盒子作为整体参与）。');
+        log('顶层顺序已更新（文案组作为整体参与）。');
         render();
       });
       /* 组内部区域：顶层项拖到子项上 → 非法 */
@@ -301,7 +297,7 @@
           if (drag.kind === 'block') {
             e.dataTransfer.dropEffect = 'none';
             group.classList.add('is-bad');
-            log('文本盒子是一个整体，内部顺序只能在盒子里调整。', true);
+            log('文案组是一个整体，组内顺序只能在组里调整。', true);
           }
         });
       });

@@ -949,8 +949,14 @@
         '</ul>' +
       '</div>';
 
-      /* 主内容组件顺序：按 showOrder 排列（标题/副标题/简介/内部列表/按钮） */
-      var order = (s.showOrder || ['subtitle', 'title', 'intro', 'list', 'button']).slice();
+      /* 主内容顺序：顶层 blockOrder（文案组/内部列表/按钮）+ 组内 textOrder */
+      var bo = (s.blockOrder || ['text', 'list', 'button']).slice();
+      var to = (s.textOrder || ['subtitle', 'title', 'intro']).slice();
+      var order = [];
+      bo.forEach(function (b) {
+        if (b === 'text') order = order.concat(to);
+        else order.push(b);
+      });
       var parts = {
         subtitle: (s.show.subtitle && sl.subtitle) ? '<p class="m5__eyebrow' + devCls('subtitle') + '"' + (textCfgStyle(s.text.subtitleCfg) ? ' style="' + textCfgStyle(s.text.subtitleCfg) + '"' : '') + '>' + esc(sl.subtitle) + '</p>' : '',
         title: (s.show.title && sl.title) ? '<h3 class="m5__title' + devCls('title') + '"' + (textCfgStyle(s.text.titleCfg) ? ' style="' + textCfgStyle(s.text.titleCfg) + '"' : '') + '>' + esc(sl.title) + '</h3>' : '',

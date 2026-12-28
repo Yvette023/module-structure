@@ -94,6 +94,9 @@
       showTablet: { title: true, subtitle: true, intro: true, list: true, button: true },
       showMobile: { title: true, subtitle: true, intro: true, list: true, button: true },
       showOrder: ['subtitle', 'title', 'intro', 'list', 'button'],
+      /* 分组排序：顶层（文案组 / 内部列表 / 按钮）+ 文案组内部（副标题/标题/简介） */
+      blockOrder: ['text', 'list', 'button'],
+      textOrder: ['subtitle', 'title', 'intro'],
       listOrder: ['icon', 'title', 'intro'],
       listShow: { icon: true, title: true, intro: true },
       layout: {

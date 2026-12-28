@@ -4462,3 +4462,32 @@ select::-ms-expand {
 .btnpop__tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 2px 0 6px; border-bottom: 1px solid var(--ui-line-2); }
 .btnpop__tabs2 button { height: 34px; font-size: 12.5px; color: var(--ui-text-2); border-bottom: 2px solid transparent; }
 .btnpop__tabs2 button.is-on { color: var(--ui-blue); font-weight: 600; border-bottom-color: var(--ui-blue); }
+
+/* ---- 更多内容设置：文案组分组（无左侧竖线/无投影） ---- */
+.sortgroup {
+  margin: 6px 0;
+  padding: 6px 8px 4px;
+  background: #f7f8fa;
+  border-radius: 10px;
+}
+.sortgroup.is-bad { background: #fff1f0; box-shadow: inset 0 0 0 1.5px #ff4d4f; }
+.sortgroup__head { position: relative; }
+.sortgroup__head .sortable-row { background: transparent; padding-right: 86px; }
+.sortgroup__badge {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  color: #98a0ab;
+  background: #eaeef3;
+  border-radius: 4px;
+  padding: 1px 6px;
+  pointer-events: none;
+}
+.sortgroup__body { padding-left: 20px; }
+.sortgroup__body .sortable-row { min-height: 40px; }
+.sortgroup__body .sortable-handle { opacity: .8; }
+.sortable-row.is-over { box-shadow: inset 0 0 0 1.5px var(--ui-blue); border-radius: 7px; }
+.sortable-row.is-dragging { opacity: .45; }
+.sortgroup.is-drag-group { background: #eef4ff; }
